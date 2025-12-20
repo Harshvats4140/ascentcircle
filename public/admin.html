@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel - The EduBridge</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #1e88e5;
+      --primary-dark: #0d47a1;
+      --bg: #f7f9fb;
+      --card-bg: #fff;
+      --text: #222;
+      --muted: #555;
+      --shadow: 0 4px 16px #0001;
+      --radius: 14px;
+      --font-main: 'Poppins', Arial, sans-serif;
+      --accent: #43a047;
+      --danger: #e53935;
+    }
+    body { font-family: var(--font-main); background: var(--bg); color: var(--text); margin: 0; min-height: 100vh; }
+    .dashboard-container { display: flex; min-height: 100vh; }
+    .dashboard-sidebar {
+      background: var(--card-bg); box-shadow: var(--shadow); width: 240px; display: flex; flex-direction: column; align-items: center; padding: 2rem 0 1rem 0; min-height: 100vh;
+    }
+    .sidebar-logo { display: flex; align-items: center; gap: 0.7em; text-decoration: none; margin-bottom: 2rem; }
+    .sidebar-logo img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; display: block; }
+    .sidebar-brand-text { font-family: 'Open Sans', Arial, sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--primary-dark); white-space: nowrap; user-select: none; text-decoration: none; display: inline-block; line-height: 1; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 1.3rem; width: 100%; }
+    .sidebar-link { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 1.08rem; display: flex; align-items: center; gap: 0.7em; padding: 0.7em 2em 0.7em 1.7em; border-radius: 8px; transition: background 0.2s, color 0.2s, transform 0.2s; margin: 0 0.5em; }
+    .sidebar-link.active, .sidebar-link:hover { background: var(--primary); color: #fff; transform: translateX(5px) scale(1.04); }
+    .sidebar-footer { margin-top: auto; width: 100%; padding: 1em 0 0.5em 0; border-top: 1px solid #e3eaf3; display: flex; justify-content: center; }
+    .dashboard-main { flex: 1; padding: 2.5rem 2rem 2rem 2rem; background: var(--bg); min-height: 100vh; overflow-x: auto; }
+    .dashboard-header h1 { font-size: 2.1rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 0.3rem; }
+    .dashboard-header p { color: var(--muted); margin-bottom: 2rem; }
+    .admin-section { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 2rem; margin-bottom: 2rem; }
+    .admin-section h2 { color: var(--primary-dark); margin-bottom: 1.2rem; font-size: 1.3rem; }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .admin-table th, .admin-table td { padding: 0.8em 0.6em; border-bottom: 1px solid #e3eaf3; text-align: left; vertical-align: top; }
+    .admin-table th { color: var(--primary-dark); font-size: 1.01rem; font-weight: 600; background: #f5fafd; }
+    .admin-form input, .admin-form select { width: 100%; padding: 0.7em 1em; border-radius: 6px; border: 1.5px solid #e3eaf3; font-family: inherit; font-size: 1rem; margin-bottom: 1rem; background: #f8f9fa; transition: border 0.2s; }
+    .admin-form input:focus, .admin-form select:focus { border: 1.5px solid var(--primary); outline: none; }
+    .btn { display: inline-block; padding: 0.5em 1.2em; border-radius: 6px; border: none; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s; text-decoration: none; font-size: 1rem; margin-right: 0.5em; }
+    .btn-delete { background: var(--danger); color: #fff; }
+    .btn-delete:hover { background: #b71c1c; }
+    .btn-save { background: var(--accent); color: #fff; }
+    .btn-save:hover { background: #388e3c; }
+    .skill-tag { display: inline-block; background: #e3f2fd; color: var(--primary-dark); font-size: 0.9rem; padding: 0.2em 0.8em; border-radius: 99px; margin-right: 0.4em; margin-bottom: 0.3em; }
+    .admin-content-pane { display: none; }
+    .admin-content-pane.active { display: block; }
+    #notification-message {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #fff;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #notification-message.show { opacity: 1; visibility: visible; }
+    #notification-message.success { background-color: #4CAF50; }
+    #notification-message.error { background-color: #f44336; }
+    #notification-message.info { background-color: #2196F3; }
+    #notification-message i { font-size: 1.2em; }
+    @media (max-width: 900px) {
+      .dashboard-sidebar { width: 60px; } .sidebar-brand-text, .sidebar-link span { display: none; } .dashboard-main { padding: 1rem; }
+    }
+    @media (max-width: 600px) {
+      .dashboard-container { flex-direction: column; } .dashboard-sidebar { flex-direction: row; width: 100vw; min-height: unset; padding: 1rem 0; } .dashboard-main { padding: 0.5rem; }
+    }
+    /* --- CSS for Tab Panes --- */
+.admin-content-pane {
+    display: none; /* Hide all panes by default */
+}
+.admin-content-pane.active {
+    display: block; /* Show only the active pane */
+}
+.btn-warn {
+    background: #ffa726; /* An orange warning color */
+    color: #fff;
+}
+.btn-warn:hover {
+    background: #f57c00;
+}
+/* Global Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Container to make content responsive */
+.container {
+    width: 100%;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Table Styles for smaller screens */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-x: auto;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background-color: #f4f4f4;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Buttons */
+button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+/* Form styles */
+input, select, textarea {
+    padding: 10px;
+    width: 100%;
+    margin: 5px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+    /* Stack tables vertically */
+    .table-wrapper {
+        display: block;
+        overflow-x: auto;
+    }
+
+    /* Adjust buttons for small screens */
+    button {
+        width: 100%;
+        padding: 15px;
+    }
+
+    /* Stack form fields */
+    input, select, textarea {
+        width: 100%;
+    }
+
+    /* Make tables scrollable horizontally */
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    /* Header adjustment */
+    header {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    /* Navbar adjustment for small screens */
+    nav ul {
+        display: none;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style-type: none;
+    }
+
+    nav ul li {
+        margin-bottom: 10px;
+    }
+
+    .hamburger-menu {
+        display: block;
+        cursor: pointer;
+    }
+
+    /* Show navbar on click for mobile */
+    .navbar-mobile.active ul {
+        display: flex;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    /* Adjust table headers for smaller screens */
+    th, td {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    /* Adjust font size and padding for buttons */
+    button {
+        font-size: 14px;
+        padding: 12px;
+    }
+
+    /* Adjust form fields */
+    input, select, textarea {
+        font-size: 14px;
+    }
+}
+
+/* For mobile-friendly navbar toggle */
+.navbar-mobile {
+    display: none;
+}
+
+.hamburger-menu {
+    display: none;
+}
+
+@media screen and (max-width: 768px) {
+    .hamburger-menu {
+        display: block;
+    }
+}
+
+/* Mobile Navbar styling */
+.navbar-mobile.active {
+    display: block;
+}
+/* Hamburger button */
+.hamburger {
+  display: none; /* hidden by default */
+  flex-direction: column;
+  justify-content: space-between;
+  width: 26px;
+  height: 20px;
+  cursor: pointer;
+  z-index: 10000;
+}
+
+.hamburger span {
+  display: block;
+  height: 3px;
+  width: 100%;
+  background: var(--text-color);
+  border-radius: 2px;
+  transition: 0.3s ease;
+}
+
+/* Animate to X when active */
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(6px, -6px);
+}
+
+/* Extra Mobile Friendly Styles */
+@media (max-width: 768px) {
+  /* Sidebar collapses */
+  .dashboard-sidebar {
+    position: fixed;
+    left: -260px;
+    top: 0;
+    height: 100vh;
+    width: 240px;
+    background: var(--card-bg);
+    box-shadow: var(--shadow);
+    z-index: 9999;
+    transition: left 0.3s ease;
+    padding: 1.5rem 1rem;
+  }
+
+  .dashboard-sidebar.active {
+    left: 0;
+  }
+
+  .hamburger {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 28px;
+  height: 22px;
+  cursor: pointer;
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 10000;
+  padding: 8px;
+  border-radius: 6px;
+  background: #0d1117; /* dark background so lines are visible */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.hamburger span {
+  display: block;
+  height: 3px;
+  width: 100%;
+  background: #fff; /* white lines */
+  border-radius: 2px;
+  transition: 0.3s ease;
+}
+.hamburger {
+    display: flex;
+  }
+  /* Sidebar links larger for touch */
+  .sidebar-link {
+    font-size: 1rem;
+    padding: 0.9em 1.2em;
+  }
+
+  /* Main content shifts when sidebar is open */
+  .dashboard-main {
+    margin-left: 0;
+    padding: 1rem;
+  }
+
+  /* Tables scroll horizontally */
+  .admin-table-wrapper, .admin-table {
+    overflow-x: auto;
+    display: block;
+    white-space: nowrap;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 0.6em 0.4em;
+    font-size: 0.9rem;
+  }
+
+  /* Buttons full width for easier tapping */
+  .btn {
+    width: 100%;
+    margin: 0.3rem 0;
+  }
+
+  /* Section padding reduced */
+  .admin-section {
+    padding: 1rem;
+    border-radius: 10px;
+  }
+
+  /* Header smaller */
+  .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
+  .dashboard-header p {
+    font-size: 0.9rem;
+  }
+
+  /* Notifications smaller */
+  #notification-message {
+    width: 90%;
+    font-size: 0.9rem;
+    top: 12px;
+  }
+}
+@media (max-width: 768px) {
+  .dashboard-sidebar {
+    left: -260px; /* hidden by default */
+    width: 240px; /* full width with text */
+  }
+
+  .dashboard-sidebar.active {
+    left: 0; /* slide in */
+  }
+
+  /* Ensure text inside sidebar links is visible */
+  .sidebar-link {
+    justify-content: flex-start;
+    gap: 12px;
+    font-size: 1rem;
+    color: var(--text-color);
+  }
+.sidebar-link span {
+  display: none;
+}
+
+  .sidebar-link span {
+    display: inline; /* show text label */
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div id="notification-message"></div>
+  <!-- Hamburger Button -->
+<div class="hamburger" id="hamburger">
+  <span></span>
+  <span></span>
+  <span></span>
+</div>
+
+  <div class="dashboard-container">
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="sidebar-logo">
+        <img src="assets/images/edubridgelogo.jpg" alt="Logo">
+        <span class="sidebar-brand-text">The EduBridge</span>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="#userstore" class="sidebar-link active" data-target="userstore"><i class="fas fa-userstore-cog"></i><span>users</span></a>
+        <a href="#contributions" class="sidebar-link" data-target="contributions"><i class="fas fa-inbox fa-fw"></i><span>Contributions</span></a>
+        <a href="#notes-pending" class="sidebar-link" data-target="notes-pending"><i class="fas fa-hourglass-half"></i><span>Pending notes</span></a>
+        <a href="#notes-approved" class="sidebar-link" data-target="notes-approved"><i class="fas fa-check-double"></i><span>Approved notes</span></a>
+        <a href="#folders" class="sidebar-link" data-target="folders">
+  <i class="fas fa-folder"></i>
+  <span>Folders</span>
+</a>
+
+        <a href="#projects" class="sidebar-link" data-target="projects"><i class="fas fa-project-diagram"></i><span>Projects</span></a>
+        <a href="#queries" class="sidebar-link" data-target="queries"><i class="fas fa-question"></i><span>User Queries</span></a>
+        <a href="#contact" class="sidebar-link" data-target="contact"><i class="fas fa-envelope"></i><span>Contact Responses</span></a>
+        <a href="#forum" class="sidebar-link" data-target="forum"><i class="fas fa-comments"></i><span>Discussion Forum</span></a>
+        <a href="#qa" class="sidebar-link" data-target="qa"><i class="fas fa-question-circle"></i><span>Q&A Board</span></a>
+        <a href="#faq" class="sidebar-link" data-target="faq"><i class="fas fa-book"></i><span>FAQ</span></a>
+        <a href="#audit" class="sidebar-link" data-target="audit"><i class="fas fa-history"></i><span>Audit Log</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="#" id="logout-btn" class="sidebar-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+      </div>
+    </aside>
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <h1>Admin Panel</h1>
+        <p>Manage all aspects of The EduBridge community.</p>
+      </header>
+      
+      <!-- User Management Section -->
+      <div id="userstore" class="admin-section admin-content-pane active">
+        <h2>User Management</h2>
+        <table class="admin-table">
+      <thead>
+  <tr>
+    <th>Name</th>
+    <th>Phone</th>
+    <th>Course</th>
+    <th>College</th>
+    <th>Year</th>
+    <th>Role</th>
+    <th>Actions</th>
+  </tr>
+</thead>
+
+          <tbody id="userstore-table"></tbody>
+        </table>
+      </div>
+
+      <!-- Pending Contributions Section -->
+      <div id="contributions" class="admin-section admin-content-pane">
+        <h2>Pending Contributions</h2>
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Description</th><th>Contributor</th><th>File Link</th><th>Actions</th></tr></thead>
+          <tbody id="contributions-table"></tbody>
+        </table>
+      </div>
+<div id="folders" class="admin-section admin-content-pane">
+  <h2><i class="fas fa-folder"></i> Folder Management</h2>
+
+  <!-- Folder Creation Form -->
+  <form id="add-folder-form" class="settings-form">
+    <label for="folder-year">Academic Year</label>
+    <select id="folder-year" required>
+      <option value="">Select Year</option>
+      <option value="1">1st Year</option>
+      <option value="2">2nd Year</option>
+      <option value="3">3rd Year</option>
+      <option value="4">4th Year</option>
+    </select>
+
+    <label for="folder-subject">Subject Name</label>
+    <input type="text" id="folder-subject" placeholder="e.g. Physics, DSA" required>
+
+    <button type="submit" class="btn btn-save">Add Folder</button>
+    <div id="folder-message" class="form-message"></div>
+  </form>
+
+  <!-- Folder Structure Display -->
+  <div style="margin-top:2rem;">
+    <h3>📁 Current Folder Structure</h3>
+    <ul id="folder-structure-list" style="padding-left:1rem;"></ul>
+  </div>
+</div>
+
+<div id="notes-pending" class="admin-section admin-content-pane">
+  <h2><i class="fas fa-hourglass-half"></i> Pending Resource Approvals</h2>
+  <p>Review new notes submitted by the community. Approve them to make them public, or reject them to remove them from the system.</p>
+  
+  <div id="pending-resource-list" class="pending-list-container">
+    <!-- Pending notes will be loaded here by JavaScript -->
+  </div>
+</div>
+  <div id="notes-approved" class="admin-section admin-content-pane">
+        <h2><i class="fas fa-check-double"></i> Approved notes</h2>
+        <p>A view of all publicly visible notes. You can remove notes from here if needed.</p>
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Type</th><th>Added By</th><th>File Link</th><th>Actions</th></tr></thead>
+          <tbody id="notes-table-approved"></tbody>
+        </table>
+      </div>
+      <!-- Project Management Section -->
+      <div id="projects" class="admin-section admin-content-pane">
+        <h2>Project Management</h2>
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Description</th><th>Owner</th><th>Required Skills</th><th>Actions</th></tr></thead>
+          <tbody id="projects-table"></tbody>
+        </table>
+      </div>
+
+      <!-- User Queries Section (from homepage) -->
+      <div id="queries" class="admin-section admin-content-pane">
+        <h2>Homepage User Queries</h2>
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Phone</th><th>Course</th><th>Query</th><th>Answer</th><th>Actions</th></tr></thead>
+          <tbody id="queries-table"></tbody>
+        </table>
+      </div>
+
+      <!-- Contact Form Responses Section -->
+      <div id="contact" class="admin-section admin-content-pane">
+        <h2>Contact Form Responses</h2>
+        <div>
+          <button class="btn btn-delete" onclick="deleteAllqueryy()">Delete All</button>
+          <button class="btn btn-delete" onclick="deleteSelectedqueryy()">Delete Selected</button>
+          <label style="margin-left: 1em;"><input type="checkbox" id="select-all-queryy-checkbox" onclick="toggleSelectAllqueryy(this)"> Select All</label>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>Type</th><th>Name</th><th>Email</th><th>Phone</th><th>Details</th><th>Additional Info</th><th>Reply</th><th>Actions</th><th>Select</th></tr></thead>
+          <tbody id="contact-table"></tbody>
+        </table>
+      </div>
+
+<!-- Forum Moderation -->
+        <div id="forum" class="admin-section admin-content-pane">
+          <h2><i class="fas fa-shield-alt"></i> All Forum Posts</h2>
+          <p>Review all posts. Flagged posts have red scores. You can manually approve, flag, or delete any post.</p>
+          <table class="admin-table">
+            <thead><tr><th>Author</th><th>Title & Content Preview</th><th>Toxicity Score</th><th>Actions</th></tr></thead>
+            <tbody id="forum-table-moderation"></tbody>
+          </table>
+        </div>
+
+<!-- END: Updated Forum Moderation Section -->
+
+      <!-- Q&A Board Section -->
+      <div id="qa" class="admin-section admin-content-pane">
+        <h2>Q&A Board</h2>
+        <table class="admin-table">
+          <thead><tr><th>Question</th><th>Asked By</th><th>Answer</th><th>Actions</th></tr></thead>
+          <tbody id="qa-table"></tbody>
+        </table>
+      </div>
+
+      <!-- FAQ Management Section -->
+      <div id="faq" class="admin-section admin-content-pane">
+        <h2>FAQ Management</h2>
+        <form id="add-faq-form" style="margin-bottom:2em;">
+          <input type="text" id="faq-question" placeholder="Question" required style="width:40%;">
+          <input type="text" id="faq-answer" placeholder="Answer" required style="width:40%;">
+          <button type="submit" class="btn btn-save">Add FAQ</button>
+        </form>
+        <table class="admin-table">
+          <thead><tr><th>Question</th><th>Answer</th><th>Asked By</th><th>Actions</th></tr></thead>
+          <tbody id="faq-table"></tbody>
+        </table>
+      </div>
+
+      <!-- Audit Log Section -->
+      <div id="audit" class="admin-section admin-content-pane">
+        <h2>Audit Log</h2>
+        <div>
+          <button class="btn btn-delete" onclick="deleteAllAuditLogs()">Delete All</button>
+          <button class="btn btn-delete" onclick="deleteSelectedAuditLogs()">Delete Selected</button>
+          <label style="margin-left: 1em;"><input type="checkbox" id="select-all-checkbox" onclick="toggleSelectAll(this)"> Select All</label>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>Time</th><th>Admin/Team</th><th>Action</th><th>Details</th><th>Actions</th><th>Select</th></tr></thead>
+          <tbody id="audit-table"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+  <script>
+    // Firebase Configuration
+    var firebaseConfig = {
+      apiKey: "AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",
+      authDomain: "ascentcircle.firebaseapp.com",
+      projectId: "ascentcircle",
+      storageBucket: "ascentcircle.appspot.com",
+      messagingSenderId: "245447766367",
+      appId: "1:245447766367:web:230ff25e32df85e35006ea",
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Custom Notification System
+    const notificationBox = document.getElementById('notification-message');
+    let notificationTimeout;
+
+    function showMessage(message, type = 'info', duration = 3000) {
+      clearTimeout(notificationTimeout);
+      notificationBox.className = '';
+      notificationBox.classList.add(type, 'show');
+      let iconClass = 'fas fa-info-circle';
+      if (type === 'success') iconClass = 'fas fa-check-circle';
+      if (type === 'error') iconClass = 'fas fa-times-circle';
+      notificationBox.innerHTML = `<i class="${iconClass}"></i><span>${message}</span>`;
+      notificationTimeout = setTimeout(() => {
+        notificationBox.classList.remove('show');
+      }, duration);
+    }
+const hamburger = document.getElementById("hamburger");
+  const sidebar = document.querySelector(".dashboard-sidebar");
+
+  hamburger.addEventListener("click", () => {
+    hamburger.classList.toggle("active");
+    sidebar.classList.toggle("active");
+  });
+
+// Folder Form Submission
+document.getElementById('add-folder-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const year = document.getElementById('folder-year').value;
+  const subject = document.getElementById('folder-subject').value.trim();
+  const messageBox = document.getElementById('folder-message');
+
+  if (!year || !subject) {
+    messageBox.textContent = "Please select a year and enter a subject.";
+    messageBox.className = "form-message error";
+    return;
+  }
+
+  try {
+    await db.collection('folders').doc(year).set({
+      subjects: firebase.firestore.FieldValue.arrayUnion(subject)
+    }, { merge: true });
+
+    messageBox.className = "form-message success";
+    messageBox.textContent = `✅ "${subject}" added to Year ${year}.`;
+    showMessage("Subject added successfully.", "success");
+    document.getElementById('add-folder-form').reset();
+    loadFolderStructure();
+  } catch (error) {
+    console.error("Error adding subject:", error);
+    messageBox.className = "form-message error";
+    messageBox.textContent = "❌ " + error.message;
+    showMessage("Failed to add folder.", "error");
+  }
+});
+
+function loadFolderStructure() {
+  const list = document.getElementById('folder-structure-list');
+  list.innerHTML = "<li>Loading...</li>";
+
+  db.collection('folders').get().then(snapshot => {
+    list.innerHTML = '';
+    if (snapshot.empty) {
+      list.innerHTML = '<li>No folders found.</li>';
+      return;
+    }
+    snapshot.forEach(doc => {
+      const year = doc.id;
+      const subjects = doc.data().subjects || [];
+      const yearName = {
+        "1": "📘 1st Year",
+        "2": "📗 2nd Year",
+        "3": "📕 3rd Year",
+        "4": "📒 4th Year"
+      }[year] || `📁 Year ${year}`;
+
+      // create subject entries with delete buttons
+      const subjectsHtml = subjects.map(subject =>
+        `<span style="display:inline-block;margin-bottom:4px;margin-right:10px;">
+          ${subject} 
+          <button class="delete-subject-btn" data-year="${year}" data-subject="${encodeURIComponent(subject)}" title="Delete subject" style="background:none;border:none;color:#e53935;cursor:pointer;font-size:1em;margin-left:1px;">
+            🗑️
+          </button>
+        </span>`
+      ).join(' ');
+
+      const li = document.createElement('li');
+      li.innerHTML = `<strong>${yearName}</strong>: ${subjectsHtml || 'No subjects yet'}`;
+      list.appendChild(li);
+    });
+  }).catch(err => {
+    console.error('Error:', err);
+    list.innerHTML = '<li>Error loading folders.</li>';
+  });
+}
+// Delegated event listener for delete-subject-btn
+document.getElementById('folder-structure-list').addEventListener('click', async function(e) {
+  if (e.target.classList.contains('delete-subject-btn')) {
+    const year = e.target.getAttribute('data-year');
+    const subject = decodeURIComponent(e.target.getAttribute('data-subject'));
+    if (!confirm(`Are you sure you want to remove "${subject}" from ${year} year?`)) return;
+    try {
+      await db.collection('folders').doc(year).update({
+        subjects: firebase.firestore.FieldValue.arrayRemove(subject)
+      });
+      showMessage(`Subject "${subject}" removed.`, 'success');
+      loadFolderStructure(); // Refresh the UI
+    } catch (err) {
+      showMessage('Failed to remove subject: ' + err.message, 'error');
+      console.error(err);
+    }
+  }
+});
+
+    // Helper to add audit log
+    async function addAudit(actionType, details) {
+      const user = auth.currentUser; if (!user) return;
+      try {
+          const userDoc = await db.collection('userstore').doc(user.uid).get();
+          const userData = userDoc.data();
+          await db.collection('auditLogs').add({
+            userId: user.uid,
+            userName: userData ? (userData.name || user.email) : user.email,
+            userRole: userData ? userData.role : 'unknown',
+            actionType,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            details: details || ''
+          });
+      } catch (error) { console.error("Error adding to audit log:", error); }
+    }
+
+    // Load functions for each section (defined before being called)
+    function loadAll() {
+      // userstore (collection: userstore)
+      db.collection('userstore').onSnapshot(snapshot => {
+        const tbody = document.getElementById('userstore-table');
+        tbody.innerHTML = '';
+        if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="5">No userstore found.</td></tr>'; return; }
+        snapshot.forEach(doc => {
+          const u = doc.data();
+          tbody.innerHTML += `<tr>
+  <td><input type="text" value="${u.name || ''}" class="edit-name" style="width:120px;"></td>
+  <td><input type="text" value="${u.phone || ''}" class="edit-phone" style="width:110px;"></td>
+  <td><input type="text" value="${u.course || ''}" class="edit-course" style="width:110px;"></td>
+  <td><input type="text" value="${u.college || ''}" class="edit-college" style="width:120px;"></td>
+  <td><input type="text" value="${u.year || ''}" class="edit-year" style="width:60px;"></td>
+  <td>
+    <select class="role-select">
+      <option value="user" ${u.role === 'user' ? 'selected' : ''}>User</option>
+      <option value="team" ${u.role === 'team' ? 'selected' : ''}>Team</option>
+      <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+    </select>
+  </td>
+  <td>
+    <button class="btn btn-save" data-uid="${doc.id}">Save</button>
+    ${(doc.id !== OWNER_UID) ? `<button class="btn btn-delete" data-uid="${doc.id}">Delete</button>` : ''}
+  </td>
+</tr>`;
+
+        });
+      });
+
+      // Contributions (collection: contributions)
+      db.collection('contributions').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+        const tbody = document.getElementById('contributions-table');
+        tbody.innerHTML = '';
+        if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="5">No pending contributions.</td></tr>'; return; }
+        snapshot.forEach(doc => {
+          const c = doc.data();
+          tbody.innerHTML += `<tr>
+              <td>${c.title || 'N/A'}</td><td>${c.details || 'N/A'}</td><td>${c.name || 'N/A'}</td>
+              <td>${c.fileURL ? `<a href="${c.fileURL}" target="_blank">View File</a>` : 'No File'}</td>
+              <td><button class="btn btn-save" data-id="${doc.id}">Approve</button><button class="btn btn-delete" data-id="${doc.id}">Reject</button></td>
+            </tr>`;
+        });
+      });
+
+
+        // <<< NEW: Load Pending notes >>>
+        db.collection('notes').where('status', '==', 'pending').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+            const list = document.getElementById('pending-resource-list');
+            list.innerHTML = '';
+            if (snapshot.empty) { list.innerHTML = '<p>The resource approval queue is empty.</p>'; return; }
+            snapshot.forEach(doc => {
+                const r = doc.data(); const id = doc.id;
+                const item = document.createElement('div');
+                item.className = 'pending-resource-item';
+                item.innerHTML = `<h4>${r.title} <span class="skill-tag">${r.type}</span></h4><div class="meta">By <strong>${r.uploaderName}</strong> on ${r.createdAt.toDate().toLocaleDateString()}</div><a href="${r.link}" target="_blank" class="resource-link-preview">${r.link}</a><div class="approval-actions"><button class="btn btn-save" data-id="${id}" data-action="approve-resource">Approve</button><button class="btn btn-delete" data-id="${id}" data-action="reject-resource">Reject</button></div>`;
+                list.appendChild(item);
+            });
+        });
+
+        // <<< NEW: Load Approved notes >>>
+        db.collection('notes').where('status', '==', 'approved').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+            const tbody = document.getElementById('notes-table-approved');
+            tbody.innerHTML = '';
+            if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="5">No approved notes yet.</td></tr>'; return; }
+            snapshot.forEach(doc => {
+                const r = doc.data(); const id = doc.id;
+                const row = document.createElement('tr');
+                row.innerHTML = `<td><strong>${r.title}</strong></td><td><span class="skill-tag">${r.type}</span></td><td>${r.uploaderName}</td><td><a href="${r.link}" target="_blank">View File</a></td><td><button class="btn btn-delete" data-id="${id}" data-action="delete-approved-resource">Delete</button></td>`;
+                tbody.appendChild(row);
+            });
+        });
+
+      // Projects (collection: projects)
+      db.collection('projects').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+        const tbody = document.getElementById('projects-table');
+        tbody.innerHTML = '';
+        if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="5">No projects posted yet.</td></tr>'; return; }
+        snapshot.forEach(doc => {
+            const p = doc.data();
+            const skillsHTML = (p.requiredSkills && Array.isArray(p.requiredSkills)) ? p.requiredSkills.map(skill => `<span class="skill-tag">${skill}</span>`).join('') : 'N/A';
+            tbody.innerHTML += `<tr>
+                <td>${p.title || 'N/A'}</td><td>${p.description || 'N/A'}</td><td>${p.ownerName || 'N/A'}</td>
+                <td>${skillsHTML}</td><td><button class="btn btn-delete" data-id="${doc.id}">Delete</button></td>
+            </tr>`;
+        });
+      });
+      // Homepage User Queries (collection: query)
+      db.collection('query').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+        const tbody = document.getElementById('queries-table');
+        tbody.innerHTML = '';
+        if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="6">No user queries yet.</td></tr>'; return; }
+        snapshot.forEach(doc => {
+          const q = doc.data();
+          const queryText = q.question || 'N/A';
+          tbody.innerHTML += `<tr>
+              <td>${q.name || ''}</td><td>${q.phone || ''}</td><td>${q.course || ''}</td><td>${queryText}</td>
+              <td><input type="text" value="${q.answer || ''}" class="edit-answer" style="width:150px;"></td>
+              <td><button class="btn btn-save" data-id="${doc.id}">Save</button><button class="btn btn-delete" data-id="${doc.id}">Delete</button><button class="btn btn-save approve-faq" data-id="${doc.id}">Approve as FAQ</button></td>
+            </tr>`;
+        });
+      });
+      
+      // Contact Form Submissions (collection: queryy)
+      db.collection('queryy').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+        const tbody = document.getElementById('contact-table');
+        tbody.innerHTML = '';
+        if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="9">No contact form responses.</td></tr>'; return; }
+        snapshot.forEach(doc => {
+          const m = doc.data(); const id = doc.id;
+          let details = '', additionalInfo = '', contactName = m.name || m.pocName || 'N/A', contactEmail = m.email || 'N/A', contactPhone = m.phone || 'N/A';
+          if (m.type === 'question') {
+            details = `<strong>Question:</strong> ${m.message || 'N/A'}`;
+            additionalInfo = `<strong>Course:</strong> ${m.course || 'N/A'}<br><strong>Class/Year:</strong> ${m.class || 'N/A'}`;
+          } else if (m.type === 'feedback') {
+            details = `<strong>Details:</strong> ${m.details || 'N/A'}<br><strong>Improvement:</strong> ${m.improvement || 'N/A'}`;
+            additionalInfo = `<strong>Reason:</strong> ${m.reason || 'N/A'}`;
+          } else if (m.type === 'proposal') {
+            details = `<strong>Proposal:</strong> ${m.details || 'N/A'}`;
+            additionalInfo = `<strong>Organization:</strong> ${m.organization || 'N/A'}`;
+          } else {
+            details = `<strong>Message:</strong> ${m.message || m.details || 'N/A'}`;
+            additionalInfo = 'N/A';
+          }
+          tbody.innerHTML += `<tr id="inquiry-${id}">
+              <td>${m.type.charAt(0).toUpperCase() + m.type.slice(1) || 'Unknown'}</td><td>${contactName}</td><td>${contactEmail}</td><td>${contactPhone}</td><td>${details}</td><td>${additionalInfo}</td>
+              <td><input type="text" value="${m.reply || ''}" class="edit-reply" style="width:150px;"></td>
+              <td><button class="btn btn-save" data-id="${id}">Save</button><button class="btn btn-delete" data-id="${id}">Delete</button></td>
+              <td><input type="checkbox" class="inquiry-select-checkbox" data-id="${id}"></td>
+            </tr>`;
+        });
+      });
+      
+  
+          db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+          const tbody = document.getElementById('forum-table-moderation');
+          if (!tbody) return;
+          tbody.innerHTML = ''; 
+          snapshot.forEach(doc => {
+              const p = doc.data();
+              const postId = doc.id;
+              const contentPreview = p.content ? (p.content.length > 100 ? p.content.substring(0, 100) + '...' : p.content) : 'No content.';
+              let scoreTagHtml = '';
+              const score = p.moderationScore;
+              if (score !== undefined && score !== null) {
+                  const displayScore = score.toFixed(3);
+                  scoreTagHtml = score > 0.8
+                      ? `<span class="skill-tag" style="background-color: #ffebee; color: #d32f2f; font-weight:600;">${displayScore}</span>`
+                      : `<span class="skill-tag" style="background-color: #e8f5e9; color: #2e7d32;">${displayScore}</span>`;
+              } else {
+                  scoreTagHtml = `<span class="skill-tag" style="background-color: #f5f5f5; color: #616161;">N/A</span>`;
+              }
+              const actionButtonHtml = p.flagged === true 
+                  ? `<button class="btn btn-save" data-id="${postId}" data-action="approve-post">Approve</button>`
+                  : `<button class="btn btn-warn" data-id="${postId}" data-action="flag-post">Flag</button>`;
+              const row = document.createElement('tr');
+              row.innerHTML = `
+                  <td><strong>${p.authorName || 'Anonymous'}</strong><br><small>${p.authorId}</small></td>
+                  <td><strong>${p.title || 'No Title'}</strong><br><small>${contentPreview}</small></td>
+                  <td>${scoreTagHtml}</td>
+                  <td>${actionButtonHtml}<button class="btn btn-delete" data-id="${postId}" data-action="delete-post">Delete</button></td>
+              `;
+              tbody.appendChild(row);
+          });
+      });
+        
+
+      // Q&A Board (collection: qna)
+      db.collection('qna').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+          const tbody = document.getElementById('qa-table');
+          tbody.innerHTML = '';
+          if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="4">No Q&A entries yet.</td></tr>'; return; }
+          snapshot.forEach(doc => {
+              const q = doc.data();
+              tbody.innerHTML += `<tr><td>${q.question || 'N/A'}</td><td>${q.user || 'N/A'}</td><td><input type="text" value="${q.answer || ''}" class="edit-qa-answer" style="width:150px;"></td><td><button class="btn btn-save" data-id="${doc.id}">Save</button><button class="btn btn-delete" data-id="${doc.id}">Delete</button></td></tr>`;
+          });
+      });
+    }
+
+    // FAQ Management (collection: FAQ)
+    function loadFAQ() {
+      db.collection('FAQ').onSnapshot(snapshot => {
+        const tbody = document.getElementById('faq-table');
+        tbody.innerHTML = '';
+        if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="4">No FAQ added yet.</td></tr>'; return; }
+        snapshot.forEach(doc => {
+          const faq = doc.data();
+          tbody.innerHTML += `<tr><td>${faq.question || 'N/A'}</td><td>${faq.answer || 'N/A'}</td><td>${faq.askedBy || 'Admin'}</td><td><button class="btn btn-delete" data-id="${doc.id}">Delete</button></td></tr>`;
+        });
+      });
+    }
+
+    // Audit Log Management (collection: auditLogs)
+    function loadAudit() {
+      db.collection('auditLogs').orderBy('timestamp', 'desc').onSnapshot(snapshot => {
+        const tbody = document.getElementById('audit-table');
+        tbody.innerHTML = '';
+        if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="6">No audit logs yet.</td></tr>'; return; }
+        snapshot.forEach(doc => {
+          const log = doc.data();
+          if (log.actionType && log.actionType.trim().toLowerCase().includes("delete audit")) return;
+          const timestamp = log.timestamp && log.timestamp.toDate ? log.timestamp.toDate().toLocaleString() : 'N/A';
+          tbody.innerHTML += `<tr id="log-${doc.id}"><td>${timestamp}</td><td>${log.userName || log.userId || 'N/A'}</td><td>${log.actionType || 'N/A'}</td><td>${log.details || 'N/A'}</td><td><button class="btn btn-delete" onclick="deleteAuditLog('${doc.id}')">Delete</button></td><td><input type="checkbox" class="audit-select-checkbox" data-id="${doc.id}"></td></tr>`;
+        });
+      }, error => { console.error('Error loading audit logs:', error); tbody.innerHTML = `<tr><td colspan="6">Error loading logs: ${error.message}</td></tr>`; });
+    }
+
+    // Access control & Initialization
+    const OWNER_UID = "fY8BjXzhc9PEauNmGidzhOO9oGA2";
+  let currentUserRole = null;
+let currentUserName = '';
+
+auth.onAuthStateChanged(async user => {
+  // 1. Check if a user is logged in.
+  if (!user) {
+    showMessage('You must be logged in to access this page.', 'error');
+    setTimeout(() => window.location.href = 'login.html', 1500);
+    return;
+  }
+
+  try {
+    // 2. Fetch the user's profile from Firestore to get their role.
+    const userDoc = await db.collection('userstore').doc(user.uid).get();
+
+    if (userDoc.exists) {
+      const data = userDoc.data();
+      currentUserRole = data.role; // e.g., 'admin', 'team', or 'user'
+      currentUserName = data.name || user.email;
+
+      // 3. Grant access if the role is 'admin' or 'team'.
+      if (currentUserRole === 'admin' || currentUserRole === 'team') {
+        // --- AUTHORIZED ---
+        // Load the admin panel content for authorized roles.
+        showMessage('Admin Panel loaded successfully!', 'success');
+        loadAll();
+        loadFAQ();
+        loadAudit();
+      } else {
+        // --- UNAUTHORIZED ROLE ---
+        // User has a profile but is not an admin or team member.
+        throw new Error('Permission Denied: You do not have sufficient privileges.');
+      }
+    } else {
+      // --- NO PROFILE ---
+      // User is authenticated but has no profile document in the 'userstore' collection.
+      throw new Error('Access Denied: User profile and role not found.');
+    }
+  } catch (error) {
+    // 4. Centralized error handling for all access denial cases.
+    console.error("Authorization Error:", error.message);
+    showMessage(error.message, 'error', 3000);
+    auth.signOut(); // Log the user out for security.
+    setTimeout(() => window.location.href = 'index.html', 2000);
+  }
+});
+
+    // Sidebar navigation logic
+   // --- Admin Panel Tab Navigation ---
+
+// Get all sidebar links that have a 'data-target' attribute
+const sidebarLinks = document.querySelectorAll('.sidebar-link[data-target]');
+
+sidebarLinks.forEach(link => {
+    link.addEventListener('click', function(event) {
+        event.preventDefault(); // Prevent default link behavior
+
+        // 1. Deactivate all other links
+        sidebarLinks.forEach(l => l.classList.remove('active'));
+        
+        // 2. Activate the clicked link
+        this.classList.add('active');
+
+        // 3. Hide all content panes
+        document.querySelectorAll('.admin-content-pane').forEach(pane => {
+            pane.classList.remove('active');
+        });
+
+        // 4. Show the target content pane
+        const targetId = this.dataset.target;
+        const targetPane = document.getElementById(targetId);
+        
+        if (targetPane) {
+            targetPane.classList.add('active');
+        } else {
+            console.error(`Tab Navigation Error: No content pane found with ID: ${targetId}`);
+        }
+    });
+});
+
+// --- Set the Default Active Tab on Page Load ---
+// Find the link that targets the 'userstore' pane and simulate a click.
+// This ensures the page loads with a default view.
+const defaultTab = document.querySelector('.sidebar-link[data-target="userstore"]');
+if (defaultTab) {
+    defaultTab.click();
+} else {
+    // Fallback: If the default tab isn't found, click the first available tab.
+    if (sidebarLinks.length > 0) {
+        sidebarLinks[0].click();
+    }
+    console.warn("Default tab targeting 'userstore' not found. Activated the first available tab instead.");
+}
+
+    // Logout functionality
+    document.getElementById('logout-btn').addEventListener('click', e => {
+      e.preventDefault();
+      auth.signOut().then(() => {
+        showMessage('Logged out successfully.', 'info');
+        setTimeout(() => window.location.href = 'login.html', 1500);
+      });
+    });
+
+    // Add FAQ Form Submission
+    document.getElementById('add-faq-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const question = document.getElementById('faq-question').value;
+      const answer = document.getElementById('faq-answer').value;
+      if (!question || !answer) { showMessage('Please fill in both question and answer.', 'error'); return; }
+      try {
+        await db.collection('FAQ').add({
+          question, answer, askedBy: currentUserName, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById('add-faq-form').reset();
+        showMessage('FAQ added successfully.', 'success');
+        await addAudit('Add FAQ', `Added FAQ: "${question}"`);
+      } catch (error) { console.error('Error adding FAQ:', error); showMessage(`Failed to add FAQ: ${error.message}`, 'error'); }
+    });
+
+    // Bulk Delete Audit Logs
+    async function deleteAuditLog(logId) {
+      if (confirm('Are you sure you want to delete this audit log entry? This action cannot be undone.')) {
+        try { await db.collection('auditLogs').doc(logId).delete(); showMessage('Audit log entry deleted successfully.', 'success'); }
+        catch (error) { console.error('Error deleting audit log:', error); showMessage(`Failed to delete audit log: ${error.message}`, 'error'); }
+      }
+    }
+    async function deleteAllAuditLogs() {
+      if (!confirm('Are you sure you want to delete ALL audit log entries? This action cannot be undone.')) { return; }
+      try {
+        const snapshot = await db.collection('auditLogs').get(); const batch = db.batch();
+        snapshot.docs.forEach(doc => { batch.delete(doc.ref); }); await batch.commit();
+        showMessage('All audit log entries deleted successfully.', 'success');
+      } catch (error) { console.error('Error deleting all audit logs:', error); showMessage(`Failed to delete all audit logs: ${error.message}`, 'error'); }
+    }
+    async function deleteSelectedAuditLogs() {
+      const checkboxes = document.querySelectorAll('.audit-select-checkbox:checked');
+      if (checkboxes.length === 0) { showMessage('No audit log entries selected for deletion.', 'info'); return; }
+      if (!confirm(`Are you sure you want to delete ${checkboxes.length} selected audit log entries? This action cannot be undone.`)) { return; }
+      try {
+        const batch = db.batch(); checkboxes.forEach(checkbox => { batch.delete(db.collection('auditLogs').doc(checkbox.getAttribute('data-id'))); });
+        await batch.commit(); showMessage('Selected audit log entries deleted successfully.', 'success');
+      } catch (error) { console.error('Error deleting selected audit logs:', error); showMessage(`Failed to delete selected audit logs: ${error.message}`, 'error'); }
+    }
+    function toggleSelectAll(selectAllCheckbox) {
+      document.querySelectorAll('.audit-select-checkbox').forEach(checkbox => { checkbox.checked = selectAllCheckbox.checked; });
+    }
+
+    // Bulk Delete queryy
+    function toggleSelectAllqueryy(selectAllCheckbox) {
+      document.querySelectorAll('.inquiry-select-checkbox').forEach(cb => cb.checked = selectAllCheckbox.checked);
+    }
+    async function deleteAllqueryy() {
+        if (!confirm('Are you sure you want to delete ALL queryy?')) return;
+        try {
+            const snapshot = await db.collection('queryy').get(); const batch = db.batch();
+            snapshot.docs.forEach(doc => batch.delete(doc.ref)); await batch.commit();
+            await addAudit('Bulk Delete queryy', `Deleted all ${snapshot.size} queryy.`);
+            showMessage('All queryy deleted.', 'success');
+        } catch (error) { console.error('Error deleting all queryy:', error); showMessage(`Failed to delete all queryy: ${error.message}`, 'error'); }
+    }
+    async function deleteSelectedqueryy() {
+        const selected = document.querySelectorAll('.inquiry-select-checkbox:checked');
+        if (selected.length === 0) { showMessage('No queryy selected.', 'info'); return; }
+        if (!confirm(`Delete ${selected.length} selected queryy?`)) return;
+        try {
+            const batch = db.batch(); selected.forEach(cb => batch.delete(db.collection('queryy').doc(cb.dataset.id)));
+            await batch.commit(); await addAudit('Bulk Delete queryy', `Deleted ${selected.length} selected queryy.`);
+            showMessage('Selected queryy deleted.', 'success');
+        } catch (error) { console.error('Error deleting selected queryy:', error); showMessage(`Failed to delete selected queryy: ${error.message}`, 'error'); }
+    }
+
+    // Master Event Listener for all tables (Delegated event handling)
+    document.querySelector('.dashboard-main').addEventListener('click', async function(e) {
+      const target = e.target; const row = target.closest('tr');
+
+      // User Actions
+     if (target.matches('#userstore-table .btn-save')) {
+  const uid = target.dataset.uid;
+  const data = {
+    name: row.querySelector('.edit-name').value,
+    phone: row.querySelector('.edit-phone').value,
+    course: row.querySelector('.edit-course').value,
+    college: row.querySelector('.edit-college').value,
+    year: row.querySelector('.edit-year').value,
+    role: row.querySelector('.role-select').value
+  };
+        try { await db.collection('userstore').doc(uid).update(data); showMessage('User updated successfully.', 'success'); await addAudit('Update User', `Updated user ID ${uid} role to ${data.role}`); }
+        catch (error) { console.error('Error updating user:', error); showMessage(`Failed to update user: ${error.message}`, 'error'); }
+      }
+      if (target.matches('#userstore-table .btn-delete')) {
+        const uid = target.dataset.uid;
+        if (uid === OWNER_UID) { showMessage('Cannot delete the primary admin account.', 'error'); return; }
+        if (confirm('Delete this user?')) {
+          try { await db.collection('userstore').doc(uid).delete(); showMessage('User deleted successfully.', 'success'); await addAudit('Delete User', `Deleted user ID ${uid}`); }
+          catch (error) { console.error('Error deleting user:', error); showMessage(`Failed to delete user: ${error.message}`, 'error'); }
+        }
+      }
+
+      // Contributions Actions (Approve/Reject)
+      if (target.matches('#contributions-table .btn-save')) { // Approve
+          if (confirm('Approve this contribution? This will move it to Approved notes.')) {
+              try { const doc = await db.collection('contributions').doc(target.dataset.id).get(); const c = doc.data();
+                  await db.collection('notes').add({ title: c.title || 'N/A', link: c.fileURL || '#', type: 'Contribution', user: c.name || 'N/A', createdAt: firebase.firestore.FieldValue.serverTimestamp(), approvedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                  await db.collection('contributions').doc(target.dataset.id).delete();
+                  showMessage('Contribution approved and moved to notes.', 'success'); await addAudit('Approve Contribution', `Approved contribution ID ${target.dataset.id} from ${c.name}`); }
+              catch (error) { console.error('Error approving contribution:', error); showMessage(`Failed to approve contribution: ${error.message}`, 'error'); }
+          }
+      }
+      if (target.matches('#contributions-table .btn-delete')) { // Reject
+          if (confirm('Reject and delete this contribution?')) {
+              try { await db.collection('contributions').doc(target.dataset.id).delete(); showMessage('Contribution rejected and deleted.', 'success'); await addAudit('Reject Contribution', `Rejected contribution ID ${target.dataset.id}`); }
+              catch (error) { console.error('Error rejecting contribution:', error); showMessage(`Failed to reject contribution: ${error.message}`, 'error'); }
+          }
+      }
+
+     // --- Updated notes Actions ---
+if (target.closest('.pending-resource-item')) {
+    const button = target.closest('button'); // Get the button element itself
+    if (!button) return; // Exit if the click wasn't on a button
+
+    const action = button.dataset.action;
+    const resourceId = button.dataset.id;
+
+    // Guard clause to prevent action if no ID or action is found
+    if (!action || !resourceId) return;
+
+    // --- ENHANCEMENT: Disable button to prevent double clicks ---
+    button.disabled = true;
+    const originalButtonText = button.textContent;
+    button.textContent = 'Processing...';
+
+    try {
+        switch (action) {
+            case 'approve-resource':
+                if (confirm('Approve this resource and make it public?')) {
+                    await db.collection('notes').doc(resourceId).update({ status: 'approved' });
+                    showMessage('Resource approved successfully.', 'success');
+                    await addAudit('Approve Resource', `Approved resource ID ${resourceId}`);
+                }
+                break;
+
+            case 'reject-resource':
+                if (confirm('Reject and delete this resource submission? This cannot be undone.')) {
+                 
+                    await db.collection('notes').doc(resourceId).update({ status: 'rejected' });
+                    showMessage('Resource rejected. It will not be shown publicly.', 'info');
+                    await addAudit('Reject Resource', `Rejected resource ID ${resourceId}`);
+                }
+                break;
+                
+            default:
+                console.warn(`Unknown action: ${action}`);
+        }
+    } catch (error) {
+        console.error(`Error performing action '${action}' on resource ${resourceId}:`, error);
+        showMessage(`Failed to ${action.split('-')[0]} resource: ${error.message}`, 'error');
+    } finally {
+        // --- ENHANCEMENT: Re-enable the button after the action is complete ---
+        button.disabled = false;
+        button.textContent = originalButtonText;
+    }
+}
+// --- NEW: Add this entire block to your main event listener ---
+else if (target.closest('#notes-table-approved')) {
+    const button = target.closest('button.btn-delete');
+    if (!button) return; // Exit if the click wasn't on a delete button
+
+    const action = button.dataset.action;
+    const resourceId = button.dataset.id;
+
+    if (action === 'delete-approved-resource') {
+        // Confirm with the user before permanently deleting. This is a crucial safety feature.
+        if (confirm('Are you sure you want to permanently delete this approved resource? This cannot be undone.')) {
+            
+            // --- UI Feedback: Disable button to prevent double-clicks ---
+            button.disabled = true;
+            button.textContent = 'Deleting...';
+
+            try {
+                // Perform the deletion in Firestore
+                await db.collection('notes').doc(resourceId).delete();
+                showMessage('Resource deleted successfully.', 'success');
+                await addAudit('Delete Approved Resource', `Deleted resource ID ${resourceId}`);
+            } catch (error) {
+                console.error('Error deleting approved resource:', error);
+                showMessage(`Failed to delete resource: ${error.message}`, 'error');
+                // --- Restore button on failure ---
+                button.disabled = false;
+                button.textContent = 'Delete';
+            }
+            // NOTE: No need to re-enable the button on success because the entire row will disappear automatically.
+        }
+    }
+}
+// --- END of the new block ---
+
+
+      // Project Actions
+      if (target.matches('#projects-table .btn-delete')) {
+          if (confirm('Are you sure you want to delete this project and all its applications? This cannot be undone.')) {
+              try {
+                  const projectRef = db.collection('projects').doc(target.dataset.id);
+                  const applicationsSnapshot = await projectRef.collection('applications').get(); const batch = db.batch();
+                  applicationsSnapshot.forEach(doc => { batch.delete(doc.ref); }); await batch.commit(); // Delete applications
+                  await projectRef.delete(); // Delete project
+                  showMessage('Project and all applications deleted successfully.', 'success'); await addAudit('Delete Project', `Deleted project ID ${target.dataset.id} and its ${applicationsSnapshot.size} applications.`);
+              } catch (error) { console.error('Error deleting project:', error); showMessage(`Failed to delete project: ${error.message}`, 'error'); }
+          }
+      }
+
+      // Homepage Query Actions
+      if (target.matches('#queries-table .btn-save')) {
+        const answer = row.querySelector('.edit-answer').value.trim();
+        try { await db.collection('query').doc(target.dataset.id).update({ answer }); showMessage('Answer saved successfully.', 'success'); await addAudit('Save Query Answer', `Answered query ID ${target.dataset.id}`); }
+        catch (error) { console.error('Error saving answer:', error); showMessage(`Failed to save answer: ${error.message}`, 'error'); }
+      }
+      if (target.matches('#queries-table .btn-delete')) {
+        if (confirm('Delete this query?')) {
+          try { await db.collection('query').doc(target.dataset.id).delete(); showMessage('Query deleted successfully.', 'success'); await addAudit('Delete Query', `Deleted query ID ${target.dataset.id}`); }
+          catch (error) { console.error('Error deleting query:', error); showMessage(`Failed to delete query: ${error.message}`, 'error'); }
+        }
+      }
+      if (target.matches('#queries-table .approve-faq')) {
+        try {
+          const doc = await db.collection('query').doc(target.dataset.id).get(); const q = doc.data();
+          if (!q.answer || q.answer.trim() === '') { showMessage('Please provide an answer for the query before approving it as an FAQ.', 'info'); return; }
+          if (confirm('Add this query and its answer as an FAQ?')) {
+            await db.collection('FAQ').add({ question: q.question, answer: q.answer, askedBy: q.name || 'User', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+            showMessage('Added to FAQ successfully.', 'success'); await addAudit('Approve as FAQ', `Approved query ID ${target.dataset.id} as FAQ`);
+          }
+        } catch (error) { console.error('Error approving FAQ:', error); showMessage(`Failed to approve as FAQ: ${error.message}`, 'error'); }
+      }
+
+      // Contact/Inquiry Actions
+      if (target.matches('#contact-table .btn-save')) {
+        const reply = row.querySelector('.edit-reply').value.trim();
+        try { await db.collection('queryy').doc(target.dataset.id).update({ reply }); showMessage('Reply saved successfully.', 'success'); await addAudit('Save Inquiry Reply', `Replied to inquiry ID ${target.dataset.id}`); }
+        catch (error) { console.error('Error saving reply:', error); showMessage(`Failed to save reply: ${error.message}`, 'error'); }
+      }
+      if (target.matches('#contact-table .btn-delete')) {
+        if (confirm('Delete this inquiry?')) {
+          try { await db.collection('queryy').doc(target.dataset.id).delete(); showMessage('Inquiry deleted successfully.', 'success'); await addAudit('Delete Inquiry', `Deleted inquiry ID ${target.dataset.id}`); }
+          catch (error) { console.error('Error deleting inquiry:', error); showMessage(`Failed to delete inquiry: ${error.message}`, 'error'); }
+        }
+      }
+  // --- CORRECTED: Forum Moderation Actions ---
+else  if (target.closest('#forum-table-moderation')) {
+          const button = target.closest('button');
+          if (!button) return;
+          const action = button.dataset.action;
+          const postId = button.dataset.id;
+          if (!action || !postId) return;
+
+          button.disabled = true;
+          const originalButtonText = button.textContent;
+          button.textContent = 'Processing...';
+
+          try {
+              switch (action) {
+                  case 'approve-post':
+                      await db.collection('posts').doc(postId).update({ flagged: false, moderationStatus: 'approved_manually' });
+                      showMessage('Post approved.', 'success');
+                      await addAudit('Approve Forum Post', `Post ID: ${postId}`);
+                      break;
+                  case 'flag-post':
+                      await db.collection('posts').doc(postId).update({ flagged: true, moderationStatus: 'flagged_manually' });
+                      showMessage('Post flagged.', 'info');
+                      await addAudit('Flag Forum Post', `Post ID: ${postId}`);
+                      break;
+                  case 'delete-post':
+                      if (confirm('Permanently delete this post and all its replies?')) {
+                          const postRef = db.collection('posts').doc(postId);
+                          const repliesSnapshot = await postRef.collection('replies').get();
+                          const batch = db.batch();
+                          repliesSnapshot.forEach(replyDoc => batch.delete(replyDoc.ref));
+                          batch.delete(postRef);
+                          await batch.commit();
+                          showMessage('Post deleted.', 'success');
+                          await addAudit('Delete Forum Post', `Post ID: ${postId}`);
+                      }
+                      break;
+              }
+          } catch (error) {
+              console.error(`Error with action '${action}':`, error);
+              showMessage('Action failed. See console.', 'error');
+          } finally {
+              if (button.closest('body')) { // Check if button is still in DOM
+                  button.disabled = false;
+                  button.textContent = originalButtonText;
+              }
+          }
+      }
+      
+      // Q&A Actions
+      if (target.matches('#qa-table .btn-save')) {
+        const answer = row.querySelector('.edit-qa-answer').value.trim();
+        try { await db.collection('qna').doc(target.dataset.id).update({ answer }); showMessage('Answer saved successfully.', 'success'); await addAudit('Save Q&A Answer', `Answered Q&A ID ${target.dataset.id}`); }
+        catch (error) { console.error('Error saving Q&A answer:', error); showMessage(`Failed to save Q&A answer: ${error.message}`, 'error'); }
+      }
+      if (target.matches('#qa-table .btn-delete')) {
+        if (confirm('Delete this Q&A entry?')) {
+          try { await db.collection('qna').doc(target.dataset.id).delete(); showMessage('Q&A entry deleted successfully.', 'success'); await addAudit('Delete Q&A Entry', `Deleted Q&A entry ID ${target.dataset.id}`); }
+          catch (error) { console.error('Error deleting Q&A entry:', error); showMessage(`Failed to delete Q&A entry: ${error.message}`, 'error'); }
+        }
+      }
+      
+      // FAQ Actions
+      if (target.matches('#faq-table .btn-delete')) {
+        if (confirm('Delete this FAQ?')) {
+          try { await db.collection('FAQ').doc(target.dataset.id).delete(); showMessage('FAQ deleted successfully.', 'success'); await addAudit('Delete FAQ', `Deleted FAQ ID ${target.dataset.id}`); }
+          catch (error) { console.error('Error deleting FAQ:', error); showMessage(`Failed to delete FAQ: ${error.message}`, 'error'); }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[
+  {
+    "origin": ["https://ascentcircle.web.app"],
+    "method": ["GET", "POST", "PUT", "DELETE"],
+    "responseHeader": [
+      "Content-Type",
+      "Access-Control-Allow-Origin"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

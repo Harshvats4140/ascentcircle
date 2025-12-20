@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Dashboard - The EduBridge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --primary: #1e88e5;
+            --primary-dark: #0d47a1;
+            --bg: #f7f9fb;
+            --card-bg: #fff;
+            --text: #222;
+            --muted: #555;
+            --shadow: 0 4px 16px rgba(0,0,0,0.06);
+            --radius: 14px;
+            --font-main: 'Poppins', Arial, sans-serif;
+            --accent: #43a047; /* Green for success */
+            --danger: #e53935; /* Red for errors/deletions */
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-top: 80px; /* Space for fixed header */
+        }
+        
+        /* --- Header Styles --- */
+        header { 
+            background-color: var(--card-bg); 
+            box-shadow: var(--shadow); 
+            padding: 0 1rem; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            z-index: 1001; 
+            box-sizing: border-box; 
+        }
+        .header-container { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            max-width: 1200px; 
+            margin: auto; 
+            height: 80px; 
+        }
+        .logo a { 
+            font-size: 1.25rem; 
+            font-weight: 700; 
+            color: var(--primary-dark); 
+            text-decoration: none; 
+        }
+        .logo img {
+    border-radius: 50%; /* Makes the image circular */
+    object-fit: cover;    /* Prevents image distortion */
+    width: 70px;          /* Sets a fixed width */
+    height: 70px;         /* Sets a fixed height */
+}
+
+        nav { 
+            display: flex; 
+            align-items: center; 
+        }
+        nav a { 
+            color: var(--muted); 
+            text-decoration: none; 
+            font-weight: 600; 
+            margin-left: 1.5rem; 
+            transition: color 0.2s ease; 
+        }
+        nav a:hover { 
+            color: var(--primary); 
+        }
+        #admin-link { 
+            display: none; /* Hidden by default, shown via JS for admins */
+        }
+        .logout-btn { 
+            background-color: var(--danger); 
+            color: #fff !important; 
+            padding: 0.5rem 1rem; 
+            border-radius: 6px; 
+        }
+        .hamburger-menu { 
+            display: none; /* Hidden by default, shown via media query */
+            cursor: pointer; 
+        }
+        .hamburger-menu i { 
+            font-size: 1.5rem; 
+            color: var(--primary-dark); 
+        }
+        
+        /* --- Main Content --- */
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 2rem 1rem; 
+        }
+        h1 { 
+            color: var(--primary-dark); 
+            text-align: center; 
+            margin-bottom: 2rem; 
+        }
+        .section { 
+            background: var(--card-bg); 
+            border-radius: var(--radius); 
+            box-shadow: var(--shadow); 
+            padding: 2rem; 
+            margin-bottom: 2rem; 
+        }
+        .section h2 { 
+            color: var(--primary); 
+            margin-top: 0; 
+            border-bottom: 2px solid var(--primary); 
+            padding-bottom: 0.5rem; 
+            margin-bottom: 1.5rem; 
+        }
+        .table-container { 
+            overflow-x: auto; /* Makes tables scrollable on small screens */
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        }
+        th, td { 
+            padding: 0.8em 0.6em; 
+            border-bottom: 1px solid #e3eaf3; 
+            text-align: left; 
+            vertical-align: middle; 
+        }
+        th { 
+            color: var(--primary-dark); 
+            background: #f5fafd; 
+            font-weight: 600; 
+        }
+@media (max-width: 768px) {
+    .nav-links { 
+        display: none; /* Hidden by default on mobile */
+        position: absolute; 
+        top: 80px; 
+        left: 0; 
+        width: 100%; 
+        background-color: var(--card-bg); 
+        flex-direction: column; 
+    }
+    .nav-links.show { 
+        display: flex; /* Shown when hamburger is clicked */
+    }
+    .hamburger-menu { 
+        display: block; /* Hamburger icon visible on mobile */
+    }
+}
+
+        /* --- Forms & Buttons --- */
+        .btn { 
+            padding: 0.5em 1.2em; 
+            border-radius: 6px; 
+            border: none; 
+            font-weight: 600; 
+            cursor: pointer; 
+            font-size: 0.9rem; 
+            margin: 2px; 
+            transition: background 0.2s, color 0.2s; /* Added transition for hover effects */
+        }
+        .btn-save { background: var(--accent); color: #fff; }
+        .btn-save:hover { background: #388e3c; } /* Darker green on hover */
+        .btn-delete { background: var(--danger); color: #fff; }
+        .btn-delete:hover { background: #c62828; } /* Darker red on hover */
+        .btn-view { background: #f0f7ff; color: var(--primary-dark); }
+        .btn-view:hover { background: var(--primary); color: #fff; } /* Primary blue on hover */
+        
+        .search-input, .edit-answer { 
+            width: 100%; 
+            padding: 0.7em; 
+            border-radius: 6px; 
+            border: 1.5px solid #e3eaf3; 
+            font-size: 1em; 
+            box-sizing: border-box; 
+        }
+        .search-input { margin-bottom: 1rem; }
+        
+        /* --- Message Banner --- */
+        .message-banner { 
+            position: fixed; 
+            top: -100px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            padding: 1rem 1.5rem; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+            color: #fff; 
+            font-weight: 600; 
+            z-index: 1000; 
+            transition: top 0.4s ease-in-out; 
+            text-align: center; 
+        }
+        .message-banner.show { top: 95px; } /* Position below header */
+        .message-banner.success { background-color: var(--accent); }
+        .message-banner.error { background-color: var(--danger); }
+        .message-banner.info { background-color: var(--primary); }
+        
+        /* --- Confirmation Modal Styles --- */
+        .modal-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            z-index: 2000; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            opacity: 0; 
+            visibility: hidden; 
+            transition: opacity 0.3s, visibility 0.3s; 
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        .modal-content { 
+            background: var(--card-bg); 
+            padding: 2rem; 
+            border-radius: var(--radius); 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2); 
+            text-align: center; 
+            max-width: 400px; 
+            width: 90%; 
+        }
+        .modal-content h3 { 
+            margin-top: 0; 
+            color: var(--primary-dark); 
+        }
+        .modal-content p { 
+            color: var(--muted); 
+            margin-bottom: 1.5rem; 
+            white-space: pre-wrap; /* Allows newlines from `\n` in JS */
+        } 
+        .modal-buttons button { 
+            margin: 0 0.5rem; 
+        }
+        
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 768px) {
+            .nav-links { 
+                display: none; /* Hidden by default */
+                position: absolute; 
+                top: 80px; 
+                left: 0; 
+                width: 100%; 
+                background-color: var(--card-bg); 
+                flex-direction: column; 
+                box-shadow: var(--shadow); 
+                padding: 1rem 0; 
+            }
+            .nav-links.show { 
+                display: flex; /* Shown when hamburger is clicked */
+            }
+            .nav-links a { 
+                margin: 1rem 0; 
+                text-align: center; 
+                width: 100%; 
+            }
+            .hamburger-menu { 
+                display: block; /* Hamburger icon visible on mobile */
+            }
+            .section { 
+                padding: 1rem; 
+            }
+        }
+        @media (max-width: 600px) {
+  .header-container {
+    justify-content: space-between; /* keeps logo and hamburger apart */
+    padding: 0 0.8rem;
+  }
+
+  .logo img {
+    width: 55px;
+    height: 55px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    margin-bottom: 1.2rem;
+  }
+}
+@media (max-width: 768px) {
+  .nav-links {
+    border-radius: 0 0 10px 10px;
+    padding: 0.5rem 0;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+  }
+
+  .nav-links a {
+    padding: 0.8rem;
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 768px) {
+  table {
+    font-size: 0.85rem;
+  }
+
+  th, td {
+    padding: 0.6em 0.4em;
+  }
+}
+@media (max-width: 600px) {
+  .btn {
+    width: 100%;
+    margin: 0.3rem 0;
+  }
+}
+
+    </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+       <div class="logo">
+      <a href="index.html">
+        <img src="assets/images/edubridgelogo.jpg" alt="The EduBridge Logo" height="40" style="max-width: 100%; height: auto;">
+      </a>
+    </div>
+    <nav>
+        <div class="hamburger-menu"><i class="fa-solid fa-bars"></i></div>
+        <div class="nav-links">
+          <a href="admin.html" id="admin-link">Admin Panel</a>
+          <a href="#" id="logout-btn" class="logout-btn">Logout</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-banner" class="message-banner"></div>
+
+  <!-- Confirmation Modal HTML -->
+  <div id="confirmation-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-message">Are you sure you want to proceed?</p>
+      <div class="modal-buttons">
+        <button id="modal-cancel-btn" class="btn btn-view">Cancel</button>
+        <button id="modal-confirm-btn" class="btn btn-delete">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>Team Dashboard</h1>
+    <div class="section">
+      <h2>Community Queries</h2>
+      <input type="text" id="querySearch" class="search-input" placeholder="Search queries...">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Course</th><th>Query</th><th>Answer</th><th>Action</th></tr></thead>
+          <tbody id="queries-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="section">
+      <h2>Forum Posts</h2>
+      <input type="text" id="forumSearch" class="search-input" placeholder="Search forum posts...">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Title</th><th>Author</th><th>Content Snippet</th><th>Actions</th></tr></thead>
+          <tbody id="forum-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <script>
+    var firebaseConfig = { apiKey: "AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4", authDomain: "ascentcircle.firebaseapp.com", projectId: "ascentcircle", storageBucket: "ascentcircle.appspot.com", messagingSenderId: "245447766367", appId: "1:245447766367:web:230ff25e32df85e35006ea", measurementId: "G-7PP9BYWZT3" };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Helper Functions
+    function showMessage(message, type = 'info', duration = 3000) {
+        const banner = document.getElementById('message-banner');
+        banner.textContent = message;
+        banner.className = `message-banner ${type} show`;
+        setTimeout(() => { banner.classList.remove('show'); }, duration);
+    }
+    async function logActivity(userId, actionType, details) {
+        let userName = 'Unknown Member';
+        let userRole = 'team'; // Default for this page
+        try {
+            const userDoc = await db.collection('userstore').doc(userId).get();
+            if (userDoc.exists) {
+                const userData = userDoc.data();
+                userName = userData.name || 'Name not set';
+                userRole = userData.role || 'team';
+            }
+        } catch (error) { console.error("Error fetching user data for audit log:", error); }
+        
+        try {
+            await db.collection('auditLogs').add({
+                userId,
+                userName,
+                userRole,
+                actionType,
+                details,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        } catch (error) {
+            console.error('Error logging activity:', error);
+        }
+    }
+
+
+    function showConfirmationModal(title, message) {
+        return new Promise((resolve) => {
+            const modal = document.getElementById('confirmation-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            modal.classList.add('show');
+
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+
+            const close = (value) => {
+                modal.classList.remove('show');
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+                modal.onclick = null; // Clear overlay click listener
+                resolve(value);
+            };
+            confirmBtn.onclick = () => close(true);
+            cancelBtn.onclick = () => close(false);
+            // Close modal if overlay is clicked
+            modal.onclick = (e) => { if (e.target === modal) close(false); };
+        });
+    }
+
+    // Data Loading and Rendering
+    let allQueries = [], allPosts = [];
+    function loadQueries() { db.collection('query').orderBy('createdAt', 'desc').onSnapshot(s => { allQueries = s.docs.map(d => ({...d.data(), id: d.id})); renderQueries(allQueries); }); }
+    function renderQueries(list) { const t = document.getElementById('queries-table'); t.innerHTML = ''; list.forEach(q => { t.innerHTML += `<tr><td>${q.name||''}</td><td>${q.phone||''}</td><td>${q.course||''}</td><td>${q.query||''}</td><td><input type="text" value="${q.answer||''}" class="edit-answer"></td><td><button class="btn btn-save" data-id="${q.id}">Save</button></td></tr>`; }); }
+    function loadForum() { db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(s => { allPosts = s.docs.map(d => ({...d.data(), id: d.id})); renderForum(allPosts); }); }
+    function renderForum(list) { const t = document.getElementById('forum-table'); t.innerHTML = ''; list.forEach(p => { t.innerHTML += `<tr><td>${p.title||''}</td><td>${p.authorName||'Anon'}</td><td>${(p.content||'').substring(0,50)}...</td><td><button class="btn btn-view" data-id="${p.id}">Replies</button><button class="btn btn-delete" data-id="${p.id}">Delete</button></td></tr>`; }); }
+
+    // Main Logic
+    auth.onAuthStateChanged(async user => {
+        if (!user) { window.location.href = 'login.html'; return; }
+        try {
+            const doc = await db.collection('userstore').doc(user.uid).get();
+            if (doc.exists) {
+                const data = doc.data();
+                if (data.role === 'team' || data.role === 'admin') {
+                    if (data.role === 'admin') document.getElementById('admin-link').style.display = 'block';
+                    showMessage('Team Panel loaded successfully.', 'success');
+                    loadQueries(); loadForum();
+                } else { throw new Error('Access Denied. Insufficient permissions.'); }
+            } else { throw new Error('Access Denied. User profile not found.'); }
+        } catch (error) { showMessage(error.message, 'error'); setTimeout(() => window.location.href = 'index.html', 2000); }
+    });
+
+    // Event Listeners
+    document.querySelector('.hamburger-menu').addEventListener('click', () => document.querySelector('.nav-links').classList.toggle('show'));
+    document.querySelector('.nav-links').addEventListener('click', e => { if (e.target.id === 'logout-btn') auth.signOut(); });
+    document.getElementById('queries-table').addEventListener('click', async e => {
+        if (e.target.classList.contains('btn-save')) {
+            const id = e.target.getAttribute('data-id');
+            const answer = e.target.closest('tr').querySelector('.edit-answer').value.trim();
+            const user = auth.currentUser;
+            if (!user) return showMessage('You must be logged in.', 'error');
+            try { await db.collection('query').doc(id).update({ answer }); await logActivity(user.uid, 'Save Query Answer', `ID: ${id}`); showMessage('Answer saved!', 'success'); }
+            catch (error) { showMessage('Failed to save answer.', 'error'); }
+        }
+    });
+
+    document.getElementById('forum-table').addEventListener('click', async function(e) {
+        const id = e.target.getAttribute('data-id');
+        const user = auth.currentUser;
+        if (!user) return showMessage('You must be logged in.', 'error');
+
+        if (e.target.classList.contains('btn-delete')) {
+            const confirmed = await showConfirmationModal('Delete Post', 'Are you sure you want to delete this post and all its replies? This action cannot be undone.');
+            if (confirmed) {
+                try {
+                    const replies = await db.collection('posts').doc(id).collection('replies').get();
+                    const batch = db.batch();
+                    replies.forEach(doc => batch.delete(doc.ref));
+                    await batch.commit();
+                    await db.collection('posts').doc(id).delete();
+                    await logActivity(user.uid, 'Delete Forum Post', `ID: ${id}`);
+                    showMessage('Post deleted.', 'success');
+                } catch (error) { showMessage('Failed to delete post.', 'error'); }
+            }
+        }
+
+        if (e.target.classList.contains('btn-view')) {
+            const replies = await db.collection('posts').doc(id).collection('replies').get();
+            let msg = replies.empty ? 'This post has no replies.' : 'Replies:\n' + replies.docs.map(d => `- ${d.data().user||'User'}: ${d.data().text}`).join('\n');
+            const confirmed = await showConfirmationModal('View & Manage Replies', msg + '\n\nDo you want to delete all replies for this post?');
+            if (confirmed) {
+                try {
+                    const batch = db.batch();
+                    replies.forEach(doc => batch.delete(doc.ref));
+                    await batch.commit();
+                    await logActivity(user.uid, 'Delete Forum Replies', `For post ID: ${id}`);
+                    showMessage('All replies deleted.', 'success');
+                } catch (error) { showMessage('Failed to delete replies.', 'error'); }
+            }
+        }
+    });
+
+    // Search Listeners
+    document.getElementById('querySearch').addEventListener('input', e => renderQueries(allQueries.filter(q => Object.values(q).some(v => String(v).toLowerCase().includes(e.target.value.toLowerCase())))));
+    document.getElementById('forumSearch').addEventListener('input', e => renderForum(allPosts.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(e.target.value.toLowerCase())))));
+  </script>
+</body>
+</html>

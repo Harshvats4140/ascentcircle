@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wall of Fame | The EduBridge</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e88e5;
+            --primary-dark: #0d47a1;
+            --bg: #f7f9fb;
+            --card-bg: #fff;
+            --text: #222;
+            --muted: #555;
+            --shadow: 0 4px 16px #0001;
+            --radius: 14px;
+            --font-main: 'Poppins', Arial, sans-serif;
+            --gold: #ffd700;
+        }
+        body {
+            font-family: var(--font-main);
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            opacity: 0;
+            transition: opacity 0.6s cubic-bezier(.4,0,.2,1);
+        }
+        body.loaded {
+            opacity: 1;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 16px;
+        }
+        .section-title {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+        .wall-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        .fame-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 280px;
+            padding: 2rem 1.5rem 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: box-shadow 0.3s cubic-bezier(.4,0,.2,1), 
+                        transform 0.3s cubic-bezier(.4,0,.2,1),
+                        opacity 0.3s cubic-bezier(.4,0,.2,1);
+            opacity: 0.95;
+            position: relative;
+        }
+        .fame-card:hover {
+            box-shadow: 0 12px 32px #0003;
+            transform: translateY(-6px) scale(1.035);
+            opacity: 1;
+        }
+        .fame-photo {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--gold);
+            margin-bottom: 1rem;
+            transition: border 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s cubic-bezier(.4,0,.2,1);
+        }
+        .fame-card:hover .fame-photo {
+            border: 4px solid var(--primary-dark);
+            box-shadow: 0 0 0 4px #ffd70033;
+        }
+        .fame-info h3 {
+            margin: 0.5rem 0 0.2rem;
+            font-size: 1.18rem;
+            font-weight: 600;
+            color: #222;
+            transition: color 0.3s;
+        }
+        .fame-card:hover .fame-info h3 {
+            color: var(--primary-dark);
+        }
+        .fame-cgpa {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3em;
+        }
+        .fame-description {
+            font-size: 0.98rem;
+            color: #444;
+            margin-bottom: 1rem;
+        }
+        /* Navbar & Footer */
+        .navbar {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+        }
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+.nav-brand img {
+  width: 80px;       /* set desired width */
+  height: 80px;      /* set height equal to width */
+  border-radius: 50%; /* makes the image circular */
+  object-fit: cover;  /* ensures image covers the square area nicely */
+  display: block;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  text-decoration: none;
+}
+
+.brand-text {
+  font-family: 'Open Sans', Arial, sans-serif;
+  font-weight: 700;           /* Bold */
+  font-size: 2.1rem;          /* 24px approx */
+  letter-spacing: 0.03em;
+  color: var(--primary-dark);
+  white-space: nowrap;
+  user-select: none;
+  text-decoration: none;       /* Removes underline */
+  display: inline-block;
+}
+
+.nav-brand, .nav-brand:link, .nav-brand:visited, .nav-brand:hover, .nav-brand:active {
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .brand-text {
+    font-size: 1.1rem;
+  }
+}
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+        .nav-link:hover, .nav-link:focus {
+            color: var(--primary-dark);
+            text-shadow: 0 2px 8px #1e88e522;
+        }
+        .hamburger {
+  display: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: var(--primary-dark);
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2000;
+}
+
+    /* Mobile Nav */
+    @media (max-width: 768px) {
+      .hamburger { display: block; }
+      .nav-menu {
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+        background: var(--card-bg);
+        position: absolute;
+        top: 65px;
+        right: 16px;
+        width: 200px;
+        padding: 14px;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+      .nav-menu.active { display: flex; }
+    }
+
+        footer {
+            background: var(--primary);
+            color: #fff;
+            text-align: center;
+            padding: 1.2rem 0;
+            margin-top: 2rem;
+        }
+        footer a {
+            color: #fff;
+            text-decoration: underline;
+            transition: color 0.3s;
+        }
+        footer a:hover {
+            color: #ffe082;
+        }
+        /* Reveal Animation for fade-in on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: none;
+        }
+        /* Responsive */
+        @media (max-width: 900px) {
+            .wall-grid { gap: 1.5rem; }
+            .fame-card { width: 95%; max-width: 350px; }
+            .nav-menu { gap: 1.2rem; }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 24px 6px; }
+            .wall-grid { flex-direction: column; align-items: center; }
+            .nav-container { flex-direction: column; gap: 1rem; }
+        }
+        /* Sticky Navbar */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.navbar.scrolled {
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 10px #0001;
+}
+
+    </style>
+</head>
+<body>
+    <!-- ===== Navigation Bar ===== -->
+    <nav class="navbar">
+        <div class="nav-container">
+<a href="index.html" class="nav-brand" aria-label="The EduBridge Home">
+  <img src="assets/images/edubridgelogo.jpg" alt="The EduBridge Logo" />
+  <span class="brand-text">The EduBridge</span>
+</a>
+<!-- Hamburger Button -->
+    <div class="hamburger" id="hamburger">
+      <i class="fas fa-bars"></i>
+    </div>
+
+
+            <!-- Navigation Menu -->
+<ul class="nav-menu" id="navMenu">
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="team.html" class="nav-link">Team</a></li>
+    <li><a href="walloffame.html" class="nav-link">Wall of Fame</a></li>
+    <li><a href="events.html" class="nav-link">Events</a></li>
+    <li><a href="contact.html" class="nav-link">Contact</a></li>
+</ul>
+
+        </div>
+    </nav>
+<!-- ===== Wall of Fame Section ===== -->
+<section class="walloffame-section reveal">
+    <div class="container">
+        <h2 class="section-title">Wall of Fame</h2>
+        <p class="section-subtitle">Celebrating our achievers and their outstanding results.</p>
+        <div class="wall-grid">
+            <!-- Achiever 1: Suraj Partap Singh Saini -->
+            <div class="fame-card">
+                <img src="assets/images/WALLOFFAME/suraj.jpg" alt="Photo of Suraj Partap Singh Saini" class="fame-photo">
+                <div class="fame-info">
+                    <h3>Suraj Partap Singh Saini</h3>
+                    <div class="fame-cgpa"><i class="fas fa-trophy"></i> CGPA: <span>9.48</span></div>
+                    <p class="fame-description">
+                        <strong>Course:</strong> Bachelor's of Computer Applications<br>
+                        <strong>Feedback:</strong> "The competitive yet supportive spirit at The EduBridge pushed me to aim higher and achieve my best."
+                    </p>
+                </div>
+            </div>
+            <!-- Achiever 2: Anvi -->
+            <div class="fame-card">
+                <img src="assets/images/WALLOFFAME/avni.jpg" alt="Photo of Anvi" class="fame-photo">
+                <div class="fame-info">
+                    <h3>Anvi</h3>
+                    <div class="fame-cgpa"><i class="fas fa-medal"></i> CGPA: <span>8.91</span></div>
+                    <p class="fame-description">
+                        <strong>Course:</strong> BE CSE (GENERAL)<br>
+                        <strong>Feedback:</strong> "Being part of this community felt like having a dedicated study group always by my side. The collaborative environment was incredibly motivating."
+                    </p>
+                </div>
+            </div>
+            <!-- Achiever 3: Ayush Bansal -->
+            <div class="fame-card">
+                <img src="assets/images/WALLOFFAME/Suman.jpg" alt="Photo of Sumandeep" class="fame-photo">
+                <div class="fame-info">
+                    <h3>Sumandeep Kaur</h3>
+                    <div class="fame-cgpa"><i class="fas fa-star"></i> CGPA: <span>8.78</span></div>
+                    <p class="fame-description">
+                        <strong>Course:</strong> BE CSE<br>
+                        <strong>Feedback:</strong> "The guidance and notes from the community helped me stay focused and on track with my academic goals."
+                    </p>
+                </div>
+            </div>
+            <!-- Add more achievers as needed -->
+             <div class="fame-card">
+    <img src="assets/images/WALLOFFAME/matholympiad.jpg" alt="Team won Maths Olympiad" class="fame-photo">
+    <div class="fame-info">
+        <h3>Maths Olympiad</h3>
+        <div class="fame-cgpa"><i class="fas fa-medal"></i> First Prize</div>
+        <p class="fame-description">
+            Our Crew Members team secured the top spot at the prestigious Maths Olympiad. A huge congratulations to Harsh, Brahamjeet, and Nipun for their exceptional problem-solving skills and teamwork!
+        </p>
+    </div>
+</div>
+
+<div class="fame-card">
+    <img src="assets/images/WALLOFFAME/ppt presentation.jpg" alt="Team won PPT Presentation" class="fame-photo">
+    <div class="fame-info">
+        <h3>PPT Presentation</h3>
+        <div class="fame-cgpa"><i class="fas fa-award"></i> Second Prize</div>
+        <p class="fame-description">
+            Our founder, Harsh, earned Second Prize for his compelling presentation, showcasing excellent research and public speaking abilities.
+        </p>
+    </div>
+</div>
+
+<div class="fame-card">
+    <img src="assets/images/WALLOFFAME/escapetheroom.jpg" alt="Team won Escape The Room" class="fame-photo">
+    <div class="fame-info">
+        <h3>Escape The Room</h3>
+        <div class="fame-cgpa"><i class="fas fa-key"></i> First Prize</div>
+        <p class="fame-description">
+            Teamwork makes the dream work! Congratulations to Nipun, Brahamjeet, and Harsh for their First Prize win at the challenging "Escape The Room" event.
+        </p>
+    </div>
+</div>
+<div class="fame-card">
+    <img src="assets/images/WALLOFFAME/thinkpairshare.jpg" alt="Team won Think Pair Share" class="fame-photo">
+    <div class="fame-info">
+        <h3>Think Pair Share</h3>
+        <div class="fame-cgpa"><i class="fas fa-star"></i> First Prize</div>
+        <p class="fame-description">
+            Our crew showcased exceptional teamwork and quick thinking to secure the First Prize at Think Pair Share. Kudos to Mayank, Kashish, and Kshitij for their brilliant performance!
+        </p>
+    </div>
+</div>
+
+<div class="fame-card">
+    <img src="assets/images/WALLOFFAME/hackshashtra.jpg" alt="Team won Hackshastra" class="fame-photo">
+    <div class="fame-info">
+        <h3>Hackshastra</h3>
+        <div class="fame-cgpa"><i class="fas fa-star"></i> First Prize</div>
+        <p class="fame-description">
+            Our team's innovative solution earned them the First Prize at Hackshastra. A testament to the technical skills and creativity of Ishinder, Manvesh, and Mayank.
+        </p>
+    </div>
+</div>
+
+        </div>
+    </div>
+</section>
+
+
+    <!-- ===== Footer ===== -->
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2025 The EduBridge. All Rights Reserved.
+        </div>
+    </footer>
+    <script>
+
+        // Fade-in on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('loaded');
+        });
+        const hamburger = document.getElementById("hamburger");
+const navMenu = document.getElementById("navMenu");
+
+hamburger.addEventListener("click", () => {
+  navMenu.classList.toggle("active");
+  hamburger.innerHTML = navMenu.classList.contains("active")
+    ? '<i class="fas fa-times"></i>'   // close icon
+    : '<i class="fas fa-bars"></i>';   // hamburger icon
+});
+
+// Close menu on link click
+document.querySelectorAll(".nav-menu a").forEach(link => {
+  link.addEventListener("click", () => {
+    navMenu.classList.remove("active");
+    hamburger.innerHTML = '<i class="fas fa-bars"></i>';
+  });
+});
+        // Reveal animation for scroll
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+        window.addEventListener('scroll', () => {
+  const navbar = document.querySelector('.navbar');
+  if (window.scrollY > 20) {
+    navbar.classList.add('scrolled');
+  } else {
+    navbar.classList.remove('scrolled');
+  }
+});
+    </script>
+</body>
+</html>
