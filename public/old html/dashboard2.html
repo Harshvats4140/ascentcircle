@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+   :root {
+  --primary: #1e88e5;
+  --primary-dark: #0d47a1;
+  --accent: #43a047;
+  --bg: #f7f9fb;
+  --card-bg: #fff;
+  --text: #222;
+  --muted: #555;
+  --shadow: 0 4px 16px #0001;
+  --radius: 14px;
+}
+body.dashboard-body { background: var(--bg); font-family: 'Poppins', sans-serif; margin: 0; }
+.dashboard-container { display: flex; min-height: 100vh; }
+.dashboard-sidebar {
+    width: 270px;
+    background: #fff;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    
+    /* ADD THIS LINE */
+    overflow-y: auto; 
+}
+.sidebar-logo img { width: 80%; margin: 2rem auto 1rem auto; display: block; }
+.sidebar-nav { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+.sidebar-link { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 2rem; color: #2d3748; text-decoration: none; font-weight: 600; border-left: 4px solid transparent; transition: background 0.2s, border-color 0.2s; }
+.sidebar-link.active, .sidebar-link:hover { background: #f0f4f8; border-left: 4px solid #2b6cb0; color: #2b6cb0; }
+.sidebar-divider { margin: 1rem 0; border: none; border-top: 1px solid #e2e8f0; }
+.sidebar-profile { display: flex; align-items: center; gap: 1rem; padding: 1rem 2rem; border-top: 1px solid #e2e8f0; }
+.sidebar-profile img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+.profile-info strong { font-size: 1rem; }
+.role-badge { display: inline-block; background: #edf2f7; color: #2b6cb0; font-size: 0.8rem; padding: 0.15rem 0.7rem; border-radius: 99px; margin-top: 0.2rem; }
+.role-admin { background: #2b6cb0; color: #fff; }
+.role-user { background: #edf2f7; color: #2b6cb0; }
+.sidebar-footer { padding: 1rem 2rem; border-top: 1px solid #e2e8f0; }
+.dashboard-main { flex: 1; padding: 2.5rem 3vw; background: var(--bg); }
+.dashboard-header h1 { margin: 0 0 0.5rem 0; font-weight: 700; color: #2b6cb0; }
+.dashboard-header p { color: #718096; }
+.dashboard-grid { display: flex; gap: 2rem; flex-wrap: wrap; }
+.dashboard-card { background: #fff; border-radius: 1rem; box-shadow: 0 2px 12px rgba(44,62,80,0.07); padding: 2rem; flex: 1; min-width: 300px; margin-bottom: 2rem; }
+.dashboard-card i { font-size: 2.5rem; color: #25d366; }
+.leaderboard-card ol { list-style: none; padding: 0; margin: 1rem 0 0 0; }
+.leaderboard-card li { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f0f4f8; }
+.dashboard-content-pane { display: none; }
+.dashboard-content-pane.active { display: block; }
+.settings-grid { display: flex; flex-wrap: wrap; gap: 2rem; }
+.card { background: #fff; border-radius: 1rem; box-shadow: 0 2px 12px rgba(44,62,80,0.07); padding: 2rem; flex: 1; min-width: 320px; }
+.settings-form .form-group { margin-bottom: 1.2rem; }
+.settings-form label { font-weight: 600; color: #2b6cb0; display: block; margin-bottom: 0.3rem; }
+.settings-form input, .settings-form select, .settings-form textarea { width: 100%; padding: 0.7rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 1rem; background: #f7fafc; }
+.settings-form button { width: 100%; padding: 0.8rem; background: #2b6cb0; color: #fff; border: none; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+.settings-form button:hover { background: #205080; }
+.form-message { margin-top: 1rem; font-size: 0.95rem; color: #2b6cb0; display: none; }
+.form-message.success { color: #38a169; display: block; }
+.form-message.error { color: #e53e3e; display: block; }
+/* Notification Panel Styles */
+.notification-panel {
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px #0001;
+  margin-bottom: 2rem;
+  padding: 1.2em 1.5em;
+}
+.notification-panel h3 {
+  margin: 0 0 0.7em 0;
+  color: #1e88e5;
+  font-weight: 700;
+  font-size: 1.2em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.notification-item {
+  border-bottom: 1px solid #f0f4f8;
+  padding: 0.7em 0;
+  color: #444;
+  font-size: 1em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.notification-item:last-child {
+  border-bottom: none;
+}
+.notification-time {
+  color: #888;
+  font-size: 0.92em;
+  margin-left: 0.7em;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+    .menu-toggle-btn {
+        display: block; /* Makes the hamburger button visible */
+    }
+
+    .dashboard-sidebar {
+        position: fixed; /* Positions the sidebar relative to the viewport */
+        transform: translateX(-100%); /* Hides the sidebar off-screen to the left */
+        transition: transform 0.3s ease-in-out; /* Adds a smooth sliding animation */
+    }
+
+    .dashboard-sidebar.active {
+        transform: translateX(0); /* Slides the sidebar into view when it has the 'active' class */
+    }
+}
+
+/* Queries History Content Pane */
+#queries-history {
+  display: none;
+}
+#queries-history.active {
+  display: block;
+}
+#queries-history .dashboard-card {
+  margin-bottom: 2rem;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem;
+}
+#queries-history h3 {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 1rem;
+}
+#queries-history-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#queries-history-list li {
+  margin-bottom: 1em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid #f0f4f8;
+  color: var(--text);
+  font-size: 1rem;
+}
+#queries-history-list li:last-child {
+  border-bottom: none;
+}
+/* Analytics */
+.analytics-grid { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom:2.5rem;}
+.analytics-card { background: #fff; border-radius: 1rem; box-shadow: 0 2px 12px rgba(44,62,80,0.07); padding: 1.2rem 2rem; flex: 1; min-width: 170px; text-align:center;}
+.analytics-card h2 { color: #2b6cb0; font-size:2.2rem; margin:0;}
+.analytics-card p { color: #555; margin:0.4em 0 0 0;}
+/* Q&A Board */
+.qna-board { background: #fff; border-radius: 1rem; box-shadow: 0 2px 12px rgba(44,62,80,0.07); padding: 2rem; margin-bottom:2rem;}
+.qna-list { margin:0; padding:0; list-style:none;}
+.qna-item { border-bottom:1px solid #f0f4f8; padding:1em 0;}
+.qna-item:last-child{border-bottom:none;}
+.qna-question { font-weight:600; color:#1e88e5;}
+.qna-meta { font-size:0.95em; color:#888; }
+.qna-answer { margin-top:0.4em; color:var(--accent);}
+.qna-actions { margin-top:0.5em;}
+.qna-actions button { background:none; border:none; color:#1e88e5; font-size:1em; cursor:pointer;}
+.qna-actions button.liked { color:#e53935;}
+.qna-form { display:flex; gap:0.7em; margin-top:1.3em;}
+.qna-form input, .qna-form textarea { flex:1; padding:0.7em; border-radius:6px; border:1px solid #e2e8f0; font-size:1em;}
+.qna-form button { background:var(--primary); color:#fff; border:none; border-radius:6px; font-size:1em; padding:0 1.3em; cursor:pointer;}
+.qna-form button:hover { background:var(--primary-dark);}
+/* Resource Library */
+.resource-library { background: #fff; border-radius: 1rem; box-shadow: 0 2px 12px rgba(44,62,80,0.07); padding: 2rem; margin-bottom:2rem;}
+.resource-list { list-style:none; margin:0; padding:0;}
+.resource-item { border-bottom:1px solid #f0f4f8; padding:1em 0;}
+.resource-item:last-child{border-bottom:none;}
+.resource-title { font-weight:600; color:#1e88e5;}
+.resource-meta { font-size:0.95em; color:#888;}
+.resource-actions { margin-top:0.5em;}
+.resource-actions a { color:var(--primary); text-decoration:underline;}
+.resource-actions a:hover { color:var(--primary-dark);}
+.resource-upload-form { display:flex; gap:0.7em; flex-wrap:wrap; margin-top:1em;}
+.resource-upload-form input, .resource-upload-form select { padding:0.7em; border-radius:6px; border:1px solid #e2e8f0; font-size:1em;}
+.resource-upload-form button { background:var(--primary); color:#fff; border:none; border-radius:6px; font-size:1em; padding:0 1.3em; cursor:pointer;}
+.resource-upload-form button:hover { background:var(--primary-dark);}
+@media (max-width: 900px) {
+  .dashboard-grid, .settings-grid, .analytics-grid { flex-direction: column; }
+  .dashboard-sidebar { width: 100%; min-width: 0; }
+}
+/* --- CSS for Resource Approval Queue --- */
+.pending-list-container {
+    margin-top: 2rem;
+}
+.pending-resource-item {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #fbbf24; /* Yellow for 'pending' */
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+}
+.pending-resource-item h4 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+}
+.pending-resource-item .meta {
+    font-size: 0.9rem;
+    color: #718096;
+    margin-bottom: 1rem;
+}
+.pending-resource-item .resource-link-preview {
+    display: block;
+    word-break: break-all;
+    background: #f7fafc;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+}
+.approval-actions {
+    display: flex;
+    gap: 1rem;
+}
+/* --- Add this new CSS block --- */
+.menu-toggle-btn {
+    display: none; /* Hidden on desktop */
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1001;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+
+/* --- Replace your entire @media (max-width: 600px) block with this --- */
+@media (max-width: 600px) {
+    .menu-toggle-btn {
+        display: block; /* Show the hamburger button on mobile */
+    }
+
+    .dashboard-sidebar {
+        position: fixed; /* Keep it fixed on the screen */
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 1000;
+        width: 240px; /* Keep its original width */
+        transform: translateX(-100%); /* Hide it off-screen by default */
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .dashboard-sidebar.active {
+        transform: translateX(0); /* Slide it into view when active */
+    }
+
+    .dashboard-main {
+        padding: 1rem;
+    }
+}
+@media (max-width: 600px) {
+  #notif-sidebar {
+    width: 100vw !important;
+    padding: 1.2em 0.5em 1em 0.5em !important;
+  }
+}
+.resource-library h3 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5em;
+  color: #2b6cb0;
+}
+.resource-library h4 {
+  font-size: 1.2rem;
+  margin: 1em 0 0.5em;
+  color: #333;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.3em;
+}
+.resource-library table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1em;
+}
+.resource-library th {
+  background: #f3f6fa;
+  color: #2b6cb0;
+  font-weight: 600;
+}
+.resource-library td, .resource-library th {
+  border-bottom: 1px solid #e0e8f0;
+  padding: 0.75em;
+}
+.resource-library tr:hover {
+  background: #f9fbfd;
+}
+
+  </style>
+</head>
+<body class="dashboard-body">
+  <div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="sidebar-logo">
+        <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle Logo">
+      </a>
+      
+      <nav class="sidebar-nav">
+        <a href="#" class="sidebar-link active" data-target="overview"><i class="fas fa-home"></i><span>Overview</span></a>
+        <a href="#" class="sidebar-link" data-target="analytics"><i class="fas fa-chart-bar"></i><span>My Analytics</span></a>
+        <a href="#" class="sidebar-link" data-target="qna"><i class="fas fa-question-circle"></i><span>Q&A Board</span></a>
+        <a href="#" class="sidebar-link" data-target="resources"><i class="fas fa-book"></i><span>Resource Library</span></a>
+        <a href="#" class="sidebar-link" data-target="contribution"><i class="fas fa-hands-helping"></i><span>My Contribution</span></a>
+        <a href="#" class="sidebar-link" data-target="settings"><i class="fas fa-user-cog"></i><span>Account Settings</span></a>
+      <a href="#" class="sidebar-link" data-target="queries-history"><i class="fas fa-history"></i><span>Queries History</span></a>
+   <hr class="sidebar-divider">
+        <a href="forum.html" class="sidebar-link"><i class="fas fa-comments"></i><span>Discussion Hub</span></a>
+        <a href="project.html" class="sidebar-link"><i class="fas fa-project-diagram"></i><span>Project Incubator</span></a>
+      </nav>
+      <div class="sidebar-profile">
+        <img src="assets/images/avatar.jpg" alt="User Avatar" id="user-avatar">
+        <div class="profile-info">
+          <strong id="sidebar-user-name">[User Name]</strong>
+         <span id="sidebar-user-role" class="role-badge role-user" style="cursor:pointer;" title="Go to your role dashboard">User</span>
+
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <a href="#" id="logout-btn" class="sidebar-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+        <button id="menu-toggle" class="menu-toggle-btn">
+    <i class="fas fa-bars"></i>
+  </button>
+
+      <header class="dashboard-header">
+        <!-- Notification Bell Icon -->
+<button id="notif-bell" style="position:fixed;top:22px;right:32px;z-index:1002;background:none;border:none;font-size:1.5rem;cursor:pointer;">
+  <i class="fas fa-bell"></i>
+</button>
+
+<!-- Notification Sidebar -->
+<div id="notif-sidebar" style="display:none;position:fixed;top:0;right:0;width:340px;max-width:100vw;height:100vh;background:#fff;box-shadow:-2px 0 18px #0002;z-index:1001;padding:2em 1.2em 1.2em 1.2em;overflow-y:auto;transition:transform 0.3s;">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h3 style="margin:0;font-size:1.2rem;color:#1e88e5;">Notifications</h3>
+    <button id="notif-close" style="background:none;border:none;font-size:1.3rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+  </div>
+  <ul id="notification-list" style="margin-top:1.2em;padding:0;list-style:none;"></ul>
+</div>
+
+        <h1 id="welcome-message">Welcome, [User]!</h1>
+        <p>Manage your profile, settings, and connect with the community.</p>
+      </header>
+
+      <!-- Overview Content Pane -->
+      <div id="overview" class="dashboard-content-pane active">
+        <div class="dashboard-grid">
+          <div class="dashboard-card whatsapp-card">
+            <i class="fab fa-whatsapp"></i>
+            <h3 id="whatsapp-group-title">[Year] Year WhatsApp Group</h3>
+            <p>Connect with your peers and stay updated.</p>
+            <a href="#" id="whatsapp-group-link" target="_blank" class="btn btn-primary">Join Now</a>
+          </div>
+          <div class="dashboard-card leaderboard-card">
+            <h3>Top Contributors</h3>
+            <p>
+              Reply to Q&A, contribute, and stay active to reach the top of the leaderboard.<br>
+              Your engagement helps the whole community!
+            </p>
+            <ol id="leaderboard-list"><li>Loading...</li></ol>
+          </div>
+        </div>
+      </div>
+      <!-- Analytics Content Pane -->
+      <div class="dashboard-message" style="background:#fffde7;color:#bfa100;border-radius:10px;padding:1em 1.5em;margin-bottom:1.2em;font-weight:600;">
+        <i class="fas fa-eye"></i>
+        Note: Our team will be continuously monitoring community activity. The most active members will have the chance to be highlighted on our website as a recognition of their valuable contributions and engagement. Stay active and make your mark!
+      </div>
+
+      <div id="analytics" class="dashboard-content-pane">
+        <h2 style="color:#2b6cb0;">My Dashboard Analytics</h2>
+        <div class="analytics-grid">
+          <div class="analytics-card">
+            <h2 id="analytics-contributions">0</h2>
+            <p>Contributions</p>
+          </div>
+          <div class="analytics-card">
+            <h2 id="analytics-questions">0</h2>
+            <p>Questions Asked</p>
+          </div>
+          <div class="analytics-card">
+            <h2 id="analytics-answers">0</h2>
+            <p>Answers Given</p>
+          </div>
+          <div class="analytics-card">
+            <h2 id="analytics-activeness">0</h2>
+            <p>Activeness Points</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q&A Board Content Pane -->
+      <div id="qna" class="dashboard-content-pane">
+        <div class="qna-board">
+          <h3>Community Q&A Board</h3>
+          <div class="qna-notice" style="background:#e3f2fd;padding:1em 1.5em;border-radius:8px;margin-bottom:1.2em;">
+            <b>Note:</b> Only general questions should be asked here.<br>
+            For discussions or open-ended topics, please use our 
+            <a href="forum.html" style="color:#1e88e5;text-decoration:underline;">Discussion Forum</a>.
+          </div>
+          <form class="qna-form" id="qna-form">
+            <input type="text" id="qna-question" placeholder="Ask a general question..." required>
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+          </form>
+          <ul class="qna-list" id="qna-list"></ul>
+        </div>
+      </div>
+
+      <!-- Resource Library Content Pane -->
+<div id="resources" class="dashboard-content-pane">
+  <div class="resource-library">
+    <h3>Resource Library</h3>
+    <input type="text" id="search-bar" placeholder="Search resources..." style="width:100%;padding:8px;margin:10px 0;">
+
+    <!-- Upload Form -->
+    <form class="resource-upload-form" id="resource-upload-form">
+      <input type="text" id="resource-title" placeholder="Title" required>
+      <input type="text" id="resource-subject" placeholder="Subject Name" required>
+      <select id="resource-year" required>
+        <option value="">Select Year</option>
+        <option value="1">1st Year</option>
+        <option value="2">2nd Year</option>
+        <option value="3">3rd Year</option>
+        <option value="4">4th Year</option>
+      </select>
+      <input type="url" id="resource-link" placeholder="Resource Link (Google Drive, etc.)" required>
+      <select id="resource-type" required>
+        <option value="">Type</option>
+        <option value="Notes">Notes</option>
+        <option value="Past Paper">Past Paper</option>
+        <option value="Assignment">Assignment</option>
+        <option value="Lab Manual">Lab Manual</option>
+        <option value="Project Report">Project Report</option>
+        <option value="Other">Other</option>
+      </select>
+      <button type="submit">Upload</button>
+    </form>
+<div id="approved-resource-area" class="resource-library">
+  <h3>Resource Library</h3>
+  <div id="resource-list"></div>
+</div>
+
+    <!-- Tabular Resource List -->
+    <div id="resource-tabular-container">
+      <!-- Tables will be dynamically injected here by JS -->
+    </div>
+
+  </div>
+</div>
+
+      <!-- My Contribution Content Pane -->
+      <div id="contribution" class="dashboard-content-pane">
+        <div class="card upload-card">
+          <h3>Contribute to The Ascent Circle</h3>
+          <p>
+            <strong>What can you provide?</strong><br>
+            - Notes, past papers, assignments, lab manuals, project reports<br>
+            - Mentoring, tutoring, or organizing workshops<br>
+            - Useful links, guides, or anything that helps the community!
+          </p>
+          <form id="contribution-form" class="settings-form">
+            <div class="form-group">
+              <label for="contributor-name">Your Name</label>
+              <input type="text" id="contributor-name" required>
+            </div>
+            <div class="form-group">
+              <label for="contributor-phone">Phone Number</label>
+              <input type="tel" id="contributor-phone" required>
+            </div>
+            <div class="form-group">
+              <label for="contribution-details">Describe what you can provide</label>
+              <textarea id="contribution-details" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Submit Contribution</button>
+            <div id="contribution-status" class="form-message"></div>
+          </form>
+          <p style="margin-top:1em;color:#388e3c;">
+            Thank you for your willingness to help! Our team will contact you soon to coordinate your contribution.
+          </p>
+        </div>
+      </div>
+
+     <!-- Account Settings Content Pane -->
+<div id="settings" class="dashboard-content-pane">
+  <div class="settings-grid">
+    <div class="card">
+      <h3>Update Contact Info</h3>
+      <form id="info-update-form" class="settings-form">
+        <div class="form-group"><label for="setting-email">Email Address</label><input type="email" id="setting-email" required></div>
+        <div class="form-group"><label for="setting-phone">Phone Number</label><input type="tel" id="setting-phone" required></div>
+        <div class="form-group"><label for="setting-course">Course / Major</label>
+          <select id="setting-course" required>
+            <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Electronics & Communication">Electronics & Communication</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <div id="profile-status" class="form-message"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Queries History Content Pane (now a sibling, not nested) -->
+<!-- Queries History Content Pane (as a sibling to other panes) -->
+<div id="queries-history" class="dashboard-content-pane">
+  <div class="dashboard-card" style="margin-bottom:2rem;">
+    <h3><i class="fas fa-question-circle"></i> Q&A Board Queries History</h3>
+    <ul id="qna-queries-history-list" style="list-style:none;padding:0;margin:0;">
+      <li>Loading Q&A queries...</li>
+    </ul>
+  </div>
+  <div class="dashboard-card" style="margin-bottom:2rem;">
+    <h3><i class="fas fa-users"></i> Community Queries History</h3>
+    <ul id="community-queries-history-list" style="list-style:none;padding:0;margin:0;">
+      <li>Loading community queries...</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+  </div>
+
+  <!-- Firebase SDKs and custom script -->
+ <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",
+  authDomain: "ascentcircle.firebaseapp.com",
+  projectId: "ascentcircle",
+  storageBucket: "ascentcircle.appspot.com",
+  messagingSenderId: "245447766367",
+  appId: "1:245447766367:web:230ff25e32df85e35006ea",
+  measurementId: "G-7PP9BYWZT3"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const groupLinks = {
+  "1": "https://chat.whatsapp.com/CtgnWmzpABaHDKkWrR8CIO",
+  "2": "https://chat.whatsapp.com/B9eet8ny0nU0Hj15z9FtpI",
+  "3": "https://chat.whatsapp.com/B9eet8ny0nU0Hj15z9FtpI",
+  "4": "https://chat.whatsapp.com/B9eet8ny0nU0Hj15z9FtpI",
+  "other": "https://chat.whatsapp.com/G7riibhO9XS4KzJTbm1m0O" // <-- replace with your general group
+};
+
+// --- Add this new JavaScript block ---
+document.addEventListener('DOMContentLoaded', function() {
+    const menuToggle = document.getElementById('menu-toggle');
+    const sidebar = document.querySelector('.dashboard-sidebar');
+
+    if (menuToggle && sidebar) {
+        menuToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('active');
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Sidebar switching
+  document.querySelectorAll('.sidebar-link[data-target]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.sidebar-link[data-target]').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      document.querySelectorAll('.dashboard-content-pane').forEach(p => p.classList.remove('active'));
+      const targetPane = document.getElementById(link.dataset.target);
+      if (targetPane) targetPane.classList.add('active');
+    });
+  });
+
+  let currentUserId = null;
+
+  // Real-time Notifications Panel
+  // Show/hide notification sidebar
+const notifSidebar = document.getElementById('notif-sidebar');
+const notifBell = document.getElementById('notif-bell');
+const notifClose = document.getElementById('notif-close');
+let notifListenerUnsub = null;
+
+notifBell.addEventListener('click', function() {
+  notifSidebar.style.display = 'block';
+  // Only listen/fetch when sidebar is opened
+  if (auth.currentUser && !notifListenerUnsub) {
+    notifListenerUnsub = listenNotifications(auth.currentUser.uid);
+  }
+});
+notifClose.addEventListener('click', function() {
+  notifSidebar.style.display = 'none';
+  // Optionally, stop listening when sidebar is closed
+  if (notifListenerUnsub) {
+    notifListenerUnsub();
+    notifListenerUnsub = null;
+  }
+});
+
+// Listen for notifications (returns unsubscribe function)
+function listenNotifications(uid) {
+  return db.collection('notifications')
+    .where('to', 'in', [uid, 'all'])
+    .orderBy('timestamp', 'desc')
+    .limit(15)
+    .onSnapshot(snapshot => {
+      const list = document.getElementById('notification-list');
+      list.innerHTML = '';
+      if (snapshot.empty) {
+        list.innerHTML = '<li style="color:#888;">No notifications yet.</li>';
+        return;
+      }
+      snapshot.forEach(doc => {
+        const n = doc.data();
+        const li = document.createElement('li');
+        li.className = 'notification-item';
+        li.style.padding = "0.7em 0";
+        li.innerHTML = `
+          <span>${n.message}</span>
+          <span style="float:right;">
+            <span class="notification-time" style="color:#888;font-size:0.92em;">${n.timestamp && n.timestamp.toDate ? n.timestamp.toDate().toLocaleString() : ''}</span>
+            <button class="delete-notification-btn" data-id="${doc.id}" title="Delete Notification" style="background:none;border:none;color:#e53e3e;cursor:pointer;margin-left:0.7em;"><i class="fas fa-trash"></i></button>
+          </span>
+        `;
+        list.appendChild(li);
+      });
+    });
+}
+
+// Delete notification (delegated)
+document.getElementById('notification-list').addEventListener('click', async function(e) {
+  const btn = e.target.closest('.delete-notification-btn');
+  if (btn) {
+    const notifId = btn.getAttribute('data-id');
+    if (confirm('Delete this notification?')) {
+      await db.collection('notifications').doc(notifId).delete();
+    }
+  }
+});
+
+
+  auth.onAuthStateChanged(function(user) {
+    if (!user) { window.location.href = 'login.html'; return; }
+    currentUserId = user.uid;
+    fetchUserProfile(user.uid);
+    listenLeaderboard();
+    loadAnalytics(user.uid);
+    loadQnA();
+    loadResources();
+    listenNotifications(currentUserId);
+    loadUserQueries(user.uid);
+    document.getElementById('sidebar-user-name').textContent = user.displayName || 'Member';
+    document.getElementById('welcome-message').textContent = `Welcome, ${user.displayName || 'Member'}!`;
+    setupProjectNotifications();
+  });
+
+  function fetchUserProfile(uid) {
+    db.collection('users').doc(uid).onSnapshot(doc => {
+      const data = doc.data();
+      if (!data) return;
+       if (data.year && data.college) updateWhatsAppGroup(data.year, data.college);
+      const roleBadge = document.getElementById('sidebar-user-role');
+      roleBadge.textContent = (data.role || 'User').replace(/-/g, ' ');
+      roleBadge.className = `role-badge role-${data.role || 'user'}`;
+      // Make role badge clickable to redirect based on role
+      roleBadge.style.cursor = 'pointer';
+      roleBadge.title = 'Go to your role dashboard';
+      // Remove any previous click handlers to avoid duplicates
+      roleBadge.replaceWith(roleBadge.cloneNode(true));
+      const newRoleBadge = document.getElementById('sidebar-user-role');
+      newRoleBadge.addEventListener('click', function() {
+        const role = this.textContent.trim().toLowerCase();
+        if (role === 'admin') {
+          window.location.href = 'admin.html';
+        } else if (role === 'team') {
+          window.location.href = 'ascent.html';
+        } else {
+          window.location.href = 'index.html';
+        }
+      });
+      if (data.name) {
+        document.getElementById('sidebar-user-name').textContent = data.name;
+        document.getElementById('welcome-message').textContent = `Welcome, ${data.name}!`;
+      }
+     if (data.year && data.college) updateWhatsAppGroup(data.year, data.college);
+      // Populate account settings form
+      document.getElementById('setting-email').value = data.email || '';
+      document.getElementById('setting-phone').value = data.phone || '';
+      document.getElementById('setting-course').value = data.course || '';
+    });
+  }
+
+  function updateWhatsAppGroup(year, college) {
+  const yearSuffix = { '1': 'st', '2': 'nd', '3': 'rd', '4': 'th' }[year] || 'th';
+  const groupTitle = document.getElementById('whatsapp-group-title');
+  const groupLink = document.getElementById('whatsapp-group-link');
+
+  if (college === "Chandigarh University") {
+    groupTitle.textContent = `${year}${yearSuffix} Year WhatsApp Group`;
+    groupLink.href = groupLinks[year] || "#";
+    groupLink.textContent = "Join Now";
+  } else if (college && college !== "") {
+    groupTitle.textContent = "Join Our Community WhatsApp Group";
+    groupLink.href = groupLinks["other"];
+    groupLink.textContent = "Join Community Group";
+  } else {
+    groupTitle.textContent = "Join Our Community WhatsApp Group";
+    groupLink.href = groupLinks["other"];
+    groupLink.textContent = "Join Community Group";
+  }
+}
+
+
+  function listenLeaderboard() {
+    db.collection('users').orderBy('activeness', 'desc').limit(3).onSnapshot(snapshot => {
+      const list = document.getElementById('leaderboard-list');
+      list.innerHTML = '';
+      let rank = 1;
+      snapshot.forEach(doc => {
+        const u = doc.data();
+        let medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
+        let msg = rank <= 3 ? 'Wall of Fame Top 3!' : 'Keep replying and contributing!';
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${medal} ${u.name || 'User'}</span><span>${u.activeness || 0} pts <span style="color:#bfa100;">${msg}</span></span>`;
+        list.appendChild(li);
+        rank++;
+      });
+    });
+  }
+
+  function loadAnalytics(uid) {
+    db.collection('users').doc(uid).onSnapshot(doc => {
+      const data = doc.data() || {};
+      document.getElementById('analytics-contributions').textContent = data.contributions || 0;
+      document.getElementById('analytics-questions').textContent = data.questionsAsked || 0;
+      document.getElementById('analytics-answers').textContent = data.answersGiven || 0;
+      document.getElementById('analytics-activeness').textContent = data.activeness || 0;
+    });
+  }
+
+  function loadQnA() {
+    db.collection('qna').orderBy('createdAt', 'desc').limit(10).onSnapshot(snapshot => {
+      const qnaList = document.getElementById('qna-list');
+      qnaList.innerHTML = '';
+      snapshot.forEach(doc => {
+        const item = doc.data();
+        const qid = doc.id;
+        const canDelete = auth.currentUser && item.userId === auth.currentUser.uid;
+        let deleteBtn = canDelete ? `<button class="qna-delete-btn" data-qid="${qid}" style="color:#e53e3e;background:none;border:none;cursor:pointer;margin-left:1em;"><i class="fas fa-trash"></i> Delete</button>` : '';
+        const li = document.createElement('li');
+        li.className = 'qna-item';
+        li.innerHTML = `
+          <div class="qna-question">Q: ${item.question}
+            ${deleteBtn}
+          </div>
+          <div class="qna-meta">${item.user || 'User'} • ${item.createdAt && item.createdAt.toDate ? item.createdAt.toDate().toLocaleString() : ''}</div>
+          <ul class="reply-list" id="reply-list-${qid}"></ul>
+          <form class="reply-form" data-id="${qid}">
+            <input type="text" placeholder="Reply to this question..." required>
+            <button type="submit"><i class="fas fa-reply"></i></button>
+          </form>
+        `;
+        qnaList.appendChild(li);
+        loadReplies(qid, item.userId);
+      });
+    });
+  }
+
+  function loadReplies(qid, questionOwnerId) {
+    db.collection('qna').doc(qid).collection('replies').orderBy('createdAt').onSnapshot(snapshot => {
+      const replyList = document.getElementById(`reply-list-${qid}`);
+      if (!replyList) return;
+      replyList.innerHTML = '';
+      snapshot.forEach(docR => {
+        const r = docR.data();
+        const rid = docR.id;
+        const canDelete = auth.currentUser && r.userId === auth.currentUser.uid;
+        let deleteBtn = canDelete ? `<button class="reply-delete-btn" data-qid="${qid}" data-rid="${rid}" style="color:#e53e3e;background:none;border:none;cursor:pointer;margin-left:1em;"><i class="fas fa-trash"></i> Delete</button>` : '';
+        const replyLi = document.createElement('li');
+        replyLi.innerHTML = `<div class="qna-answer"><b>${r.user || 'User'}:</b> ${r.text} ${deleteBtn}</div>`;
+        replyList.appendChild(replyLi);
+      });
+    });
+  }
+
+  document.getElementById('qna-list').addEventListener('submit', function(e) {
+    if (e.target.classList.contains('reply-form')) {
+      e.preventDefault();
+      const qid = e.target.getAttribute('data-id');
+      const input = e.target.querySelector('input');
+      const reply = input.value.trim();
+      if (!reply) return;
+      const user = auth.currentUser;
+      db.collection('qna').doc(qid).get().then(qDoc => {
+        const question = qDoc.data();
+        db.collection('qna').doc(qid).collection('replies').add({
+          user: user ? (user.displayName || 'Anonymous') : 'Anonymous',
+          userId: user ? user.uid : '',
+          text: reply,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(() => {
+          if (question.userId && question.userId !== user.uid) {
+            db.collection('notifications').add({
+              to: question.userId,
+              message: `${user.displayName || 'Someone'} replied to your question`,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+        });
+      });
+      input.value = '';
+    }
+  });
+
+  document.getElementById('qna-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const question = document.getElementById('qna-question').value.trim();
+    if (!question) return;
+    const user = auth.currentUser;
+    db.collection('qna').add({
+      question,
+      user: user ? (user.displayName || 'Anonymous') : 'Anonymous',
+      userId: user ? user.uid : '',
+      likes: [],
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    e.target.reset();
+    db.collection('users').doc(user.uid).update({
+      questionsAsked: firebase.firestore.FieldValue.increment(1)
+    });
+  });
+
+  document.getElementById('qna-list').addEventListener('click', async function(e) {
+    if (e.target.closest('.qna-delete-btn')) {
+      const btn = e.target.closest('.qna-delete-btn');
+      const qid = btn.getAttribute('data-qid');
+      if (confirm('Delete this question and all its replies?')) {
+        const replies = await db.collection('qna').doc(qid).collection('replies').get();
+        const batch = db.batch();
+        replies.forEach(docR => batch.delete(docR.ref));
+        await batch.commit();
+        await db.collection('qna').doc(qid).delete();
+      }
+    }
+    if (e.target.closest('.reply-delete-btn')) {
+      const btn = e.target.closest('.reply-delete-btn');
+      const qid = btn.getAttribute('data-qid');
+      const rid = btn.getAttribute('data-rid');
+      if (confirm('Delete this reply?')) {
+        await db.collection('qna').doc(qid).collection('replies').doc(rid).delete();
+      }
+    }
+  });
+
+  function setupProjectNotifications() {
+    db.collection('projects')
+      .where('ownerId', '==', currentUserId)
+      .onSnapshot(projectsSnapshot => {
+        projectsSnapshot.forEach(projectDoc => {
+          const projectId = projectDoc.id;
+          db.collection('projects').doc(projectId).collection('applications')
+            .onSnapshot(applicationsSnapshot => {
+              applicationsSnapshot.docChanges().forEach(change => {
+                if (change.type === 'added') {
+                  const application = change.doc.data();
+                  db.collection('notifications').add({
+                    to: currentUserId,
+                    message: `New application for your project "${projectDoc.data().title}" from ${application.userName || 'a user'}`,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                  });
+                }
+              });
+            });
+        });
+      });
+  }
+
+function loadResources() {
+  const container = document.getElementById('resource-list');
+  if (!container) return;
+
+  container.innerHTML = "<p><i class='fas fa-spinner fa-spin'></i> Loading resources...</p>";
+
+  db.collection('resources')
+    .where('status', '==', 'approved')
+    .orderBy('createdAt', 'desc')
+    .get()
+    .then(snapshot => {
+      container.innerHTML = '';
+      if (snapshot.empty) {
+        container.innerHTML = "<p>No approved resources found yet. Check back soon!</p>";
+        return;
+      }
+
+      const grouped = {};
+      snapshot.forEach(doc => {
+        const r = doc.data();
+        const year = r.year || 'Other';
+        const subject = r.subject || 'Miscellaneous';
+
+        if (!grouped[year]) grouped[year] = {};
+        if (!grouped[year][subject]) grouped[year][subject] = [];
+        grouped[year][subject].push({ ...r, id: doc.id });
+      });
+
+      const yearOrder = ['1', '2', '3', '4', 'Other'];
+      const yearNames = {
+        '1': '📘 1st Year',
+        '2': '📗 2nd Year',
+        '3': '📕 3rd Year',
+        '4': '📒 4th Year',
+        'Other': '📁 Other Resources'
+      };
+
+      yearOrder.forEach(year => {
+        if (!grouped[year]) return;
+
+        const yearBlock = document.createElement('div');
+        yearBlock.innerHTML = `<h3 style="color:#1e88e5;margin-top:1.2rem;">${yearNames[year]}</h3>`;
+
+        Object.keys(grouped[year]).sort().forEach(subject => {
+          const subjectBlock = document.createElement('div');
+          subjectBlock.innerHTML = `<h4 style="margin-bottom:0.5rem;">📂 ${subject}</h4>`;
+
+          const table = document.createElement('table');
+          table.className = 'resource-table';
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Uploaded By</th>
+                <th>Date</th>
+                <th>Link</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          `;
+
+          const tbody = table.querySelector('tbody');
+          grouped[year][subject].forEach(r => {
+            const safeTitle = r.title || '(No title)';
+            const safeType = r.type || '(No type)';
+            const safeUploader = r.uploaderName || 'User';
+            const safeDate = r.createdAt?.toDate?.() ? r.createdAt.toDate().toLocaleDateString() : 'N/A';
+            const safeLink = r.link || '#';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${safeTitle}</td>
+              <td>${safeType}</td>
+              <td>${safeUploader}</td>
+              <td>${safeDate}</td>
+              <td><a href="${safeLink}" target="_blank" style="color:#1e88e5;text-decoration:underline;">View</a></td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          subjectBlock.appendChild(table);
+          yearBlock.appendChild(subjectBlock);
+        });
+
+        container.appendChild(yearBlock);
+      });
+    })
+    .catch(error => {
+      console.error("Error loading resources: ", error);
+      container.innerHTML = '<p>There was an error loading resources. Please try again later.</p>';
+    });
+}
+
+
+
+document.getElementById('resource-upload-form').addEventListener('submit', async function(e) {
+    e.preventDefault(); // Prevent the default form submission
+
+    const user = auth.currentUser;
+    if (!user) {
+        alert("You must be logged in to submit a resource.");
+        return;
+    }
+
+    // Get form elements
+    const titleInput = document.getElementById('resource-title');
+    const linkInput = document.getElementById('resource-link');
+    const typeSelect = document.getElementById('resource-type');
+    const submitBtn = this.querySelector('button[type="submit"]');
+
+    // Get form values
+    const title = titleInput.value.trim();
+    const link = linkInput.value.trim();
+    const type = typeSelect.value;
+const year = document.getElementById('resource-year').value;
+const subject = document.getElementById('resource-subject').value.trim();
+
+    // Basic validation
+if (!title || !link || !type || !year || !subject) {
+  alert("Please fill out all fields before submitting.");
+  return;
+}
+
+    // Disable button to prevent multiple submissions
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+        // --- KEY CHANGES ARE HERE ---
+        // 1. Add the new resource document to Firestore
+       await db.collection('resources').add({
+  title: title,
+  link: link,
+  type: type,
+  year: year,
+  subject: subject,
+  uploaderId: user.uid,
+  uploaderName: user.displayName || 'Anonymous',
+  status: 'pending',
+  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+});
+
+
+        // 2. Increment the user's contribution count
+        await db.collection('users').doc(user.uid).update({
+            contributions: firebase.firestore.FieldValue.increment(1)
+        });
+
+        // Provide success feedback to the user
+        alert('Thank you! Your resource has been submitted for review.');
+        this.reset(); // Reset the form fields
+
+    } catch (error) {
+        console.error("Error submitting resource: ", error);
+        alert(`An error occurred while submitting your resource: ${error.message}`);
+    } finally {
+        // Re-enable the button whether the submission succeeded or failed
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Upload';
+    }
+});
+let allResources = []; // Keep global copy for searching
+
+function loadResources() {
+  const container = document.getElementById('resource-list');
+  if (!container) return;
+
+  container.innerHTML = "<p><i class='fas fa-spinner fa-spin'></i> Loading resources...</p>";
+
+  db.collection('resources')
+    .where('status', '==', 'approved')
+    .orderBy('createdAt', 'desc')
+    .get()
+    .then(snapshot => {
+      container.innerHTML = '';
+      if (snapshot.empty) {
+        container.innerHTML = "<p>No approved resources found yet. Check back soon!</p>";
+        return;
+      }
+
+      allResources = []; // reset
+
+      snapshot.forEach(doc => {
+        allResources.push({ ...doc.data(), id: doc.id });
+      });
+
+      renderResources(allResources); // initial render
+    })
+    .catch(error => {
+      console.error("Error loading resources: ", error);
+      container.innerHTML = '<p>There was an error loading resources. Please try again later.</p>';
+    });
+}
+
+function renderResources(resourceArray) {
+  const container = document.getElementById('resource-list');
+  container.innerHTML = '';
+
+  const grouped = {};
+  resourceArray.forEach(r => {
+    const year = r.year || 'Other';
+    const subject = r.subject || 'Miscellaneous';
+
+    if (!grouped[year]) grouped[year] = {};
+    if (!grouped[year][subject]) grouped[year][subject] = [];
+    grouped[year][subject].push(r);
+  });
+
+  const yearOrder = ['1', '2', '3', '4', 'Other'];
+  const yearNames = {
+    '1': '📘 1st Year',
+    '2': '📗 2nd Year',
+    '3': '📕 3rd Year',
+    '4': '📒 4th Year',
+    'Other': '📁 Other Resources'
+  };
+
+  yearOrder.forEach(year => {
+    if (!grouped[year]) return;
+
+    const yearBlock = document.createElement('div');
+    yearBlock.innerHTML = `<h3 style="color:#1e88e5;margin-top:1.2rem;">${yearNames[year]}</h3>`;
+
+    Object.keys(grouped[year]).sort().forEach(subject => {
+      const subjectBlock = document.createElement('div');
+      subjectBlock.innerHTML = `<h4 style="margin-bottom:0.5rem;">📂 ${subject}</h4>`;
+
+      const table = document.createElement('table');
+      table.className = 'resource-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Uploaded By</th>
+            <th>Date</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+
+      const tbody = table.querySelector('tbody');
+      grouped[year][subject].forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.title || '(No title)'}</td>
+          <td>${r.type || '(No type)'}</td>
+          <td>${r.uploaderName || 'User'}</td>
+          <td>${r.createdAt?.toDate?.() ? r.createdAt.toDate().toLocaleDateString() : 'N/A'}</td>
+          <td><a href="${r.link || '#'}" target="_blank" style="color:#1e88e5;text-decoration:underline;">View</a></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      subjectBlock.appendChild(table);
+      yearBlock.appendChild(subjectBlock);
+    });
+
+    container.appendChild(yearBlock);
+  });
+}
+
+// 🔍 Search logic
+document.getElementById('search-bar').addEventListener('input', function() {
+  const query = this.value.toLowerCase();
+  const filtered = allResources.filter(r =>
+    (r.title && r.title.toLowerCase().includes(query)) ||
+    (r.subject && r.subject.toLowerCase().includes(query)) ||
+    (r.type && r.type.toLowerCase().includes(query)) ||
+    (r.uploaderName && r.uploaderName.toLowerCase().includes(query))
+  );
+  renderResources(filtered);
+});
+
+
+  document.getElementById('contribution-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const name = document.getElementById('contributor-name').value.trim();
+    const phone = document.getElementById('contributor-phone').value.trim();
+    const details = document.getElementById('contribution-details').value.trim();
+    const statusDiv = document.getElementById('contribution-status');
+    if (!name || !phone || !details) return;
+    statusDiv.style.display = 'block';
+    statusDiv.textContent = 'Submitting...';
+    try {
+      await db.collection('contributions').add({
+        name, phone, details,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      statusDiv.textContent = 'Thank you! Our team will contact you soon.';
+      statusDiv.className = 'form-message success';
+      e.target.reset();
+    } catch (error) {
+      statusDiv.textContent = 'Submission failed: ' + error.message;
+      statusDiv.className = 'form-message error';
+    }
+  });
+
+  document.getElementById('info-update-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const user = auth.currentUser;
+    const newEmail = document.getElementById('setting-email').value;
+    const newPhone = document.getElementById('setting-phone').value;
+    const newCourse = document.getElementById('setting-course').value;
+    const statusDiv = document.getElementById('profile-status');
+    try {
+      if (user.email !== newEmail) await user.updateEmail(newEmail);
+      await db.collection('users').doc(user.uid).update({
+        email: newEmail, phone: newPhone, course: newCourse
+      });
+      statusDiv.textContent = 'Profile updated!';
+      statusDiv.className = 'form-message success';
+    } catch (error) {
+      statusDiv.textContent = error.message;
+      statusDiv.className = 'form-message error';
+    }
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    auth.signOut().then(() => {
+      window.location.href = 'login.html';
+    });
+  });
+});
+
+// Queries History Loader
+function loadUserQueries(uid) {
+  // Q&A Board Queries
+  const qnaList = document.getElementById('qna-queries-history-list');
+  qnaList.innerHTML = '<li>Loading Q&A queries...</li>';
+  db.collection('qna')
+    .where('userId', '==', uid)
+    .orderBy('createdAt', 'desc')
+    .limit(10)
+    .onSnapshot(async snapshot => {
+      qnaList.innerHTML = '';
+      if (snapshot.empty) {
+        qnaList.innerHTML = '<li>You have not asked any Q&A queries yet.</li>';
+        return;
+      }
+     // ...inside your .onSnapshot(async snapshot => { ... }) for the 'qna' collection
+
+for (const doc of snapshot.docs) {
+    const q = doc.data(); // This object 'q' already has all the data we need.
+    const qid = doc.id;
+
+    // 1. Get the question text from the correct field ('question').
+    const questionText = q.question;
+
+    // 2. Directly check if the 'answer' field exists in the data.
+    const adminReplyHtml = q.answer 
+        ? `<div style="margin:0.2em 0 0.5em 0.7em;padding:0.5em 0.7em;background:#e3f2fd;border-radius:6px;">
+             <b>Admin:</b> ${q.answer}
+           </div>`
+        : ''; // If q.answer doesn't exist, this will be an empty string.
+
+    // ----------------------------------------------------------------------
+
+    const questionTimestamp = q.createdAt && q.createdAt.toDate ? q.createdAt.toDate().toLocaleString() : '';
+    
+    // This display logic now works perfectly with the corrected variables.
+    qnaList.innerHTML += `
+      <li>
+        <div><b>Q:</b> ${questionText} <span style="color:#888;font-size:0.92em;">${questionTimestamp}</span></div>
+        ${adminReplyHtml ? `<div><b>Replies from Admin:</b>${adminReplyHtml}</div>` : `<div style="color:#bfa100;">No admin reply yet.</div>`}
+      </li>
+    `;
+}
+
+    });
+async function sendAuditNotification(userId, auditId, message) {
+  const notifId = `${userId}_${auditId}`;
+  const notifRef = db.collection('notifications').doc(notifId);
+  const notifSnap = await notifRef.get();
+  if (!notifSnap.exists) {
+    await notifRef.set({
+      to: userId,
+      message: message,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      read: false
+    });
+  }
+}
+
+// --- Community Queries ---
+const communityList = document.getElementById('community-queries-history-list');
+communityList.innerHTML = '<li>Loading community queries...</li>';
+
+db.collection('communityQueries')
+  .where('userId', '==', uid) // This correctly filters for the user's posts
+  .orderBy('createdAt', 'desc')
+  .onSnapshot(snapshot => {
+      communityList.innerHTML = '';
+
+      if (snapshot.empty) {
+          communityList.innerHTML = '<li>You have not asked any community queries yet.</li>';
+          return;
+      }
+
+       snapshot.docs.forEach(doc => {
+          const q = doc.data();
+          
+          // THE FIX IS HERE: Change the property from whatever it was to 'query'.
+          const questionText = q.query || q.question || 'No question text';
+ // << This line is a comment from our previous chat
+          
+          // ... << This is an ellipsis, not functional code. Nothing happens after this.
+          
+          const adminReplyHtml = q.answer 
+              ? `<div style="margin:0.2em 0 0.5em 0.7em;padding:0.5em 0.7em;background:#e3f2fd;border-radius:6px;">
+                   <b>Admin:</b> ${q.answer}
+                 </div>`
+              : '';
+
+          const questionTimestamp = q.createdAt && q.createdAt.toDate ? q.createdAt.toDate().toLocaleString() : '';
+          
+          // This will now display the question text correctly.
+          communityList.innerHTML += `
+            <li style="border-bottom: 1px solid #eee; padding-bottom: 1em; margin-bottom: 1em;">
+              <div>
+                <b>Q:</b> ${questionText} 
+                <span style="color:#888;font-size:0.92em;">${questionTimestamp}</span>
+              </div>
+              ${adminReplyHtml ? `<div><b>Replies from Admin:</b>${adminReplyHtml}</div>` : `<div style="color:#bfa100; margin-top: 5px;">No admin reply yet.</div>`}
+            </li>
+          `;
+      });
+  }, err => {
+      console.error("Error fetching community queries:", err);
+      communityList.innerHTML = '<li>Error loading your queries.</li>';
+  });
+
+}
+
+
+</script>
+
+
+</body>
+</html>

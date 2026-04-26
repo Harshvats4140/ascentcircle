@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wall of Fame — The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --blue-900:#0b2545; --blue-700:#134074; --blue-500:#1a6fad; --blue-400:#2d9cdb;
+      --blue-100:#ddeeff; --sky:#eaf4ff; --green:#28a86e; --green-light:#d6f4e8;
+      --gold:#f4b942; --gold-light:#fff8e8; --text:#0f1f2e; --muted:#5a7389;
+      --card-bg:#ffffff; --bg:#f5f9ff;
+      --radius-sm:10px; --radius-md:18px; --radius-lg:26px;
+      --shadow-soft:0 2px 18px rgba(19,64,116,0.07);
+      --shadow-hover:0 10px 40px rgba(19,64,116,0.15);
+      --font-display:'DM Serif Display',Georgia,serif;
+      --font-body:'DM Sans',system-ui,sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;opacity:0;transition:opacity .4s;}
+    body.loaded{opacity:1;}
+
+    /* NAVBAR */
+    .navbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(19,64,116,.08);}
+    .nav-inner{max-width:1140px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:68px;}
+    .nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;}
+    .nav-brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-100);}
+    .nav-brand span{font-family:var(--font-display);font-size:1.1rem;color:var(--blue-900);}
+    .nav-links{display:flex;align-items:center;list-style:none;gap:.2rem;}
+    .nav-links a{display:block;padding:.45rem .85rem;border-radius:var(--radius-sm);color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;transition:background .2s,color .2s;}
+    .nav-links a:hover{background:var(--sky);color:var(--blue-700);}
+    .nav-cta a{background:var(--blue-700);color:#fff!important;border-radius:var(--radius-sm);}
+    .nav-cta a:hover{background:var(--blue-900)!important;}
+    .nav-toggle{display:none;background:none;border:none;font-size:1.3rem;color:var(--blue-900);cursor:pointer;}
+
+    /* HERO */
+    .hero{background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue-700) 60%,#1e5fa0 100%);color:#fff;padding:64px 1.5rem 60px;text-align:center;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 80%,rgba(45,156,219,.22),transparent 55%),radial-gradient(circle at 80% 15%,rgba(244,185,66,.18),transparent 50%);pointer-events:none;}
+    .hero-dots{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+    .hero-dots span{position:absolute;border-radius:50%;opacity:.1;animation:floatDot 8s ease-in-out infinite;}
+    .hero-dots span:nth-child(1){width:180px;height:180px;background:var(--gold);top:-60px;right:8%;animation-delay:0s;}
+    .hero-dots span:nth-child(2){width:90px;height:90px;background:var(--blue-400);bottom:20px;left:6%;animation-delay:2.5s;}
+    .hero-dots span:nth-child(3){width:55px;height:55px;background:#fff;top:40%;left:3%;animation-delay:5s;}
+    @keyframes floatDot{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+    .hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:50px;padding:.3rem .95rem;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;position:relative;}
+    .hero-badge i{color:var(--gold);}
+    .hero-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.15;letter-spacing:-.02em;margin-bottom:.75rem;position:relative;}
+    .hero-title em{font-style:italic;color:var(--gold);}
+    .hero-sub{max-width:520px;margin:0 auto 2rem;font-size:.95rem;line-height:1.75;color:rgba(255,255,255,.75);font-weight:300;position:relative;}
+    .hero-stats{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;position:relative;}
+    .hero-stat{text-align:center;}
+    .hero-stat-num{font-family:var(--font-display);font-size:2rem;color:var(--gold);line-height:1;}
+    .hero-stat-lbl{font-size:.75rem;opacity:.8;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem;}
+
+    /* TABS */
+    .tabs-wrap{background:var(--card-bg);border-bottom:1px solid rgba(19,64,116,.07);position:sticky;top:68px;z-index:50;}
+    .tabs-inner{max-width:1140px;margin:0 auto;padding:0 1.5rem;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;}
+    .tabs-inner::-webkit-scrollbar{display:none;}
+    .tab-btn{display:flex;align-items:center;gap:.5rem;padding:1rem 1.4rem;border:none;background:none;font-family:var(--font-body);font-size:.88rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;flex-shrink:0;}
+    .tab-btn i{font-size:.9rem;}
+    .tab-btn:hover{color:var(--blue-700);}
+    .tab-btn.active{color:var(--blue-700);font-weight:600;border-bottom-color:var(--blue-500);}
+
+    /* MAIN */
+    .main{max-width:1140px;margin:0 auto;padding:2.5rem 1.5rem 4rem;}
+
+    /* TAB PANES */
+    .tab-pane{display:none;}
+    .tab-pane.active{display:block;}
+
+    /* SECTION HEADER */
+    .section-hd{margin-bottom:2rem;}
+    .section-eyebrow{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-400);margin-bottom:.6rem;}
+    .section-title{font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.2rem);color:var(--blue-900);line-height:1.2;letter-spacing:-.02em;margin-bottom:.5rem;}
+    .section-sub{font-size:.9rem;color:var(--muted);line-height:1.7;max-width:500px;}
+
+    /* TOP 3 PODIUM */
+    .podium-wrap{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:1rem;margin-bottom:2.5rem;align-items:end;}
+    .podium-card{background:var(--card-bg);border-radius:var(--radius-md);box-shadow:var(--shadow-soft);border:1px solid rgba(19,64,116,.06);padding:1.8rem 1.2rem 1.4rem;text-align:center;position:relative;overflow:hidden;transition:box-shadow .25s,transform .25s;}
+    .podium-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-4px);}
+    .podium-card.rank-1{background:linear-gradient(180deg,#fffbe8,#fff);border-color:rgba(244,185,66,.4);}
+    .podium-card.rank-2{background:linear-gradient(180deg,#f3f6fb,#fff);border-color:rgba(192,192,192,.4);}
+    .podium-card.rank-3{background:linear-gradient(180deg,#fff5ee,#fff);border-color:rgba(205,127,50,.3);}
+    .podium-rank-badge{position:absolute;top:1rem;right:1rem;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;}
+    .rank-1 .podium-rank-badge{background:var(--gold);color:var(--blue-900);}
+    .rank-2 .podium-rank-badge{background:#c0c0c0;color:#333;}
+    .rank-3 .podium-rank-badge{background:#cd7f32;color:#fff;}
+    .podium-photo{width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto .9rem;display:block;border:3px solid;}
+    .rank-1 .podium-photo{border-color:var(--gold);box-shadow:0 0 0 4px rgba(244,185,66,.2);}
+    .rank-2 .podium-photo{border-color:#c0c0c0;}
+    .rank-3 .podium-photo{border-color:#cd7f32;}
+    .podium-photo-fallback{width:80px;height:80px;border-radius:50%;margin:0 auto .9rem;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-family:var(--font-display);color:#fff;font-weight:700;}
+    .rank-1 .podium-photo-fallback{background:linear-gradient(135deg,#f4b942,#e6ab35);}
+    .rank-2 .podium-photo-fallback{background:linear-gradient(135deg,#adb5bd,#868e96);}
+    .rank-3 .podium-photo-fallback{background:linear-gradient(135deg,#cd7f32,#b8701c);}
+    .podium-name{font-weight:700;font-size:1rem;color:var(--blue-900);margin-bottom:.2rem;}
+    .podium-cgpa{font-family:var(--font-display);font-size:1.4rem;color:var(--gold);margin-bottom:.2rem;}
+    .podium-course{font-size:.75rem;color:var(--muted);margin-bottom:.6rem;}
+    .podium-quote{font-size:.78rem;color:var(--muted);line-height:1.5;font-style:italic;}
+
+    /* ACADEMIC REST GRID */
+    .achiever-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem;}
+    .achiever-card{background:var(--card-bg);border-radius:var(--radius-md);box-shadow:var(--shadow-soft);border:1px solid rgba(19,64,116,.06);padding:1.4rem;display:flex;align-items:center;gap:1rem;transition:box-shadow .25s,transform .25s;}
+    .achiever-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px);}
+    .achiever-rank{font-family:var(--font-display);font-size:1.4rem;color:var(--blue-100);font-weight:700;min-width:2rem;text-align:center;}
+    .achiever-photo{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-100);flex-shrink:0;}
+    .achiever-photo-fallback{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--blue-100));display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-family:var(--font-display);color:var(--blue-500);font-weight:700;flex-shrink:0;}
+    .achiever-info{flex:1;min-width:0;}
+    .achiever-name{font-weight:600;font-size:.92rem;color:var(--blue-900);margin-bottom:.15rem;}
+    .achiever-cgpa{font-size:.82rem;color:var(--gold);font-weight:700;}
+    .achiever-course{font-size:.75rem;color:var(--muted);margin-top:.1rem;}
+
+    /* EVENT AWARD CARDS */
+    .award-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.3rem;}
+    .award-card{background:var(--card-bg);border-radius:var(--radius-md);box-shadow:var(--shadow-soft);border:1px solid rgba(19,64,116,.06);overflow:hidden;transition:box-shadow .25s,transform .25s;}
+    .award-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-4px);}
+    .award-card-img{width:100%;height:180px;object-fit:cover;background:linear-gradient(135deg,var(--sky),var(--blue-100));display:flex;align-items:center;justify-content:center;}
+    .award-card-img img{width:100%;height:100%;object-fit:cover;}
+    .award-card-img-fallback{width:100%;height:180px;background:linear-gradient(135deg,var(--sky),var(--blue-100));display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:var(--blue-400);}
+    .award-card-body{padding:1.2rem 1.3rem;}
+    .award-prize-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .7rem;border-radius:50px;font-size:.72rem;font-weight:700;margin-bottom:.6rem;}
+    .prize-first{background:var(--gold-light);color:#b07d00;}
+    .prize-second{background:#f3f6fb;color:#555;}
+    .prize-third{background:#fff5ee;color:#cd7f32;}
+    .prize-special{background:var(--green-light);color:var(--green);}
+    .award-title{font-weight:700;font-size:1rem;color:var(--blue-900);margin-bottom:.4rem;line-height:1.4;}
+    .award-team{font-size:.82rem;color:var(--muted);margin-bottom:.5rem;line-height:1.5;}
+    .award-desc{font-size:.82rem;color:var(--muted);line-height:1.6;}
+
+    /* CONTRIBUTOR CARDS */
+    .contributor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.3rem;}
+    .contributor-card{background:var(--card-bg);border-radius:var(--radius-md);box-shadow:var(--shadow-soft);border:1px solid rgba(19,64,116,.06);padding:1.5rem;text-align:center;transition:box-shadow .25s,transform .25s;position:relative;overflow:hidden;}
+    .contributor-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-4px);}
+    .contributor-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue-700),var(--blue-400));}
+    .contributor-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--blue-100);margin:0 auto .9rem;display:block;}
+    .contributor-photo-fallback{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--blue-700),var(--blue-500));display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;font-family:var(--font-display);margin:0 auto .9rem;}
+    .contributor-name{font-weight:700;font-size:.98rem;color:var(--blue-900);margin-bottom:.2rem;}
+    .contributor-role{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:600;padding:.2rem .65rem;border-radius:50px;background:var(--sky);color:var(--blue-700);margin-bottom:.6rem;}
+    .contributor-desc{font-size:.82rem;color:var(--muted);line-height:1.6;}
+    .contributor-stats{display:flex;justify-content:center;gap:1.5rem;margin-top:.9rem;padding-top:.9rem;border-top:1px solid rgba(19,64,116,.06);}
+    .contributor-stat-num{font-family:var(--font-display);font-size:1.2rem;color:var(--blue-700);line-height:1;}
+    .contributor-stat-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:.1rem;}
+
+    /* COMMUNITY AWARD CARDS (received from orgs) */
+    .org-award-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.3rem;}
+    .org-award-card{background:var(--card-bg);border-radius:var(--radius-md);box-shadow:var(--shadow-soft);border:1px solid rgba(19,64,116,.06);padding:1.8rem;display:flex;gap:1.2rem;align-items:flex-start;transition:box-shadow .25s,transform .25s;}
+    .org-award-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px);}
+    .org-award-icon{width:56px;height:56px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--gold-light),#fff3cd);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .org-award-body{flex:1;min-width:0;}
+    .org-award-name{font-weight:700;font-size:.98rem;color:var(--blue-900);margin-bottom:.2rem;line-height:1.4;}
+    .org-award-org{font-size:.78rem;color:var(--blue-500);font-weight:600;margin-bottom:.4rem;}
+    .org-award-desc{font-size:.82rem;color:var(--muted);line-height:1.6;}
+    .org-award-year{font-size:.72rem;color:var(--muted);margin-top:.5rem;display:flex;align-items:center;gap:.3rem;}
+
+    /* EMPTY */
+    .empty-state{text-align:center;padding:3rem;color:var(--muted);}
+    .empty-state i{font-size:2.5rem;display:block;margin-bottom:.8rem;opacity:.3;}
+
+    /* LOADING */
+    .loading-wrap{text-align:center;padding:3rem;color:var(--muted);}
+    .spin{display:inline-block;animation:spin 1s linear infinite;font-size:1.8rem;color:var(--blue-400);}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* REVEAL */
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease;}
+    .reveal.visible{opacity:1;transform:none;}
+
+    /* FOOTER */
+    footer{background:#081830;color:rgba(255,255,255,.5);padding:2rem 1.5rem;text-align:center;font-size:.85rem;}
+    footer .fl{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:.9rem;}
+    footer a{color:rgba(255,255,255,.4);text-decoration:none;transition:color .2s;}
+    footer a:hover{color:var(--gold);}
+
+    /* RESPONSIVE */
+    @media(max-width:960px){.podium-wrap{grid-template-columns:1fr;max-width:360px;margin-left:auto;margin-right:auto;}.podium-card.rank-1{order:-1;}}
+    @media(max-width:768px){
+      .nav-links{display:none;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:rgba(255,255,255,.97);padding:1rem 1.2rem;border-bottom:1px solid rgba(19,64,116,.08);gap:.2rem;}
+      .nav-links.open{display:flex;}
+      .nav-toggle{display:block;}
+      .hero{padding:48px 1.2rem 48px;}
+      .main{padding:1.5rem 1rem 3rem;}
+    }
+    @media(max-width:480px){
+      .award-grid,.contributor-grid,.org-award-grid,.achiever-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+      <span>The Ascent Circle</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="team.html">Team</a></li>
+      <li><a href="walloffame.html">Wall of Fame</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li class="nav-cta" id="nav-auth-btn"></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle">&#9776;</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-dots"><span></span><span></span><span></span></div>
+  <span class="hero-badge"><i class="fas fa-trophy"></i> Celebrating Excellence</span>
+  <h1 class="hero-title">Wall of <em>Fame</em></h1>
+  <p class="hero-sub">Honouring our toppers, event champions, star contributors, and the awards that define The Ascent Circle.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num" id="hs-academic">—</div><div class="hero-stat-lbl">Academic Stars</div></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="hs-event">—</div><div class="hero-stat-lbl">Event Awards</div></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="hs-contrib">—</div><div class="hero-stat-lbl">Top Contributors</div></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="hs-org">—</div><div class="hero-stat-lbl">Community Honours</div></div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="academic"><i class="fas fa-graduation-cap"></i> Academic Awards</button>
+    <button class="tab-btn" data-tab="event"><i class="fas fa-medal"></i> Event Awards</button>
+    <button class="tab-btn" data-tab="contributor"><i class="fas fa-hands-helping"></i> Community Contributors</button>
+    <button class="tab-btn" data-tab="org"><i class="fas fa-award"></i> Community Honours</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── ACADEMIC TAB ── -->
+  <div class="tab-pane active reveal" id="tab-academic">
+    <div class="section-hd">
+      <span class="section-eyebrow">Top Performers</span>
+      <h2 class="section-title">Academic Excellence</h2>
+      <p class="section-sub">Our brightest minds — ranked by CGPA. Their dedication inspires every member of the community.</p>
+    </div>
+    <div id="academic-content"><div class="loading-wrap"><i class="fas fa-spinner spin"></i></div></div>
+  </div>
+
+  <!-- ── EVENT AWARDS TAB ── -->
+  <div class="tab-pane reveal" id="tab-event">
+    <div class="section-hd">
+      <span class="section-eyebrow">Competition Victories</span>
+      <h2 class="section-title">Event Awards</h2>
+      <p class="section-sub">Prizes and accolades won by our members in hackathons, olympiads, presentations, and more.</p>
+    </div>
+    <div id="event-content"><div class="loading-wrap"><i class="fas fa-spinner spin"></i></div></div>
+  </div>
+
+  <!-- ── CONTRIBUTOR TAB ── -->
+  <div class="tab-pane reveal" id="tab-contributor">
+    <div class="section-hd">
+      <span class="section-eyebrow">Pillars of the Community</span>
+      <h2 class="section-title">Community Contributors</h2>
+      <p class="section-sub">Members who go above and beyond — sharing knowledge, mentoring peers, and building the community.</p>
+    </div>
+    <div id="contributor-content"><div class="loading-wrap"><i class="fas fa-spinner spin"></i></div></div>
+  </div>
+
+  <!-- ── ORG HONOURS TAB ── -->
+  <div class="tab-pane reveal" id="tab-org">
+    <div class="section-hd">
+      <span class="section-eyebrow">External Recognition</span>
+      <h2 class="section-title">Community Honours</h2>
+      <p class="section-sub">Awards and recognition received by The Ascent Circle from other organisations and institutions.</p>
+    </div>
+    <div id="org-content"><div class="loading-wrap"><i class="fas fa-spinner spin"></i></div></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">
+    <a href="index.html">Home</a><a href="team.html">Team</a>
+    <a href="events.html">Events</a><a href="contact.html">Contact</a><a href="faq.html">FAQs</a>
+  </div>
+  <p>&copy; 2025 The Ascent Circle. All Rights Reserved.</p>
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",authDomain:"ascentcircle.firebaseapp.com",projectId:"ascentcircle",storageBucket:"ascentcircle.appspot.com",messagingSenderId:"245447766367",appId:"1:245447766367:web:230ff25e32df85e35006ea"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+
+// Auth nav
+const navAuthBtn=document.getElementById('nav-auth-btn');
+firebase.auth().onAuthStateChanged(u=>{
+  if(navAuthBtn) navAuthBtn.innerHTML=u
+    ?'<a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>'
+    :'<a href="login.html"><i class="fas fa-sign-in-alt"></i> Login</a>';
+});
+document.getElementById('navToggle').addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));
+document.body.classList.add('loaded');
+
+// ── TABS ──────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    triggerReveal();
+  });
+});
+
+// ── HELPERS ───────────────────────────────────
+function initials(name){return (name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function prizeClass(prize){
+  const p=(prize||'').toLowerCase();
+  if(p.includes('first')||p.includes('1st')||p.includes('gold')) return 'prize-first';
+  if(p.includes('second')||p.includes('2nd')||p.includes('silver')) return 'prize-second';
+  if(p.includes('third')||p.includes('3rd')||p.includes('bronze')) return 'prize-third';
+  return 'prize-special';
+}
+function photoOrFallback(photoUrl,name,cls,fbCls){
+  if(photoUrl) return `<img src="${photoUrl}" alt="${name}" class="${cls}" onerror="this.outerHTML='<div class=\\'${fbCls}\\'>${initials(name)}</div>'">`;
+  return `<div class="${fbCls}">${initials(name)}</div>`;
+}
+
+// ── ACADEMIC ──────────────────────────────────
+// Hard-coded existing data + Firestore merge
+const hardcodedAcademic = [
+  {name:"Suraj Partap Singh Saini",cgpa:9.48,course:"Bachelor's of Computer Applications",photo:"assets/images/WALLOFFAME/suraj.jpg",quote:"The competitive yet supportive spirit at The Ascent Circle pushed me to aim higher."},
+  {name:"Anvi",cgpa:8.91,course:"BE CSE (General)",photo:"assets/images/WALLOFFAME/avni.jpg",quote:"Being part of this community felt like having a dedicated study group always by my side."},
+  {name:"Sumandeep Kaur",cgpa:8.78,course:"BE CSE",photo:"assets/images/WALLOFFAME/Suman.jpg",quote:"The guidance and resources from the community helped me stay focused on my academic goals."},
+];
+
+async function loadAcademic(){
+  const el=document.getElementById('academic-content');
+  let data=[...hardcodedAcademic];
+  try{
+    const snap=await db.collection('walloffame').where('category','==','academic').get();
+    snap.forEach(doc=>{const d=doc.data();data.push({...d,id:doc.id});});
+  }catch(e){}
+  data.sort((a,b)=>b.cgpa-a.cgpa);
+  document.getElementById('hs-academic').textContent=data.length;
+  if(!data.length){el.innerHTML='<div class="empty-state"><i class="fas fa-graduation-cap"></i><p>No academic achievers yet.</p></div>';return;}
+
+  const top3=data.slice(0,3);
+  const rest=data.slice(3);
+  const rankClass=['rank-1','rank-2','rank-3'];
+  const rankLabel=['🥇','🥈','🥉'];
+
+  let podiumHTML='<div class="podium-wrap">';
+  // Reorder for visual podium: 2nd left, 1st center, 3rd right
+  const podiumOrder=[1,0,2];
+  podiumOrder.forEach(i=>{
+    if(!top3[i]) return;
+    const r=top3[i];
+    podiumHTML+=`
+      <div class="podium-card ${rankClass[i]}">
+        <div class="podium-rank-badge">${rankLabel[i]}</div>
+        ${photoOrFallback(r.photo,r.name,'podium-photo','podium-photo-fallback')}
+        <div class="podium-name">${r.name}</div>
+        <div class="podium-cgpa">${r.cgpa}</div>
+        <div class="podium-course">${r.course||''}</div>
+        ${r.quote?`<div class="podium-quote">"${r.quote}"</div>`:''}
+      </div>`;
+  });
+  podiumHTML+='</div>';
+
+  let restHTML='';
+  if(rest.length){
+    restHTML='<div class="achiever-grid">';
+    rest.forEach((r,i)=>{
+      restHTML+=`
+        <div class="achiever-card">
+          <div class="achiever-rank">${i+4}</div>
+          ${photoOrFallback(r.photo,r.name,'achiever-photo','achiever-photo-fallback')}
+          <div class="achiever-info">
+            <div class="achiever-name">${r.name}</div>
+            <div class="achiever-cgpa"><i class="fas fa-star" style="font-size:.75rem;margin-right:.25rem;"></i>${r.cgpa} CGPA</div>
+            <div class="achiever-course">${r.course||''}</div>
+          </div>
+        </div>`;
+    });
+    restHTML+='</div>';
+  }
+  el.innerHTML=podiumHTML+restHTML;
+}
+
+// ── EVENT AWARDS ──────────────────────────────
+const hardcodedEvents=[
+  {title:"Maths Olympiad",prize:"First Prize",team:"Harsh, Brahamjeet, Nipun",photo:"assets/images/WALLOFFAME/matholympiad.jpg",description:"Secured the top spot with exceptional problem-solving skills and teamwork."},
+  {title:"PPT Presentation",prize:"Second Prize",team:"Harsh",photo:"assets/images/WALLOFFAME/ppt presentation.jpg",description:"Compelling presentation showcasing excellent research and public speaking."},
+  {title:"Escape The Room",prize:"First Prize",team:"Nipun, Brahamjeet, Harsh",photo:"assets/images/WALLOFFAME/escapetheroom.jpg",description:"Teamwork and quick thinking led to a first prize in this challenge."},
+  {title:"Think Pair Share",prize:"First Prize",team:"Mayank, Kashish, Kshitij",photo:"assets/images/WALLOFFAME/thinkpairshare.jpg",description:"Exceptional teamwork and brilliance at Think Pair Share."},
+  {title:"Hackshastra",prize:"First Prize",team:"Ishinder, Manvesh, Mayank",photo:"assets/images/WALLOFFAME/hackshashtra.jpg",description:"Innovative solution earned the First Prize at Hackshastra."},
+];
+
+async function loadEventAwards(){
+  const el=document.getElementById('event-content');
+  let data=[...hardcodedEvents];
+  try{
+    const snap=await db.collection('walloffame').where('category','==','event').get();
+    snap.forEach(doc=>data.push({...doc.data(),id:doc.id}));
+  }catch(e){}
+  document.getElementById('hs-event').textContent=data.length;
+  if(!data.length){el.innerHTML='<div class="empty-state"><i class="fas fa-medal"></i><p>No event awards yet.</p></div>';return;}
+  el.innerHTML='<div class="award-grid">'+data.map(r=>`
+    <div class="award-card">
+      ${r.photo
+        ?`<div class="award-card-img"><img src="${r.photo}" alt="${r.title}" onerror="this.parentNode.innerHTML='<div class=award-card-img-fallback><i class=\\'fas fa-trophy\\'></i></div>'"></div>`
+        :`<div class="award-card-img-fallback"><i class="fas fa-trophy"></i></div>`}
+      <div class="award-card-body">
+        <span class="award-prize-badge ${prizeClass(r.prize)}"><i class="fas fa-medal"></i>${r.prize||'Award'}</span>
+        <div class="award-title">${r.title}</div>
+        ${r.team?`<div class="award-team"><i class="fas fa-users" style="margin-right:.3rem;color:var(--blue-400);"></i>${r.team}</div>`:''}
+        <div class="award-desc">${r.description||''}</div>
+      </div>
+    </div>`).join('')+'</div>';
+}
+
+// ── CONTRIBUTORS ──────────────────────────────
+async function loadContributors(){
+  const el=document.getElementById('contributor-content');
+  let data=[];
+  try{
+    const snap=await db.collection('walloffame').where('category','==','contributor').get();
+    snap.forEach(doc=>data.push({...doc.data(),id:doc.id}));
+  }catch(e){}
+  // Also check top users by activeness
+  try{
+    const snap=await db.collection('users').orderBy('activeness','desc').limit(6).get();
+    snap.forEach(doc=>{
+      const d=doc.data();
+      if(!d.name) return;
+      if(!data.find(x=>x.name===d.name)){
+        data.push({name:d.name,role:'Active Member',contributions:d.contributions||0,answers:d.answersGiven||0,activeness:d.activeness||0,photo:d.photoURL||'',description:'Top contributor recognized for community engagement and helpfulness.'});
+      }
+    });
+  }catch(e){}
+  document.getElementById('hs-contrib').textContent=data.length;
+  if(!data.length){el.innerHTML='<div class="empty-state"><i class="fas fa-hands-helping"></i><p>No contributors featured yet.</p></div>';return;}
+  el.innerHTML='<div class="contributor-grid">'+data.map(r=>`
+    <div class="contributor-card">
+      ${photoOrFallback(r.photo,r.name,'contributor-photo','contributor-photo-fallback')}
+      <div class="contributor-name">${r.name}</div>
+      <div class="contributor-role"><i class="fas fa-star"></i>${r.role||'Contributor'}</div>
+      <div class="contributor-desc">${r.description||''}</div>
+      ${(r.contributions||r.answers||r.activeness)?`
+      <div class="contributor-stats">
+        ${r.contributions!=null?`<div><div class="contributor-stat-num">${r.contributions}</div><div class="contributor-stat-lbl">Resources</div></div>`:''}
+        ${r.answers!=null?`<div><div class="contributor-stat-num">${r.answers}</div><div class="contributor-stat-lbl">Answers</div></div>`:''}
+        ${r.activeness!=null?`<div><div class="contributor-stat-num">${r.activeness}</div><div class="contributor-stat-lbl">Points</div></div>`:''}
+      </div>`:''}
+    </div>`).join('')+'</div>';
+}
+
+// ── ORG HONOURS ───────────────────────────────
+const iconMap={recognition:'🏆',partnership:'🤝',award:'🌟',excellence:'💎',innovation:'💡',leadership:'👑'};
+async function loadOrgAwards(){
+  const el=document.getElementById('org-content');
+  let data=[];
+  try{
+    const snap=await db.collection('walloffame').where('category','==','community').get();
+    snap.forEach(doc=>data.push({...doc.data(),id:doc.id}));
+  }catch(e){}
+  document.getElementById('hs-org').textContent=data.length;
+  if(!data.length){
+    el.innerHTML=`<div class="empty-state"><i class="fas fa-award"></i><p>No community honours added yet.<br><span style="font-size:.82rem;">Admins can add these from the admin panel.</span></p></div>`;
+    return;
+  }
+  el.innerHTML='<div class="org-award-grid">'+data.map(r=>{
+    const icon=iconMap[Object.keys(iconMap).find(k=>r.title?.toLowerCase().includes(k))]||'🏅';
+    return `<div class="org-award-card">
+      <div class="org-award-icon">${icon}</div>
+      <div class="org-award-body">
+        <div class="org-award-name">${r.title||'Award'}</div>
+        <div class="org-award-org"><i class="fas fa-building" style="margin-right:.3rem;"></i>${r.organisation||r.org||'Organisation'}</div>
+        <div class="org-award-desc">${r.description||''}</div>
+        ${r.year?`<div class="org-award-year"><i class="fas fa-calendar"></i>${r.year}</div>`:''}
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+// ── LOAD ALL ──────────────────────────────────
+Promise.all([loadAcademic(),loadEventAwards(),loadContributors(),loadOrgAwards()]);
+
+// ── REVEAL ────────────────────────────────────
+function triggerReveal(){
+  document.querySelectorAll('.reveal').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<window.innerHeight) el.classList.add('visible');
+  });
+}
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);}});},{threshold:.05});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+triggerReveal();
+</script>
+</body>
+</html>

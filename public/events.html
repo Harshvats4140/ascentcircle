@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events — The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --blue-900:#0b2545; --blue-700:#134074; --blue-500:#1a6fad; --blue-400:#2d9cdb;
+      --blue-100:#ddeeff; --sky:#eaf4ff; --green:#28a86e; --green-light:#d6f4e8;
+      --gold:#f4b942; --gold-light:#fff8e8; --red:#e53935;
+      --text:#0f1f2e; --muted:#5a7389; --card-bg:#ffffff; --bg:#f5f9ff;
+      --radius-sm:10px; --radius-md:18px; --radius-lg:26px;
+      --shadow-soft:0 2px 18px rgba(19,64,116,0.07);
+      --shadow-hover:0 10px 40px rgba(19,64,116,0.15);
+      --font-display:'DM Serif Display',Georgia,serif;
+      --font-body:'DM Sans',system-ui,sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;opacity:0;transition:opacity .4s;}
+    body.loaded{opacity:1;}
+
+    /* NAVBAR */
+    .navbar{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(19,64,116,.08);}
+    .nav-inner{max-width:1140px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:68px;}
+    .nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;}
+    .nav-brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-100);}
+    .nav-brand span{font-family:var(--font-display);font-size:1.1rem;color:var(--blue-900);}
+    .nav-links{display:flex;align-items:center;list-style:none;gap:.2rem;}
+    .nav-links a{display:block;padding:.45rem .85rem;border-radius:var(--radius-sm);color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;transition:background .2s,color .2s;}
+    .nav-links a:hover{background:var(--sky);color:var(--blue-700);}
+    .nav-cta a{background:var(--blue-700);color:#fff!important;border-radius:var(--radius-sm);}
+    .nav-cta a:hover{background:var(--blue-900)!important;}
+    .nav-toggle{display:none;background:none;border:none;font-size:1.3rem;color:var(--blue-900);cursor:pointer;}
+
+    /* HERO */
+    .hero{background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue-700) 60%,#1e5fa0 100%);color:#fff;padding:60px 1.5rem 56px;text-align:center;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 80%,rgba(45,156,219,.22),transparent 55%),radial-gradient(circle at 80% 15%,rgba(244,185,66,.12),transparent 50%);pointer-events:none;}
+    .hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:50px;padding:.3rem .95rem;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.2rem;position:relative;}
+    .hero-badge i{color:var(--gold);}
+    .hero-title{font-family:var(--font-display);font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.15;letter-spacing:-.02em;margin-bottom:.75rem;position:relative;}
+    .hero-title em{font-style:italic;color:var(--gold);}
+    .hero-sub{max-width:520px;margin:0 auto 2rem;font-size:.95rem;line-height:1.75;color:rgba(255,255,255,.75);font-weight:300;position:relative;}
+    .hero-stats{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;position:relative;}
+    .hero-stat-num{font-family:var(--font-display);font-size:2rem;color:var(--gold);line-height:1;}
+    .hero-stat-lbl{font-size:.75rem;opacity:.8;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem;}
+
+    /* FEATURED STRIP */
+    .featured-strip{background:linear-gradient(180deg,#fffbe8,var(--bg));padding:2.5rem 1.5rem;border-bottom:1px solid rgba(19,64,116,.07);}
+    .featured-strip-inner{max-width:1140px;margin:0 auto;}
+    .strip-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--gold);color:var(--blue-900);padding:.25rem .85rem;border-radius:50px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.8rem;}
+    .featured-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;margin-top:.5rem;}
+
+    /* FILTER BAR */
+    .filter-bar{background:var(--card-bg);border-bottom:1px solid rgba(19,64,116,.07);position:sticky;top:68px;z-index:100;}
+    .filter-inner{max-width:1140px;margin:0 auto;padding:.85rem 1.5rem;display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;}
+    .search-wrap{position:relative;flex:1;min-width:180px;max-width:280px;}
+    .search-wrap i{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none;}
+    .search-inp{width:100%;padding:.6rem .9rem .6rem 2.4rem;border:1.5px solid rgba(19,64,116,.13);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.88rem;color:var(--text);background:var(--bg);outline:none;transition:border-color .2s;}
+    .search-inp:focus{border-color:var(--blue-400);}
+    .vdiv{width:1px;height:26px;background:rgba(19,64,116,.1);flex-shrink:0;}
+    .filter-group{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;}
+    .filter-lbl{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;}
+    .fb{padding:.38rem .8rem;border:1.5px solid rgba(19,64,116,.13);border-radius:50px;background:transparent;color:var(--muted);font-family:var(--font-body);font-size:.78rem;font-weight:500;cursor:pointer;transition:all .18s;white-space:nowrap;}
+    .fb:hover,.fb.active{background:var(--blue-700);border-color:var(--blue-700);color:#fff;}
+    .filter-right{margin-left:auto;display:flex;align-items:center;gap:.6rem;}
+    .sort-sel{padding:.4rem .75rem;border:1.5px solid rgba(19,64,116,.13);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.78rem;color:var(--muted);background:var(--bg);outline:none;cursor:pointer;}
+    .res-count{font-size:.78rem;color:var(--muted);white-space:nowrap;}
+
+    /* MAIN */
+    .main{max-width:1140px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+    .events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.3rem;}
+
+    /* EVENT CARD */
+    .event-card{background:var(--card-bg);border-radius:var(--radius-md);box-shadow:var(--shadow-soft);border:1px solid rgba(19,64,116,.06);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s,transform .25s;position:relative;}
+    .event-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-4px);}
+    .event-card.is-featured{border-color:rgba(244,185,66,.4);}
+    .featured-pin{position:absolute;top:.8rem;right:.8rem;background:var(--gold);color:var(--blue-900);padding:.25rem .65rem;border-radius:50px;font-size:.68rem;font-weight:700;z-index:2;display:flex;align-items:center;gap:.3rem;}
+    .event-img-wrap{width:100%;height:180px;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--sky),var(--blue-100));}
+    .event-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+    .event-card:hover .event-img-wrap img{transform:scale(1.06);}
+    .event-img-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:var(--blue-400);}
+    .status-badge{position:absolute;top:.8rem;left:.8rem;padding:.28rem .75rem;border-radius:50px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;z-index:2;}
+    .sb-upcoming{background:rgba(40,168,110,.9);color:#fff;}
+    .sb-completed{background:rgba(90,115,137,.85);color:#fff;}
+    .sb-live{background:rgba(229,57,53,.9);color:#fff;animation:pulseBadge 1.5s infinite;}
+    @keyframes pulseBadge{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,.4);}50%{box-shadow:0 0 0 6px rgba(229,57,53,0);}}
+    .event-body{padding:1.2rem;display:flex;flex-direction:column;flex:1;}
+    .event-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem;}
+    .event-tag{padding:.2rem .6rem;border-radius:6px;font-size:.68rem;font-weight:600;background:var(--sky);color:var(--blue-700);}
+    .event-partner{font-size:.78rem;color:var(--muted);font-style:italic;margin-bottom:.35rem;}
+    .event-title{font-weight:700;font-size:1.02rem;color:var(--blue-900);margin-bottom:.6rem;line-height:1.4;}
+    .event-meta{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem;}
+    .event-meta div{display:flex;align-items:center;gap:.45rem;}
+    .event-meta i{color:var(--blue-400);width:14px;font-size:.8rem;}
+    .event-actions{margin-top:auto;display:flex;gap:.5rem;}
+    .btn-register{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:var(--blue-700);color:#fff;padding:.65rem .9rem;border-radius:var(--radius-sm);font-weight:600;font-size:.82rem;text-decoration:none;transition:background .2s,transform .15s;border:none;cursor:pointer;font-family:var(--font-body);}
+    .btn-register:hover{background:var(--blue-900);transform:translateY(-1px);}
+    .btn-done{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem .9rem;border-radius:var(--radius-sm);font-size:.82rem;font-weight:600;background:#f0f4f8;color:var(--muted);border:none;}
+    .btn-soon{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem .9rem;border-radius:var(--radius-sm);font-size:.82rem;font-weight:600;background:#fff8e8;color:#b07d00;border:none;}
+
+    /* SKELETON */
+    .skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.3rem;}
+    .skel{background:var(--card-bg);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-soft);height:360px;}
+    .skel-img{height:180px;background:linear-gradient(90deg,#f0f4f8 25%,#e4eaf2 50%,#f0f4f8 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;}
+    .skel-body{padding:1.2rem;}
+    .skel-line{height:12px;border-radius:6px;background:linear-gradient(90deg,#f0f4f8 25%,#e4eaf2 50%,#f0f4f8 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;margin-bottom:.7rem;}
+    .skel-line.sm{width:55%;}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    /* EMPTY */
+    .empty-state{text-align:center;padding:4rem 2rem;color:var(--muted);}
+    .empty-state i{font-size:2.8rem;display:block;margin-bottom:.8rem;opacity:.3;}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--blue-900);color:#fff;padding:.65rem 1.4rem;border-radius:var(--radius-sm);font-size:.87rem;font-weight:500;z-index:4000;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.2);}
+    #toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+    #toast.ok{background:var(--green);}
+
+    /* FOOTER */
+    footer{background:#081830;color:rgba(255,255,255,.5);padding:2rem 1.5rem;text-align:center;font-size:.85rem;}
+    footer .fl{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:.9rem;}
+    footer a{color:rgba(255,255,255,.4);text-decoration:none;transition:color .2s;}
+    footer a:hover{color:var(--gold);}
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      .nav-links{display:none;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:rgba(255,255,255,.97);padding:1rem 1.2rem;border-bottom:1px solid rgba(19,64,116,.08);gap:.2rem;}
+      .nav-links.open{display:flex;}
+      .nav-toggle{display:block;}
+      .vdiv{display:none;}
+      .filter-right{display:none;}
+      .hero{padding:48px 1.2rem 48px;}
+    }
+    @media(max-width:480px){.main{padding:1.5rem 1rem 3rem;}.events-grid{grid-template-columns:1fr;}.featured-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+      <span>The Ascent Circle</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="team.html">Team</a></li>
+      <li><a href="walloffame.html">Wall of Fame</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li class="nav-cta" id="nav-auth-btn"></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle">&#9776;</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-badge"><i class="fas fa-calendar-star"></i> Events & Partnerships</span>
+  <h1 class="hero-title">Events & <em>Collaborations</em></h1>
+  <p class="hero-sub">Hackathons, workshops, webinars and partnerships powering the next generation of innovators.</p>
+  <div class="hero-stats">
+    <div><div class="hero-stat-num" id="hs-total">—</div><div class="hero-stat-lbl">Total Events</div></div>
+    <div><div class="hero-stat-num" id="hs-upcoming">—</div><div class="hero-stat-lbl">Upcoming</div></div>
+    <div><div class="hero-stat-num" id="hs-completed">—</div><div class="hero-stat-lbl">Completed</div></div>
+  </div>
+</header>
+
+<!-- FEATURED STRIP -->
+<div class="featured-strip" id="featuredStrip" style="display:none;">
+  <div class="featured-strip-inner">
+    <span class="strip-badge"><i class="fas fa-star"></i> Spotlight</span>
+    <div class="featured-grid" id="featuredGrid"></div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input class="search-inp" id="searchInp" type="text" placeholder="Search events…">
+    </div>
+    <div class="vdiv"></div>
+    <div class="filter-group">
+      <span class="filter-lbl">Status</span>
+      <button class="fb active" data-fs="all">All</button>
+      <button class="fb" data-fs="upcoming">Upcoming</button>
+      <button class="fb" data-fs="completed">Completed</button>
+    </div>
+    <div class="vdiv"></div>
+    <div class="filter-group" id="catChips">
+      <span class="filter-lbl">Category</span>
+      <button class="fb active" data-fc="all">All</button>
+    </div>
+    <div class="filter-right">
+      <select class="sort-sel" id="sortSel">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="az">A → Z</option>
+      </select>
+      <span class="res-count" id="resCount"></span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div id="eventsWrap">
+    <div class="skel-grid">
+      <div class="skel"><div class="skel-img"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line sm"></div><div class="skel-line"></div></div></div>
+      <div class="skel"><div class="skel-img"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line sm"></div><div class="skel-line"></div></div></div>
+      <div class="skel"><div class="skel-img"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line sm"></div><div class="skel-line"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">
+    <a href="index.html">Home</a><a href="team.html">Team</a>
+    <a href="walloffame.html">Wall of Fame</a><a href="contact.html">Contact</a><a href="faq.html">FAQs</a>
+  </div>
+  <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",authDomain:"ascentcircle.firebaseapp.com",projectId:"ascentcircle",storageBucket:"ascentcircle.appspot.com",messagingSenderId:"245447766367",appId:"1:245447766367:web:230ff25e32df85e35006ea"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+
+const navAuthBtn=document.getElementById('nav-auth-btn');
+firebase.auth().onAuthStateChanged(u=>{
+  if(navAuthBtn) navAuthBtn.innerHTML=u
+    ?'<a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>'
+    :'<a href="login.html"><i class="fas fa-sign-in-alt"></i> Login</a>';
+});
+document.getElementById('navToggle').addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));
+document.body.classList.add('loaded');
+
+// ── HELPERS ───────────────────────────────────
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function parseDate(d){
+  if(!d) return null;
+  if(d && typeof d === 'object' && d.toDate) return d.toDate().getTime();
+  if(typeof d === 'number') return d;
+  const t = new Date(d).getTime();
+  return isNaN(t) ? null : t;
+}
+function deriveStatus(ev){
+  const now=Date.now();
+  const end=parseDate(ev.endDate||ev.startDate);
+  if(!end) return ev.status||'completed';
+  if(end+86400000<now) return 'completed';
+  const start=parseDate(ev.startDate);
+  if(start&&start<=now&&end+86400000>=now) return 'live';
+  return 'upcoming';
+}
+function fmtDate(ev){
+  const s=parseDate(ev.startDate),e=parseDate(ev.endDate);
+  const opts={month:'short',day:'numeric',year:'numeric'};
+  if(s&&e&&s!==e){
+    const sd=new Date(s),ed=new Date(e);
+    if(sd.getFullYear()===ed.getFullYear()&&sd.getMonth()===ed.getMonth())
+      return `${sd.toLocaleDateString('en-IN',{month:'short',day:'numeric'})}–${ed.getDate()}, ${ed.getFullYear()}`;
+    return `${sd.toLocaleDateString('en-IN',opts)} – ${ed.toLocaleDateString('en-IN',opts)}`;
+  }
+  if(s) return new Date(s).toLocaleDateString('en-IN',opts);
+  return ev.dateText||'';
+}
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show '+(type||'');
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.className='';},3000);
+}
+
+// ── STATE ─────────────────────────────────────
+let allEvents=[],activeStatus='all',activeCat='all',searchQ='',sortMode='newest';
+
+// ── BUILD CARD HTML ───────────────────────────
+function buildCard(ev,idx=0){
+  const status=deriveStatus(ev);
+  const statusLabel={upcoming:'Upcoming',completed:'Completed',live:'🔴 Live Now'}[status];
+  const statusCls={upcoming:'sb-upcoming',completed:'sb-completed',live:'sb-live'}[status];
+  const tags=(ev.tags||(ev.category?[ev.category]:[]));
+  const imgHTML=ev.imageUrl
+    ?`<img src="${esc(ev.imageUrl)}" alt="${esc(ev.title)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=event-img-fallback><i class=\\'fas fa-calendar-alt\\'></i></div>'">`
+    :
+`<div class="event-img-fallback" style="flex-direction:column;gap:.5rem;padding:1rem;text-align:center;">
+  <i class="fas fa-calendar-alt" style="font-size:2rem;"></i>
+  <span style="font-size:.82rem;font-weight:600;color:var(--blue-500);">${esc(ev.title||'')}</span>
+</div>`;
+
+  let actionHTML;
+  if(status!=='completed'&&ev.registerLink)
+    actionHTML=`<a class="btn-register" href="${esc(ev.registerLink)}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Register Now</a>`;
+  else if(status==='completed')
+    actionHTML=`<div class="btn-done"><i class="fas fa-check-circle"></i> Completed</div>`;
+  else
+    actionHTML=`<div class="btn-soon"><i class="fas fa-clock"></i> Registration Soon</div>`;
+
+  return `
+    <div class="event-card${ev.featured?' is-featured':''}" style="animation:fadeUp .4s ease ${idx*.05}s both;">
+      ${ev.featured?'<div class="featured-pin"><i class="fas fa-star"></i> Featured</div>':''}
+      <div class="event-img-wrap">${imgHTML}<span class="status-badge ${statusCls}">${statusLabel}</span></div>
+      <div class="event-body">
+        ${tags.length?`<div class="event-tags">${tags.map(t=>`<span class="event-tag">${esc(t)}</span>`).join('')}</div>`:''}
+        ${ev.partner?`<div class="event-partner">In partnership with ${esc(ev.partner)}</div>`:''}
+        <div class="event-title">${esc(ev.title)}</div>
+        <div class="event-meta">
+          <div><i class="fas fa-calendar"></i>${esc(fmtDate(ev))}</div>
+          ${ev.location?`<div><i class="fas fa-map-marker-alt"></i>${esc(ev.location)}</div>`:''}
+          ${ev.description?`<div><i class="fas fa-info-circle"></i>${esc(ev.description.slice(0,80))}${ev.description.length>80?'…':''}</div>`:''}
+        </div>
+        <div class="event-actions">${actionHTML}</div>
+      </div>
+    </div>`;
+}
+
+// ── RENDER ────────────────────────────────────
+function renderFeatured(){
+  const strip=document.getElementById('featuredStrip');
+  const grid=document.getElementById('featuredGrid');
+  const featured=allEvents.filter(e=>e.featured);
+  if(!featured.length){strip.style.display='none';return;}
+  strip.style.display='block';
+  grid.innerHTML=featured.map((e,i)=>buildCard(e,i)).join('');
+}
+
+function render(){
+  const wrap=document.getElementById('eventsWrap');
+  let list=[...allEvents];
+  if(activeStatus!=='all') list=list.filter(e=>{const s=deriveStatus(e);return activeStatus==='upcoming'?s==='upcoming'||s==='live':s===activeStatus;});
+  if(activeCat!=='all') list=list.filter(e=>(e.tags||(e.category?[e.category]:[])).some(t=>t.toLowerCase()===activeCat.toLowerCase()));
+  if(searchQ) list=list.filter(e=>[e.title,e.partner,e.location,e.description].some(f=>(f||'').toLowerCase().includes(searchQ)));
+  if(sortMode==='oldest') list.sort((a,b)=>(parseDate(a.startDate)||0)-(parseDate(b.startDate)||0));
+  else if(sortMode==='az') list.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+  else list.sort((a,b)=>(parseDate(b.startDate)||0)-(parseDate(a.startDate)||0));
+  document.getElementById('resCount').textContent=`${list.length} event${list.length!==1?'s':''}`;
+  if(!list.length){wrap.innerHTML=`<div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No events match your filters.</p></div>`;return;}
+  wrap.innerHTML=`<div class="events-grid">${list.map((e,i)=>buildCard(e,i)).join('')}</div>`;
+}
+
+function updateStats(){
+  document.getElementById('hs-total').textContent=allEvents.length;
+  document.getElementById('hs-upcoming').textContent=allEvents.filter(e=>{const s=deriveStatus(e);return s==='upcoming'||s==='live';}).length;
+  document.getElementById('hs-completed').textContent=allEvents.filter(e=>deriveStatus(e)==='completed').length;
+}
+
+function buildCatChips(){
+  const cats=new Set();
+  allEvents.forEach(e=>(e.tags||(e.category?[e.category]:[])).forEach(t=>t&&cats.add(t)));
+  if(!cats.size) return;
+  const wrap=document.getElementById('catChips');
+  wrap.innerHTML=`<span class="filter-lbl">Category</span><button class="fb active" data-fc="all">All</button>`
+    +[...cats].sort().map(c=>`<button class="fb" data-fc="${esc(c)}">${esc(c)}</button>`).join('');
+  wrap.querySelectorAll('[data-fc]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      wrap.querySelectorAll('[data-fc]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); activeCat=btn.dataset.fc; render();
+    });
+  });
+}
+
+// ── LOAD ──────────────────────────────────────
+async function loadEvents(){
+  try{
+    let snap;
+    try{snap=await db.collection('events').orderBy('startDate','desc').get();}
+    catch(e){snap=await db.collection('events').get();}
+    allEvents=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(!allEvents[0]?.startDate) allEvents.sort((a,b)=>(parseDate(b.startDate)||0)-(parseDate(a.startDate)||0));
+    updateStats(); buildCatChips(); renderFeatured(); render();
+  }catch(err){
+    document.getElementById('eventsWrap').innerHTML=`<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Could not load events. Please refresh.</p></div>`;
+  }
+}
+
+// ── LISTENERS ─────────────────────────────────
+document.querySelectorAll('[data-fs]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-fs]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); activeStatus=btn.dataset.fs; render();
+  });
+});
+let st;
+document.getElementById('searchInp').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>{searchQ=e.target.value.toLowerCase().trim();render();},200);});
+document.getElementById('sortSel').addEventListener('change',e=>{sortMode=e.target.value;render();});
+
+// Fade-up keyframe
+const style=document.createElement('style');
+style.textContent='@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}';
+document.head.appendChild(style);
+
+loadEvents();
+</script>
+</body>
+</html>

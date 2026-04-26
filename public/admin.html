@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Panel — The Ascent Circle</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+<style>
+:root,[data-theme="light"]{
+  --bg:#f5f9ff;--sidebar-bg:#ffffff;--card:#ffffff;--border:rgba(19,64,116,.08);
+  --text:#0f1f2e;--muted:#5a7389;--input-bg:#f5f9ff;--input-border:rgba(19,64,116,.14);
+  --table-head:#f0f5fc;--table-row-alt:#f8fbff;--shadow:0 2px 18px rgba(19,64,116,.07);
+}
+[data-theme="dark"]{
+  --bg:#0d1117;--sidebar-bg:#161b22;--card:#1c2230;--border:rgba(255,255,255,.08);
+  --text:#e6edf3;--muted:#8b949e;--input-bg:#0d1117;--input-border:rgba(255,255,255,.12);
+  --table-head:#1c2230;--table-row-alt:#1a2035;--shadow:0 2px 18px rgba(0,0,0,.3);
+}
+:root{
+  --blue-900:#0b2545;--blue-700:#134074;--blue-500:#1a6fad;--blue-400:#2d9cdb;
+  --blue-100:#ddeeff;--sky:#eaf4ff;--green:#28a86e;--green-light:#d6f4e8;
+  --gold:#f4b942;--red:#e53935;--orange:#f57c00;
+  --radius-sm:10px;--radius-md:16px;--radius-lg:22px;
+  --font-display:'DM Serif Display',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;transition:background .3s,color .3s;}
+.sidebar{width:240px;min-height:100vh;background:var(--sidebar-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .3s;overflow-y:auto;}
+.sidebar-logo{padding:1.2rem 1.2rem .9rem;display:flex;align-items:center;gap:.65rem;text-decoration:none;border-bottom:1px solid var(--border);}
+.sidebar-logo img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-100);}
+.sidebar-logo span{font-family:var(--font-display);font-size:.95rem;color:var(--text);}
+.sidebar-section-label{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:.8rem 1.2rem .25rem;}
+.sidebar-nav{padding:.4rem .65rem;flex:1;}
+.nav-item{display:flex;align-items:center;gap:.65rem;padding:.58rem .85rem;border-radius:var(--radius-sm);color:var(--muted);text-decoration:none;font-size:.855rem;font-weight:500;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',system-ui,sans-serif;transition:background .18s,color .18s;margin-bottom:2px;}
+.nav-item i{width:15px;text-align:center;font-size:.855rem;flex-shrink:0;}
+.nav-item:hover{background:var(--input-bg);color:var(--blue-500);}
+.nav-item.active{background:var(--sky);color:var(--blue-700);font-weight:600;}
+[data-theme="dark"] .nav-item.active{background:rgba(45,156,219,.15);color:var(--blue-400);}
+.sidebar-divider{border:none;border-top:1px solid var(--border);margin:.4rem .65rem;}
+.sidebar-footer{padding:.65rem;border-top:1px solid var(--border);}
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:100;height:62px;background:var(--card);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;}
+[data-theme="dark"] .topbar{background:rgba(28,34,48,.95);}
+.menu-toggle{background:none;border:none;font-size:1.05rem;color:var(--muted);cursor:pointer;padding:.4rem;border-radius:var(--radius-sm);}
+.topbar-title{font-family:var(--font-display);font-size:1.05rem;color:var(--text);flex:1;}
+.topbar-right{display:flex;align-items:center;gap:.5rem;}
+.theme-toggle{background:none;border:1.5px solid var(--border);border-radius:50px;padding:.35rem .8rem;color:var(--muted);cursor:pointer;font-size:.78rem;font-family:'DM Sans',system-ui,sans-serif;display:flex;align-items:center;gap:.35rem;}
+.theme-toggle:hover{border-color:var(--blue-400);color:var(--blue-500);}
+.admin-badge{font-size:.7rem;padding:.18rem .6rem;border-radius:50px;background:var(--sky);color:var(--blue-700);font-weight:600;}
+.logout-btn{display:inline-flex;align-items:center;gap:.4rem;background:none;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.35rem .8rem;font-size:.8rem;font-weight:600;color:var(--red);cursor:pointer;font-family:'DM Sans',system-ui,sans-serif;}
+.logout-btn:hover{background:#fdecea;border-color:var(--red);}
+.page-content{padding:1.6rem 1.8rem 3rem;flex:1;}
+.pane{display:none;}.pane.active{display:block;}
+.card{background:var(--card);border-radius:var(--radius-md);box-shadow:var(--shadow);border:1px solid var(--border);padding:1.5rem;margin-bottom:1.4rem;}
+.card-title{font-family:var(--font-display);font-size:1.15rem;color:var(--text);margin-bottom:.2rem;}
+.card-sub{font-size:.8rem;color:var(--muted);margin-bottom:1.1rem;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.9rem;margin-bottom:1.4rem;}
+.stat-card{background:var(--card);border-radius:var(--radius-md);box-shadow:var(--shadow);border:1px solid var(--border);padding:1rem 1.1rem;display:flex;align-items:center;gap:.7rem;}
+.stat-ic{width:36px;height:36px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:.88rem;flex-shrink:0;}
+.ic-b{background:var(--sky);color:var(--blue-500);}
+.ic-g{background:var(--green-light);color:var(--green);}
+.ic-gold{background:#fff8e8;color:var(--gold);}
+.ic-r{background:#fdecea;color:var(--red);}
+.ic-o{background:#fff3e0;color:var(--orange);}
+[data-theme="dark"] .ic-b{background:rgba(45,156,219,.15);}[data-theme="dark"] .ic-g{background:rgba(40,168,110,.15);}
+[data-theme="dark"] .ic-gold{background:rgba(244,185,66,.15);}[data-theme="dark"] .ic-r{background:rgba(229,57,53,.15);}
+[data-theme="dark"] .ic-o{background:rgba(245,124,0,.15);}
+.stat-num{font-family:var(--font-display);font-size:1.4rem;color:var(--text);line-height:1;}
+.stat-lbl{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:.1rem;}
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:.84rem;}
+thead th{background:var(--table-head);color:var(--muted);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;padding:.75rem .95rem;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left;}
+tbody td{padding:.72rem .95rem;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text);}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:nth-child(even){background:var(--table-row-alt);}
+tbody tr:hover{background:var(--input-bg);}
+.form-group{margin-bottom:.95rem;}
+.form-group label{display:block;font-size:.7rem;font-weight:600;color:var(--blue-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.28rem;}
+input[type=text],input[type=url],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=month],select,textarea{
+  width:100%;padding:.6rem .85rem;border:1.5px solid var(--input-border);border-radius:var(--radius-sm);
+  font-family:'DM Sans',system-ui,sans-serif;font-size:.86rem;color:var(--text);background:var(--input-bg);
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue-400);box-shadow:0 0 0 3px rgba(45,156,219,.1);}
+textarea{resize:vertical;min-height:85px;}
+.table-input{width:100%;padding:.38rem .58rem;border:1px solid var(--input-border);border-radius:6px;font-family:'DM Sans',system-ui,sans-serif;font-size:.8rem;color:var(--text);background:var(--input-bg);outline:none;}
+.table-input:focus{border-color:var(--blue-400);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem;}
+.btn{display:inline-flex;align-items:center;gap:.38rem;padding:.48rem 1rem;border-radius:var(--radius-sm);border:none;font-weight:600;font-family:'DM Sans',system-ui,sans-serif;font-size:.8rem;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.btn-primary{background:var(--blue-700);color:#fff;}.btn-primary:hover{background:var(--blue-900);}
+.btn-success{background:var(--green);color:#fff;}.btn-success:hover{background:#1d9160;}
+.btn-danger{background:var(--red);color:#fff;}.btn-danger:hover{background:#b71c1c;}
+.btn-warn{background:var(--orange);color:#fff;}.btn-warn:hover{background:#e65100;}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--muted);}.btn-ghost:hover{border-color:var(--blue-400);color:var(--blue-500);}
+.btn-sm{padding:.3rem .65rem;font-size:.73rem;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.badge{display:inline-block;padding:.16rem .52rem;border-radius:50px;font-size:.66rem;font-weight:700;}
+.badge-blue{background:var(--sky);color:var(--blue-700);}.badge-green{background:var(--green-light);color:var(--green);}
+.badge-gold{background:#fff8e8;color:#b07d00;}.badge-red{background:#fdecea;color:var(--red);}
+.badge-muted{background:var(--input-bg);color:var(--muted);}
+[data-theme="dark"] .badge-blue{background:rgba(45,156,219,.15);color:var(--blue-400);}
+[data-theme="dark"] .badge-green{background:rgba(40,168,110,.15);color:#4caf7d;}
+[data-theme="dark"] .badge-gold{background:rgba(244,185,66,.15);color:var(--gold);}
+[data-theme="dark"] .badge-red{background:rgba(229,57,53,.15);color:#ef5350;}
+.search-row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem;}
+.search-wrap{position:relative;flex:1;min-width:190px;max-width:310px;}
+.search-wrap i{position:absolute;left:.82rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none;}
+.search-wrap input{padding:.58rem .85rem .58rem 2.3rem;}
+.pending-item{background:var(--card);border-radius:var(--radius-md);border:1px solid var(--border);border-left:4px solid var(--gold);padding:1.15rem;margin-bottom:.85rem;box-shadow:var(--shadow);}
+.pending-item h4{font-weight:600;color:var(--text);margin-bottom:.28rem;font-size:.92rem;}
+.pending-item .meta{font-size:.76rem;color:var(--muted);margin-bottom:.55rem;}
+.pending-link{display:block;background:var(--input-bg);border-radius:var(--radius-sm);padding:.42rem .72rem;font-size:.76rem;color:var(--blue-500);margin-bottom:.75rem;word-break:break-all;text-decoration:none;border:1px solid var(--border);}
+.pending-actions{display:flex;gap:.55rem;}
+#toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--blue-900);color:#fff;padding:.62rem 1.3rem;border-radius:var(--radius-sm);font-size:.85rem;font-weight:500;z-index:5000;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:.5rem;max-width:400px;}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+#toast.ok{background:var(--green);}#toast.err{background:var(--red);}#toast.info{background:var(--blue-700);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(11,37,69,.5);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--card);border-radius:var(--radius-lg);padding:1.8rem;width:90%;max-width:580px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:92vh;overflow-y:auto;}
+.modal-title{font-family:var(--font-display);font-size:1.25rem;color:var(--text);margin-bottom:1.1rem;}
+.modal-footer{display:flex;gap:.7rem;justify-content:flex-end;margin-top:1.3rem;}
+.empty-row td{text-align:center;padding:2.3rem!important;color:var(--muted);font-size:.86rem;}
+.spin{display:inline-block;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(11,37,69,.3);z-index:150;}
+.sidebar-overlay.open{display:block;}
+
+/* DATE MODE FIELDS */
+.date-mode-fields{display:none;}.date-mode-fields.active{display:block;}
+
+/* ANNOUNCEMENT CARDS */
+.ann-card{background:var(--card);border-radius:var(--radius-md);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;transition:box-shadow .2s;}
+.ann-card:hover{box-shadow:0 6px 24px rgba(19,64,116,.12);}
+.ann-card-img{width:100%;height:140px;object-fit:cover;display:block;background:var(--sky);}
+.ann-card-img-placeholder{width:100%;height:140px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--sky),var(--blue-100));font-size:2.5rem;color:var(--blue-400);}
+.ann-card-body{padding:1rem 1.1rem;}
+.ann-type-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:50px;font-size:.68rem;font-weight:700;margin-bottom:.5rem;}
+.ann-type-info{background:var(--sky);color:var(--blue-700);}
+.ann-type-event{background:#fff8e8;color:#b07d00;}
+.ann-type-urgent{background:#fdecea;color:var(--red);}
+.ann-title{font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.3rem;}
+.ann-msg{font-size:.82rem;color:var(--muted);line-height:1.55;margin-bottom:.7rem;}
+.ann-meta{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.ann-actions{display:flex;gap:.5rem;padding:.8rem 1.1rem;border-top:1px solid var(--border);background:var(--table-row-alt);}
+.ann-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1rem;}
+
+/* EVENT CARDS in admin */
+.event-admin-card{background:var(--card);border-radius:var(--radius-md);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s;}
+.event-admin-card:hover{box-shadow:0 6px 24px rgba(19,64,116,.12);}
+.event-admin-img{width:100%;height:130px;object-fit:cover;display:block;}
+.event-admin-img-placeholder{width:100%;height:130px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--blue-400);background:linear-gradient(135deg,var(--sky),var(--blue-100));}
+.event-admin-body{padding:.9rem 1rem;flex:1;}
+.event-admin-title{font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:.25rem;}
+.event-admin-meta{font-size:.75rem;color:var(--muted);}
+.event-admin-actions{padding:.65rem 1rem;border-top:1px solid var(--border);background:var(--table-row-alt);display:flex;gap:.4rem;flex-wrap:wrap;}
+.events-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:1rem;}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-240px);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .page-content{padding:1.1rem .9rem 2rem;}
+  .form-row,.form-row-3{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:480px){.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+    <span>The Ascent Circle</span>
+  </a>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Overview</div>
+    <button class="nav-item active" data-pane="overview"><i class="fas fa-home"></i> Dashboard</button>
+    <div class="sidebar-section-label">Community</div>
+    <button class="nav-item" data-pane="users"><i class="fas fa-users"></i> Users</button>
+    <button class="nav-item" data-pane="queries"><i class="fas fa-question-circle"></i> User Queries</button>
+    <button class="nav-item" data-pane="qa"><i class="fas fa-comments"></i> Q&amp;A Board</button>
+    <button class="nav-item" data-pane="forum"><i class="fas fa-shield-alt"></i> Forum Moderation</button>
+    <button class="nav-item" data-pane="contact"><i class="fas fa-envelope"></i> Contact Inbox</button>
+    <button class="nav-item" data-pane="announcements"><i class="fas fa-bullhorn"></i> Announcements</button>
+    <div class="sidebar-section-label">Content</div>
+    <button class="nav-item" data-pane="resources-pending"><i class="fas fa-hourglass-half"></i> Pending Resources</button>
+    <button class="nav-item" data-pane="resources-approved"><i class="fas fa-check-double"></i> Approved Resources</button>
+    <button class="nav-item" data-pane="events"><i class="fas fa-calendar-alt"></i> Events</button>
+    <button class="nav-item" data-pane="walloffame"><i class="fas fa-trophy"></i> Wall of Fame</button>
+    <button class="nav-item" data-pane="faq"><i class="fas fa-book"></i> FAQs</button>
+    <button class="nav-item" data-pane="contributions"><i class="fas fa-inbox"></i> Contributions</button>
+    <button class="nav-item" data-pane="projects"><i class="fas fa-project-diagram"></i> Projects</button>
+    <div class="sidebar-section-label">System</div>
+    <button class="nav-item" data-pane="audit"><i class="fas fa-history"></i> Audit Log</button>
+    <button class="nav-item" data-pane="notifications"><i class="fas fa-bell"></i> Send Notification</button>
+    <hr class="sidebar-divider">
+    <a href="index.html" class="nav-item"><i class="fas fa-external-link-alt"></i> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="nav-item" id="logoutBtn" style="color:var(--red);"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</aside>
+
+<div class="main" id="mainContent">
+  <div class="topbar">
+    <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> Dark</button>
+      <span class="admin-badge" id="adminBadge">Admin</span>
+      <button class="logout-btn" id="logoutBtn2"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+    <!-- OVERVIEW -->
+    <div class="pane active" id="pane-overview">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-ic ic-b"><i class="fas fa-users"></i></div><div><div class="stat-num" id="ov-users">—</div><div class="stat-lbl">Total Users</div></div></div>
+        <div class="stat-card"><div class="stat-ic ic-gold"><i class="fas fa-hourglass-half"></i></div><div><div class="stat-num" id="ov-pending">—</div><div class="stat-lbl">Pending Resources</div></div></div>
+        <div class="stat-card"><div class="stat-ic ic-g"><i class="fas fa-check-circle"></i></div><div><div class="stat-num" id="ov-approved">—</div><div class="stat-lbl">Approved Resources</div></div></div>
+        <div class="stat-card"><div class="stat-ic ic-b"><i class="fas fa-calendar-alt"></i></div><div><div class="stat-num" id="ov-events">—</div><div class="stat-lbl">Events</div></div></div>
+        <div class="stat-card"><div class="stat-ic ic-r"><i class="fas fa-question"></i></div><div><div class="stat-num" id="ov-queries">—</div><div class="stat-lbl">Open Queries</div></div></div>
+        <div class="stat-card"><div class="stat-ic ic-o"><i class="fas fa-comments"></i></div><div><div class="stat-num" id="ov-forum">—</div><div class="stat-lbl">Forum Posts</div></div></div>
+      </div>
+      <div class="card"><div class="card-title">Welcome, <span id="adminName">Admin</span></div><div class="card-sub">Use the sidebar to manage all aspects of The Ascent Circle community.</div></div>
+    </div>
+
+    <!-- USERS -->
+    <div class="pane" id="pane-users">
+      <div class="card">
+        <div class="card-title">User Management</div>
+        <div class="search-row">
+          <div class="search-wrap"><i class="fas fa-search"></i><input id="userSearch" placeholder="Search name, phone, course, college…"></div>
+          <select id="userSort" style="width:170px;"><option value="name">Sort: Name</option><option value="college">Sort: College</option><option value="course">Sort: Course</option><option value="role">Sort: Role</option></select>
+          <span id="userStats" style="font-size:.8rem;color:var(--muted);"></span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Phone</th><th>Course</th><th>College</th><th>Year</th><th>Role</th><th>Actions</th></tr></thead>
+          <tbody id="usersTbody"><tr class="empty-row"><td colspan="7"><i class="fas fa-spinner spin"></i> Loading…</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USER QUERIES -->
+    <div class="pane" id="pane-queries">
+      <div class="card">
+        <div class="card-title">Homepage User Queries</div>
+        <div class="card-sub">Answer queries and promote them as FAQs.</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Phone</th><th>Course</th><th>Query</th><th>Answer</th><th>Actions</th></tr></thead>
+          <tbody id="queriesTbody"><tr class="empty-row"><td colspan="6"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q&A -->
+    <div class="pane" id="pane-qa">
+      <div class="card">
+        <div class="card-title">Q&amp;A Board</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Question</th><th>Asked By</th><th>Replies</th><th>Answer</th><th>Actions</th></tr></thead>
+          <tbody id="qaTbody"><tr class="empty-row"><td colspan="5"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORUM -->
+    <div class="pane" id="pane-forum">
+      <div class="card">
+        <div class="card-title">Forum Moderation</div>
+        <div class="card-sub">Flagged posts highlighted. Approve, flag, or delete.</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Author</th><th>Title / Preview</th><th>Score</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="forumTbody"><tr class="empty-row"><td colspan="5"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="pane" id="pane-contact">
+      <div class="card">
+        <div class="card-title">Contact Inbox</div>
+        <div class="search-row">
+          <button class="btn btn-danger btn-sm" id="deleteAllInquiries"><i class="fas fa-trash"></i> Delete All</button>
+          <button class="btn btn-ghost btn-sm" id="deleteSelectedInquiries"><i class="fas fa-trash-alt"></i> Delete Selected</button>
+          <label style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;"><input type="checkbox" id="selectAllInquiries"> Select All</label>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Sel</th><th>Type</th><th>Name</th><th>Email</th><th>Phone</th><th>Message</th><th>Reply</th><th>Actions</th></tr></thead>
+          <tbody id="contactTbody"><tr class="empty-row"><td colspan="8"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div class="pane" id="pane-announcements">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;">
+          <div><div class="card-title">Announcements</div><div class="card-sub" style="margin:0;">Popups shown to all visitors on the homepage.</div></div>
+          <button class="btn btn-primary" id="openAnnModal"><i class="fas fa-plus"></i> New Announcement</button>
+        </div>
+        <div class="ann-grid" id="annGrid"><div style="text-align:center;padding:2rem;color:var(--muted);"><i class="fas fa-spinner spin"></i></div></div>
+      </div>
+    </div>
+
+    <!-- PENDING RESOURCES -->
+    <div class="pane" id="pane-resources-pending">
+      <div class="card">
+        <div class="card-title">Pending Resource Approvals</div>
+        <div class="card-sub">Review community-submitted resources before publishing.</div>
+        <div id="pendingResourceList"><div style="text-align:center;padding:2rem;color:var(--muted);"><i class="fas fa-spinner spin"></i> Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- APPROVED RESOURCES -->
+    <div class="pane" id="pane-resources-approved">
+      <div class="card">
+        <div class="card-title">Approved Resources</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Title</th><th>Subject</th><th>Year</th><th>Type</th><th>Uploaded By</th><th>Link</th><th>Actions</th></tr></thead>
+          <tbody id="approvedTbody"><tr class="empty-row"><td colspan="7"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENTS -->
+    <div class="pane" id="pane-events">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;">
+          <div><div class="card-title">Event Management</div><div class="card-sub" style="margin:0;">Manage all events and partnerships with flexible dates.</div></div>
+          <button class="btn btn-primary" id="openEventModal"><i class="fas fa-plus"></i> Add Event</button>
+        </div>
+        <div class="events-admin-grid" id="eventsAdminGrid"><div style="text-align:center;padding:2rem;color:var(--muted);"><i class="fas fa-spinner spin"></i></div></div>
+      </div>
+    </div>
+
+    <!-- WALL OF FAME -->
+    <div class="pane" id="pane-walloffame">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;">
+          <div><div class="card-title">Wall of Fame</div></div>
+          <button class="btn btn-primary" id="openWofModal"><i class="fas fa-plus"></i> Add Entry</button>
+        </div>
+        <div class="search-row">
+          <select id="wofCatFilter" style="width:210px;"><option value="all">All Categories</option><option value="academic">Academic Awards</option><option value="event">Event Awards</option><option value="contributor">Contributors</option><option value="community">Community Honours</option></select>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Name / Title</th><th>Category</th><th>CGPA / Prize</th><th>Course / Org</th><th>Actions</th></tr></thead>
+          <tbody id="wofTbody"><tr class="empty-row"><td colspan="5"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQs -->
+    <div class="pane" id="pane-faq">
+      <div class="card">
+        <div class="card-title">FAQ Management</div>
+        <form id="addFaqForm" style="display:grid;grid-template-columns:1fr 1fr auto;gap:.7rem;align-items:end;margin-bottom:1.4rem;">
+          <div><label style="font-size:.7rem;font-weight:600;color:var(--blue-500);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.28rem;">Question</label><input id="faqQuestion" type="text" placeholder="Question" required></div>
+          <div><label style="font-size:.7rem;font-weight:600;color:var(--blue-500);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.28rem;">Answer</label><input id="faqAnswer" type="text" placeholder="Answer" required></div>
+          <button type="submit" class="btn btn-success"><i class="fas fa-plus"></i> Add</button>
+        </form>
+        <div class="table-wrap">
+          <table><thead><tr><th>Question</th><th>Answer</th><th>Asked By</th><th>Actions</th></tr></thead>
+          <tbody id="faqTbody"><tr class="empty-row"><td colspan="4"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTRIBUTIONS -->
+    <div class="pane" id="pane-contributions">
+      <div class="card">
+        <div class="card-title">Pending Contributions</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Title</th><th>Details</th><th>Contributor</th><th>File</th><th>Actions</th></tr></thead>
+          <tbody id="contributionsTbody"><tr class="empty-row"><td colspan="5"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="pane" id="pane-projects">
+      <div class="card">
+        <div class="card-title">Project Incubator</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Title</th><th>Description</th><th>Owner</th><th>Skills</th><th>Actions</th></tr></thead>
+          <tbody id="projectsTbody"><tr class="empty-row"><td colspan="5"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIT -->
+    <div class="pane" id="pane-audit">
+      <div class="card">
+        <div class="card-title">Audit Log</div>
+        <div class="search-row">
+          <button class="btn btn-danger btn-sm" id="deleteAllAudit"><i class="fas fa-trash"></i> Delete All</button>
+          <button class="btn btn-ghost btn-sm" id="deleteSelectedAudit"><i class="fas fa-trash-alt"></i> Delete Selected</button>
+          <label style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;"><input type="checkbox" id="selectAllAudit"> Select All</label>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Sel</th><th>Time</th><th>User</th><th>Action</th><th>Details</th><th>Del</th></tr></thead>
+          <tbody id="auditTbody"><tr class="empty-row"><td colspan="6"><i class="fas fa-spinner spin"></i></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="pane" id="pane-notifications">
+      <div class="card" style="max-width:540px;">
+        <div class="card-title">Send Notification</div>
+        <div class="card-sub">Broadcast to all users or a specific user ID.</div>
+        <form id="notifForm">
+          <div class="form-group"><label>Message</label><textarea id="notifMsg" required placeholder="Enter notification message…"></textarea></div>
+          <div class="form-group"><label>Send To (blank = all)</label><input id="notifUid" placeholder="User UID or leave blank for everyone"></div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send Notification</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- EVENT MODAL -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal-box">
+    <div class="modal-title" id="eventModalTitle">Add Event</div>
+    <input type="hidden" id="eventDocId">
+    <div class="form-group"><label>Title *</label><input id="evTitle" placeholder="Event title" required></div>
+
+    <!-- Date mode selector -->
+    <div class="form-group">
+      <label>Date Type</label>
+      <select id="evDateMode">
+        <option value="exact">Exact Date(s)</option>
+        <option value="month">Month &amp; Year</option>
+        <option value="year">Year Only</option>
+        <option value="custom">Custom Text</option>
+      </select>
+    </div>
+
+    <!-- Exact dates -->
+    <div class="date-mode-fields active" id="dm-exact">
+      <div class="form-row">
+        <div class="form-group"><label>Start Date *</label><input id="evStart" type="date"></div>
+        <div class="form-group"><label>End Date</label><input id="evEnd" type="date"></div>
+      </div>
+    </div>
+
+    <!-- Month & Year -->
+    <div class="date-mode-fields" id="dm-month">
+      <div class="form-row">
+        <div class="form-group"><label>Month *</label>
+          <select id="evMonth">
+            <option value="">Select Month</option>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Year *</label><input id="evMonthYear" type="number" placeholder="2025" min="2020" max="2035"></div>
+      </div>
+    </div>
+
+    <!-- Year only -->
+    <div class="date-mode-fields" id="dm-year">
+      <div class="form-group"><label>Year *</label><input id="evYearOnly" type="number" placeholder="2025" min="2020" max="2035"></div>
+    </div>
+
+    <!-- Custom text -->
+    <div class="date-mode-fields" id="dm-custom">
+      <div class="form-group"><label>Custom Date Text *</label><input id="evCustomDate" placeholder="e.g. Coming Soon, Q3 2025, TBD"></div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label>Location</label><input id="evLocation" placeholder="Online / City, Venue"></div>
+      <div class="form-group"><label>Partner / Org</label><input id="evPartner" placeholder="e.g. Google, IIT Delhi"></div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="evDesc" placeholder="Short description…"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Tags (comma-separated)</label><input id="evTags" placeholder="Hackathon, Workshop, Webinar"></div>
+      <div class="form-group"><label>Register Link</label><input id="evRegLink" type="url" placeholder="https://…"></div>
+    </div>
+    <div class="form-group">
+      <label>Banner Image URL <small style="text-transform:none;letter-spacing:0;color:var(--muted);">(use imgur, cloudinary, or direct image link)</small></label>
+      <input id="evImg" type="url" placeholder="https://i.imgur.com/abc.jpg">
+    </div>
+    <div style="font-size:.75rem;color:var(--muted);margin-top:-.6rem;margin-bottom:.9rem;">
+      <i class="fas fa-info-circle" style="color:var(--blue-400);"></i>
+      Google Drive links won't show as images. Use a direct image URL (ending in .jpg/.png) or upload to <a href="https://imgur.com/upload" target="_blank" style="color:var(--blue-500);">imgur.com</a> and paste the direct link.
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:.6rem;">
+      <input type="checkbox" id="evFeatured" style="width:auto;margin:0;">
+      <label for="evFeatured" style="text-transform:none;letter-spacing:0;font-size:.86rem;color:var(--text);">Mark as Featured / Spotlight</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="closeEventModal">Cancel</button>
+      <button class="btn btn-primary" id="saveEventBtn"><i class="fas fa-save"></i> Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENT MODAL -->
+<div class="modal-overlay" id="annModal">
+  <div class="modal-box">
+    <div class="modal-title" id="annModalTitle">New Announcement</div>
+    <input type="hidden" id="annDocId">
+    <div class="form-group"><label>Title *</label><input id="ann-title" placeholder="e.g. Important Update" required></div>
+    <div class="form-group"><label>Message *</label><textarea id="ann-msg" placeholder="Message shown to all users…" required></textarea></div>
+    <div class="form-group">
+      <label>Banner Image URL <small style="text-transform:none;letter-spacing:0;color:var(--muted);">(optional, use direct image link)</small></label>
+      <input id="ann-img" type="url" placeholder="https://i.imgur.com/abc.jpg">
+    </div>
+    <div style="font-size:.75rem;color:var(--muted);margin-top:-.6rem;margin-bottom:.9rem;">
+      <i class="fas fa-info-circle" style="color:var(--blue-400);"></i>
+      Google Drive links won't display. Use <a href="https://imgur.com/upload" target="_blank" style="color:var(--blue-500);">imgur.com</a> direct links.
+    </div>
+    <div class="form-group">
+      <label>CTA Button Text</label>
+      <input id="ann-btn-text" placeholder="e.g. Register Now, Learn More (leave blank for none)">
+    </div>
+    <div class="form-group">
+      <label>CTA Button Link</label>
+      <input id="ann-btn-link" type="url" placeholder="https://…">
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Type</label>
+        <select id="ann-type">
+          <option value="info">Info (Blue)</option>
+          <option value="event">Event (Gold)</option>
+          <option value="urgent">Urgent (Red)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Expires (blank = permanent)</label><input id="ann-expiry" type="date"></div>
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:.6rem;">
+      <input type="checkbox" id="ann-active" style="width:auto;margin:0;" checked>
+      <label for="ann-active" style="text-transform:none;letter-spacing:0;font-size:.86rem;color:var(--text);">Active (show on website)</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="closeAnnModal">Cancel</button>
+      <button class="btn btn-primary" id="saveAnnBtn"><i class="fas fa-save"></i> Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- WALL OF FAME MODAL -->
+<div class="modal-overlay" id="wofModal">
+  <div class="modal-box">
+    <div class="modal-title" id="wofModalTitle">Add Wall of Fame Entry</div>
+    <input type="hidden" id="wofDocId">
+    <div class="form-group"><label>Category *</label>
+      <select id="wofCategory">
+        <option value="academic">Academic Award</option>
+        <option value="event">Event Award</option>
+        <option value="contributor">Community Contributor</option>
+        <option value="community">Community Honour (from org)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Name / Title *</label><input id="wofName" placeholder="Person's name or award title" required></div>
+    <div class="form-row">
+      <div class="form-group"><label>CGPA / Prize</label><input id="wofCgpa" placeholder="e.g. 9.48 or First Prize"></div>
+      <div class="form-group"><label>Course / Organisation</label><input id="wofCourse" placeholder="e.g. BE CSE or IIT Delhi"></div>
+    </div>
+    <div class="form-group"><label>Description / Quote</label><textarea id="wofDesc" placeholder="Short description or quote…"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Photo URL</label><input id="wofPhoto" type="url" placeholder="https://…"></div>
+      <div class="form-group"><label>Year (for honours)</label><input id="wofYear" placeholder="e.g. 2025"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="closeWofModal">Cancel</button>
+      <button class="btn btn-primary" id="saveWofBtn"><i class="fas fa-save"></i> Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script>
+  // ── FIREBASE INIT ─────────────────────────────
+firebase.initializeApp({
+  apiKey:"AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",
+  authDomain:"ascentcircle.firebaseapp.com",
+  projectId:"ascentcircle",
+  storageBucket:"ascentcircle.appspot.com",
+  messagingSenderId:"245447766367",
+  appId:"1:245447766367:web:230ff25e32df85e35006ea"
+});
+const auth = firebase.auth();
+const db   = firebase.firestore();
+const OWNER_UID = "fY8BjXzhc9PEauNmGidzhOO9oGA2";
+let currentUserRole = '', currentUserName = '';
+
+// ── HELPERS ───────────────────────────────────
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g,c=>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])
+  );
+}
+function get(id){ return document.getElementById(id); }
+
+function toast(msg, type='info'){
+  const t = get('toast');
+  const icons = {ok:'check-circle',err:'times-circle',info:'info-circle'};
+  t.innerHTML = `<i class="fas fa-${icons[type]||'info-circle'}"></i><span>${esc(msg)}</span>`;
+  t.className = `show ${type}`;
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.className='', 3500);
+}
+
+async function audit(action, details){
+  const user = auth.currentUser; if(!user) return;
+  try{
+    await db.collection('auditLogs').add({
+      userId:user.uid, userName:currentUserName||user.email,
+      userRole:currentUserRole, actionType:action,
+      details:details||'', timestamp:firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }catch(e){}
+}
+
+// ── THEME ─────────────────────────────────────
+const themeBtn = get('themeToggle');
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('ac_theme',t);
+  if(themeBtn) themeBtn.innerHTML = t==='dark'
+    ? '<i class="fas fa-sun"></i> Light'
+    : '<i class="fas fa-moon"></i> Dark';
+}
+applyTheme(localStorage.getItem('ac_theme')||'light');
+if(themeBtn) themeBtn.addEventListener('click',()=>{
+  applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+});
+
+// ── SIDEBAR ───────────────────────────────────
+const sidebar  = get('sidebar');
+const sOverlay = get('sidebarOverlay');
+if(get('menuToggle')) get('menuToggle').addEventListener('click',()=>{
+  sidebar.classList.toggle('open');
+  sOverlay.classList.toggle('open');
+});
+if(sOverlay) sOverlay.addEventListener('click',()=>{
+  sidebar.classList.remove('open');
+  sOverlay.classList.remove('open');
+});
+
+// ── NAV TABS ──────────────────────────────────
+const PANE_NAMES = {
+  'overview':'Dashboard','users':'Users','queries':'User Queries',
+  'qa':'Q&A Board','forum':'Forum Moderation','contact':'Contact Inbox',
+  'announcements':'Announcements',
+  'resources-pending':'Pending Resources','resources-approved':'Approved Resources',
+  'events':'Events','walloffame':'Wall of Fame','faq':'FAQs',
+  'contributions':'Contributions','projects':'Projects',
+  'audit':'Audit Log','notifications':'Send Notification'
+};
+document.querySelectorAll('.nav-item[data-pane]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    const p = get('pane-'+btn.dataset.pane);
+    if(p) p.classList.add('active');
+    const tt = get('topbarTitle');
+    if(tt) tt.textContent = PANE_NAMES[btn.dataset.pane]||btn.dataset.pane;
+    if(window.innerWidth<=768){ sidebar.classList.remove('open'); sOverlay.classList.remove('open'); }
+  });
+});
+
+// ── LOGOUT ────────────────────────────────────
+function doLogout(){ auth.signOut().then(()=>window.location.href='login.html'); }
+if(get('logoutBtn'))  get('logoutBtn').addEventListener('click', doLogout);
+if(get('logoutBtn2')) get('logoutBtn2').addEventListener('click', doLogout);
+
+// ── AUTH ──────────────────────────────────────
+auth.onAuthStateChanged(async user=>{
+  if(!user){ window.location.href='login.html'; return; }
+  try{
+    const doc = await db.collection('users').doc(user.uid).get();
+    if(!doc.exists) throw new Error('Profile not found');
+    const d = doc.data();
+    currentUserRole = d.role||'';
+    currentUserName = d.name||user.email;
+    if(currentUserRole!=='admin'&&currentUserRole!=='team')
+      throw new Error('Access denied');
+    if(get('adminName'))  get('adminName').textContent  = currentUserName;
+    if(get('adminBadge')) get('adminBadge').textContent = currentUserRole==='admin'?'Admin':'Team';
+    loadAll();
+  }catch(e){
+    toast(e.message,'err');
+    auth.signOut();
+    setTimeout(()=>window.location.href='index.html',2000);
+  }
+});
+
+// ── LOAD ALL ──────────────────────────────────
+function loadAll(){
+  loadOverviewStats();
+  loadUsers();
+  loadQueries();
+  loadQA();
+  loadForum();
+  loadContact();
+  loadAnnouncements();
+  loadPendingResources();
+  loadApprovedResources();
+  loadEvents();
+  loadWof();
+  loadFaqs();
+  loadContributions();
+  loadProjects();
+  loadAudit();
+}
+
+// ── OVERVIEW ──────────────────────────────────
+async function loadOverviewStats(){
+  try{
+    const [u,rp,ra,ev,q,f] = await Promise.all([
+      db.collection('users').get(),
+      db.collection('resources').where('status','==','pending').get(),
+      db.collection('resources').where('status','==','approved').get(),
+      db.collection('events').get(),
+      db.collection('communityQueries').get(),
+      db.collection('posts').get()
+    ]);
+    const s = (id,v) => { const el=get(id); if(el) el.textContent=v; };
+    s('ov-users',u.size); s('ov-pending',rp.size); s('ov-approved',ra.size);
+    s('ov-events',ev.size); s('ov-queries',q.size); s('ov-forum',f.size);
+  }catch(e){}
+}
+
+// ── USERS ─────────────────────────────────────
+let allUsers = [];
+function loadUsers(){
+  db.collection('users').onSnapshot(snap=>{
+    allUsers = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderUsers();
+  });
+}
+function renderUsers(){
+  const tbody = get('usersTbody'); if(!tbody) return;
+  const q    = (get('userSearch')||{}).value ? get('userSearch').value.toLowerCase() : '';
+  const sort = (get('userSort')||{}).value || 'name';
+  let f = allUsers.filter(u=>[u.name,u.phone,u.course,u.college].some(v=>(v||'').toLowerCase().includes(q)));
+  f.sort((a,b)=>(a[sort]||'').toString().localeCompare((b[sort]||'').toString()));
+  const st = get('userStats');
+  if(st) st.textContent = `Total:${f.length} Admin:${f.filter(u=>u.role==='admin').length} Team:${f.filter(u=>u.role==='team').length} User:${f.filter(u=>u.role==='user').length}`;
+  if(!f.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="7">No users found</td></tr>'; return; }
+  tbody.innerHTML = f.map(u=>`<tr>
+    <td><input class="table-input eu-name"    value="${esc(u.name||'')}"></td>
+    <td><input class="table-input eu-phone"   value="${esc(u.phone||'')}"></td>
+    <td><input class="table-input eu-course"  value="${esc(u.course||'')}"></td>
+    <td><input class="table-input eu-college" value="${esc(u.college||'')}"></td>
+    <td><input class="table-input eu-year"    value="${esc(u.year||'')}" style="width:52px;"></td>
+    <td><select class="table-input eu-role">
+      <option value="user"  ${u.role==='user' ?'selected':''}>User</option>
+      <option value="team"  ${u.role==='team' ?'selected':''}>Team</option>
+      <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+    </select></td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-success btn-sm save-user-btn" data-uid="${u.id}"><i class="fas fa-save"></i></button>
+      ${u.id!==OWNER_UID?`<button class="btn btn-danger btn-sm del-user-btn" data-uid="${u.id}"><i class="fas fa-trash"></i></button>`:''}
+    </td>
+  </tr>`).join('');
+}
+const us = get('userSearch'), ust = get('userSort');
+if(us) us.addEventListener('input', renderUsers);
+if(ust) ust.addEventListener('change', renderUsers);
+
+// ── QUERIES ───────────────────────────────────
+function loadQueries(){
+  db.collection('communityQueries').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody = get('queriesTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="6">No queries yet.</td></tr>'; return; }
+    tbody.innerHTML = snap.docs.map(doc=>{
+      const q=doc.data();
+      return `<tr>
+        <td>${esc(q.name||'')}</td><td>${esc(q.phone||'')}</td><td>${esc(q.course||'')}</td>
+        <td style="max-width:190px;">${esc(q.query||q.question||'')}</td>
+        <td><input class="table-input qans" value="${esc(q.answer||'')}" placeholder="Type answer…"></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-success btn-sm save-query-btn" data-id="${doc.id}"><i class="fas fa-save"></i></button>
+          <button class="btn btn-warn btn-sm approve-faq-btn" data-id="${doc.id}" title="Approve as FAQ"><i class="fas fa-check"></i> FAQ</button>
+          <button class="btn btn-danger btn-sm del-query-btn" data-id="${doc.id}"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  });
+}
+
+// ── Q&A ───────────────────────────────────────
+function loadQA(){
+  db.collection('qna').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody = get('qaTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No Q&A entries.</td></tr>'; return; }
+    tbody.innerHTML = snap.docs.map(doc=>{
+      const q=doc.data();
+      return `<tr>
+        <td style="max-width:190px;">${esc(q.question||'')}</td>
+        <td>${esc(q.user||'')}</td>
+        <td><span class="badge badge-blue">${q.replyCount||0}</span></td>
+        <td><input class="table-input qaans" value="${esc(q.answer||'')}" placeholder="Admin answer…"></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-success btn-sm save-qa-btn" data-id="${doc.id}"><i class="fas fa-save"></i></button>
+          <button class="btn btn-danger btn-sm del-qa-btn" data-id="${doc.id}"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  });
+}
+
+// ── FORUM ─────────────────────────────────────
+function loadForum(){
+  db.collection('posts').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody = get('forumTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No posts yet.</td></tr>'; return; }
+    tbody.innerHTML = snap.docs.map(doc=>{
+      const p=doc.data(), id=doc.id;
+      const score = p.moderationScore!=null ? p.moderationScore.toFixed(3) : 'N/A';
+      return `<tr ${p.flagged?'style="background:rgba(229,57,53,.05)"':''}>
+        <td>${esc(p.authorName||'Anon')}</td>
+        <td><strong>${esc(p.title||'')}</strong><br><small style="color:var(--muted)">${esc((p.content||'').slice(0,80))}…</small></td>
+        <td><span class="badge ${p.moderationScore>0.8?'badge-red':'badge-green'}">${score}</span></td>
+        <td><span class="badge ${p.flagged?'badge-red':'badge-green'}">${p.flagged?'Flagged':'OK'}</span></td>
+        <td style="white-space:nowrap;">
+          ${p.flagged
+            ?`<button class="btn btn-success btn-sm forum-approve" data-id="${id}"><i class="fas fa-check"></i></button>`
+            :`<button class="btn btn-warn btn-sm forum-flag" data-id="${id}"><i class="fas fa-flag"></i></button>`}
+          <button class="btn btn-danger btn-sm forum-del" data-id="${id}"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  });
+}
+
+// ── CONTACT ───────────────────────────────────
+function loadContact(){
+  db.collection('inquiries').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody = get('contactTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="8">No inquiries.</td></tr>'; return; }
+    tbody.innerHTML = snap.docs.map(doc=>{
+      const m=doc.data();
+      return `<tr>
+        <td><input type="checkbox" class="inquiry-cb" data-id="${doc.id}"></td>
+        <td><span class="badge badge-blue">${esc(m.type||'—')}</span></td>
+        <td>${esc(m.name||m.pocName||'—')}</td>
+        <td>${esc(m.email||'—')}</td>
+        <td>${esc(m.phone||'—')}</td>
+        <td style="max-width:170px;">${esc((m.message||m.details||'').slice(0,80))}</td>
+        <td><input class="table-input ireply" value="${esc(m.reply||'')}" placeholder="Reply…"></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-success btn-sm save-inq-btn" data-id="${doc.id}"><i class="fas fa-save"></i></button>
+          <button class="btn btn-danger btn-sm del-inq-btn" data-id="${doc.id}"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  });
+}
+const dai = get('deleteAllInquiries');
+const dsi = get('deleteSelectedInquiries');
+const sai = get('selectAllInquiries');
+if(dai) dai.addEventListener('click',async()=>{
+  if(!confirm('Delete ALL inquiries?')) return;
+  const snap=await db.collection('inquiries').get();
+  const b=db.batch(); snap.docs.forEach(d=>b.delete(d.ref)); await b.commit(); toast('All deleted','ok');
+});
+if(dsi) dsi.addEventListener('click',async()=>{
+  const checked=[...document.querySelectorAll('.inquiry-cb:checked')];
+  if(!checked.length){ toast('Nothing selected','info'); return; }
+  const b=db.batch(); checked.forEach(c=>b.delete(db.collection('inquiries').doc(c.dataset.id)));
+  await b.commit(); toast('Selected deleted','ok');
+});
+if(sai) sai.addEventListener('change',function(){ document.querySelectorAll('.inquiry-cb').forEach(c=>c.checked=this.checked); });
+
+// ── ANNOUNCEMENTS ─────────────────────────────
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function imgOrPlaceholder(url, icon='fas fa-bullhorn'){
+  if(url && url.trim()){
+    return `<img class="ann-card-img" src="${esc(url)}" alt="Banner"
+      onerror="this.outerHTML='<div class=ann-card-img-placeholder><i class=\\'${icon}\\'></i></div>'">`;
+  }
+  return `<div class="ann-card-img-placeholder"><i class="${icon}"></i></div>`;
+}
+
+function loadAnnouncements(){
+  db.collection('announcements').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const grid = get('annGrid'); if(!grid) return;
+    if(snap.empty){
+      grid.innerHTML='<p style="color:var(--muted);text-align:center;padding:2rem;">No announcements yet.</p>';
+      return;
+    }
+    grid.innerHTML = snap.docs.map(doc=>{
+      const a=doc.data(), id=doc.id;
+      const typeCls = {info:'ann-type-info',event:'ann-type-event',urgent:'ann-type-urgent'}[a.type]||'ann-type-info';
+      const typeLabel = {info:'ℹ️ Info',event:'📅 Event',urgent:'🚨 Urgent'}[a.type]||'Info';
+      const expLabel = a.expiry ? `Expires: ${a.expiry}` : 'No expiry';
+      return `<div class="ann-card">
+        ${imgOrPlaceholder(a.imageUrl,'fas fa-bullhorn')}
+        <div class="ann-card-body">
+          <div class="ann-type-badge ${typeCls}">${typeLabel}</div>
+          <div class="ann-title">${esc(a.title||'')}</div>
+          <div class="ann-msg">${esc(a.message||'')}</div>
+          ${a.btnText?`<div style="margin-bottom:.5rem;"><a href="${esc(a.btnLink||'#')}" target="_blank" class="btn btn-primary btn-sm">${esc(a.btnText)}</a></div>`:''}
+          <div class="ann-meta">
+            <span>${a.active?'<span style="color:var(--green);font-weight:700;">● Active</span>':'<span style="color:var(--muted);">○ Inactive</span>'}</span>
+            <span>${expLabel}</span>
+          </div>
+        </div>
+        <div class="ann-actions">
+          <button class="btn btn-ghost btn-sm edit-ann-btn" data-id="${id}"><i class="fas fa-edit"></i> Edit</button>
+          <button class="btn btn-ghost btn-sm toggle-ann-btn" data-id="${id}" data-active="${!!a.active}">
+            ${a.active?'<i class="fas fa-eye-slash"></i> Deactivate':'<i class="fas fa-eye"></i> Activate'}
+          </button>
+          <button class="btn btn-danger btn-sm del-ann-btn" data-id="${id}"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`;
+    }).join('');
+    // store for edit
+    window._annDocs = snap.docs.map(d=>({id:d.id,...d.data()}));
+  });
+}
+
+// Announcement modal
+function clearAnnModal(){
+  get('annDocId').value='';
+  get('annModalTitle').textContent='New Announcement';
+  ['ann-title','ann-msg','ann-img','ann-btn-text','ann-btn-link','ann-expiry'].forEach(id=>{ if(get(id)) get(id).value=''; });
+  if(get('ann-type')) get('ann-type').value='info';
+  if(get('ann-active')) get('ann-active').checked=true;
+}
+
+const oam = get('openAnnModal'), cam = get('closeAnnModal'), sam = get('saveAnnBtn');
+if(oam) oam.addEventListener('click',()=>{ clearAnnModal(); get('annModal').classList.add('open'); });
+if(cam) cam.addEventListener('click',()=>get('annModal').classList.remove('open'));
+if(sam) sam.addEventListener('click',async()=>{
+  const title = (get('ann-title')||{}).value?.trim();
+  const msg   = (get('ann-msg')||{}).value?.trim();
+  if(!title||!msg){ toast('Title and message are required','err'); return; }
+  const data = {
+    title, message:msg,
+    imageUrl  : (get('ann-img')||{}).value?.trim()||null,
+    btnText   : (get('ann-btn-text')||{}).value?.trim()||null,
+    btnLink   : (get('ann-btn-link')||{}).value?.trim()||null,
+    type      : (get('ann-type')||{}).value||'info',
+    expiry    : (get('ann-expiry')||{}).value||null,
+    active    : (get('ann-active')||{}).checked||false,
+    updatedAt : firebase.firestore.FieldValue.serverTimestamp()
+  };
+  const docId = (get('annDocId')||{}).value;
+  sam.disabled=true; sam.textContent='Saving…';
+  try{
+    if(docId){ await db.collection('announcements').doc(docId).update(data); toast('Updated','ok'); }
+    else{ data.createdAt=firebase.firestore.FieldValue.serverTimestamp(); await db.collection('announcements').add(data); toast('Published','ok'); }
+    get('annModal').classList.remove('open');
+  }catch(e){ toast(e.message,'err'); }
+  sam.disabled=false; sam.innerHTML='<i class="fas fa-save"></i> Publish';
+});
+
+// ── PENDING RESOURCES ─────────────────────────
+function loadPendingResources(){
+  db.collection('resources').where('status','==','pending').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const el = get('pendingResourceList'); if(!el) return;
+    if(snap.empty){ el.innerHTML='<p style="color:var(--muted);text-align:center;padding:2rem;">No pending resources.</p>'; return; }
+    el.innerHTML = snap.docs.map(doc=>{
+      const r=doc.data();
+      return `<div class="pending-item">
+        <h4>${esc(r.title||'Untitled')}
+          <span class="badge badge-blue">${esc(r.type||'')}</span>
+          <span class="badge badge-muted">Year ${esc(r.year||'?')}</span>
+        </h4>
+        <div class="meta">By <strong>${esc(r.uploaderName||'User')}</strong> · Subject: ${esc(r.subject||'—')} · ${r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString():''}</div>
+        <a href="${esc(r.link||'#')}" target="_blank" class="pending-link">${esc(r.link||'#')}</a>
+        <div class="pending-actions">
+          <button class="btn btn-success btn-sm approve-res-btn" data-id="${doc.id}"><i class="fas fa-check"></i> Approve</button>
+          <button class="btn btn-danger btn-sm reject-res-btn"  data-id="${doc.id}"><i class="fas fa-times"></i> Reject</button>
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+// ── APPROVED RESOURCES ────────────────────────
+function loadApprovedResources(){
+  db.collection('resources').where('status','==','approved').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody = get('approvedTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="7">No approved resources.</td></tr>'; return; }
+    tbody.innerHTML = snap.docs.map(doc=>{
+      const r=doc.data();
+      return `<tr>
+        <td><input class="table-input ar-title" value="${esc(r.title||'')}"></td>
+        <td>${esc(r.subject||'—')}</td>
+        <td><span class="badge badge-blue">Y${esc(r.year||'?')}</span></td>
+        <td><span class="badge badge-muted">${esc(r.type||'—')}</span></td>
+        <td>${esc(r.uploaderName||'—')}</td>
+        <td><input class="table-input ar-link" value="${esc(r.link||'')}"></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-success btn-sm save-ar-btn" data-id="${doc.id}"><i class="fas fa-save"></i></button>
+          <button class="btn btn-danger btn-sm del-ar-btn"   data-id="${doc.id}"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  });
+}
+
+// ── EVENTS ────────────────────────────────────
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function buildDateText(mode, start, end, month, year, custom){
+  if(mode==='exact'){
+    if(start&&end&&start!==end){
+      const s=new Date(start), e=new Date(end);
+      if(s.getMonth()===e.getMonth()&&s.getFullYear()===e.getFullYear())
+        return `${s.getDate()}–${e.getDate()} ${MONTH_NAMES[s.getMonth()]} ${s.getFullYear()}`;
+      return `${s.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} – ${e.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}`;
+    }
+    if(start) return new Date(start).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+    return '—';
+  }
+  if(mode==='month') return (month&&year)?`${MONTH_NAMES[parseInt(month)-1]} ${year}`:year||'—';
+  if(mode==='year')  return year||'—';
+  if(mode==='custom') return custom||'—';
+  return '—';
+}
+
+function evTs(ev){
+  if(ev.startDate) return new Date(ev.startDate).getTime();
+  if(ev.dateYear&&ev.dateMonth) return new Date(`${ev.dateYear}-${String(ev.dateMonth).padStart(2,'0')}-01`).getTime();
+  if(ev.dateYear) return new Date(`${ev.dateYear}-01-01`).getTime();
+  return 0;
+}
+function evEndTs(ev){
+  if(ev.endDate) return new Date(ev.endDate).getTime();
+  if(ev.dateYear&&ev.dateMonth) return new Date(`${ev.dateYear}-${String(ev.dateMonth).padStart(2,'0')}-28`).getTime();
+  if(ev.dateYear) return new Date(`${ev.dateYear}-12-31`).getTime();
+  return 0;
+}
+function deriveStatus(ev){
+  const now=Date.now(), end=evEndTs(ev), start=evTs(ev);
+  if(end&&end+86400000<now) return 'completed';
+  if(start&&start<=now&&(!end||end+86400000>=now)) return 'live';
+  return 'upcoming';
+}
+
+let allEventsCache = [];
+
+function loadEvents(){
+  const tryLoad = (q)=>{
+    q.onSnapshot(snap=>{
+      allEventsCache = snap.docs.map(d=>({id:d.id,...d.data()}));
+      renderEventsGrid();
+    }, ()=>{
+      db.collection('events').onSnapshot(snap=>{
+        allEventsCache = snap.docs.map(d=>({id:d.id,...d.data()}));
+        allEventsCache.sort((a,b)=>evTs(b)-evTs(a));
+        renderEventsGrid();
+      });
+    });
+  };
+  try{ tryLoad(db.collection('events').orderBy('createdAt','desc')); }
+  catch(e){ db.collection('events').onSnapshot(snap=>{allEventsCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderEventsGrid();}); }
+}
+
+function evImgHTML(ev){
+  if(ev.imageUrl&&ev.imageUrl.trim()){
+    return `<img class="event-admin-img" src="${esc(ev.imageUrl)}" alt="${esc(ev.title)}"
+      onerror="this.outerHTML='<div class=event-admin-img-placeholder><i class=\\'fas fa-calendar-alt\\'></i></div>'">`;
+  }
+  return `<div class="event-admin-img-placeholder"><i class="fas fa-calendar-alt"></i></div>`;
+}
+
+function renderEventsGrid(){
+  const grid = get('eventsAdminGrid'); if(!grid) return;
+  if(!allEventsCache.length){
+    grid.innerHTML='<p style="color:var(--muted);text-align:center;padding:2rem;">No events yet. Click "Add Event".</p>';
+    return;
+  }
+  const statusColors = {
+    upcoming:'color:var(--green)',
+    live:'color:var(--red)',
+    completed:'color:var(--muted)'
+  };
+  const statusLabel = {upcoming:'● Upcoming',live:'🔴 Live',completed:'✓ Completed'};
+  grid.innerHTML = allEventsCache.map(ev=>{
+    const s = deriveStatus(ev);
+    const tags = (ev.tags||[]).map(t=>`<span class="badge badge-blue" style="font-size:.65rem;">${esc(t)}</span>`).join(' ');
+    return `<div class="event-admin-card">
+      ${evImgHTML(ev)}
+      <div class="event-admin-body">
+        <div class="event-admin-title">${esc(ev.title||'—')}</div>
+        <div class="event-admin-meta">
+          <span style="${statusColors[s]||''};font-weight:600;font-size:.72rem;">${statusLabel[s]||s}</span>
+          ${ev.featured?'<span class="badge badge-gold" style="font-size:.62rem;margin-left:.3rem;">★ Featured</span>':''}
+        </div>
+        <div class="event-admin-meta" style="margin-top:.25rem;">${esc(ev.dateText||ev.startDate||'No date')}</div>
+        ${ev.location?`<div class="event-admin-meta"><i class="fas fa-map-marker-alt" style="color:var(--blue-400);margin-right:.3rem;"></i>${esc(ev.location)}</div>`:''}
+        ${tags?`<div style="margin-top:.4rem;">${tags}</div>`:''}
+      </div>
+      <div class="event-admin-actions">
+        <button class="btn btn-ghost btn-sm edit-event-btn" data-id="${ev.id}"><i class="fas fa-edit"></i> Edit</button>
+        <button class="btn btn-danger btn-sm del-event-btn" data-id="${ev.id}"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Date mode UI sync
+function syncDateMode(){
+  const mode = (get('evDateMode')||{}).value||'exact';
+  ['exact','month','year','custom'].forEach(m=>{
+    const el = get('dm-'+m);
+    if(el) el.classList.toggle('active', m===mode);
+  });
+}
+
+const edm = get('evDateMode');
+if(edm) edm.addEventListener('change', syncDateMode);
+
+// Event modal
+function clearEventModal(){
+  if(get('eventDocId')) get('eventDocId').value='';
+  if(get('eventModalTitle')) get('eventModalTitle').textContent='Add Event';
+  ['evTitle','evStart','evEnd','evLocation','evPartner','evDesc','evTags','evRegLink','evImg'].forEach(id=>{
+    if(get(id)) get(id).value='';
+  });
+  if(get('evDateMode')) get('evDateMode').value='exact';
+  if(get('evMonth')) get('evMonth').value='';
+  if(get('evMonthYear')) get('evMonthYear').value='';
+  if(get('evYearOnly')) get('evYearOnly').value='';
+  if(get('evCustomDate')) get('evCustomDate').value='';
+  if(get('evFeatured')) get('evFeatured').checked=false;
+  syncDateMode();
+}
+
+const oem = get('openEventModal'), cem = get('closeEventModal'), sem = get('saveEventBtn');
+if(oem) oem.addEventListener('click',()=>{ clearEventModal(); get('eventModal').classList.add('open'); });
+if(cem) cem.addEventListener('click',()=>get('eventModal').classList.remove('open'));
+if(sem) sem.addEventListener('click',async()=>{
+  const title = (get('evTitle')||{}).value?.trim();
+  if(!title){ toast('Title is required','err'); return; }
+  const mode     = (get('evDateMode')||{}).value||'exact';
+  const evStart  = (get('evStart')||{}).value;
+  const evEnd    = (get('evEnd')||{}).value;
+  const evMonth  = (get('evMonth')||{}).value;
+  const evMYear  = (get('evMonthYear')||{}).value;
+  const evYOnly  = (get('evYearOnly')||{}).value;
+  const evCustom = (get('evCustomDate')||{}).value?.trim();
+  if(mode==='exact'&&!evStart){ toast('Start date required for Exact mode','err'); return; }
+  if(mode==='month'&&(!evMonth||!evMYear)){ toast('Month and year required','err'); return; }
+  if(mode==='year'&&!evYOnly){ toast('Year required','err'); return; }
+  if(mode==='custom'&&!evCustom){ toast('Custom date text required','err'); return; }
+  const tags = ((get('evTags')||{}).value||'').split(',').map(t=>t.trim()).filter(Boolean);
+  const dateText = buildDateText(mode, evStart, evEnd, evMonth, evMYear||evYOnly, evCustom);
+  const data = {
+    title, dateMode:mode, dateText,
+    startDate  : mode==='exact'?(evStart||null):null,
+    endDate    : mode==='exact'?(evEnd||null):null,
+    dateMonth  : mode==='month'?(parseInt(evMonth)||null):null,
+    dateYear   : mode==='month'?(parseInt(evMYear)||null):(mode==='year'?(parseInt(evYOnly)||null):null),
+    customDateText: mode==='custom'?evCustom:null,
+    location   : (get('evLocation')||{}).value?.trim()||null,
+    partner    : (get('evPartner')||{}).value?.trim()||null,
+    description: (get('evDesc')||{}).value?.trim()||null,
+    tags,
+    registerLink: (get('evRegLink')||{}).value?.trim()||null,
+    imageUrl   : (get('evImg')||{}).value?.trim()||null,
+    featured   : (get('evFeatured')||{}).checked||false,
+    updatedAt  : firebase.firestore.FieldValue.serverTimestamp()
+  };
+  const docId = (get('eventDocId')||{}).value;
+  sem.disabled=true; sem.textContent='Saving…';
+  try{
+    if(docId){ await db.collection('events').doc(docId).update(data); toast('Event updated','ok'); await audit('Update Event',title); }
+    else{ data.createdAt=firebase.firestore.FieldValue.serverTimestamp(); await db.collection('events').add(data); toast('Event added','ok'); await audit('Add Event',title); }
+    get('eventModal').classList.remove('open');
+  }catch(e){ toast('Error: '+e.message,'err'); }
+  sem.disabled=false; sem.innerHTML='<i class="fas fa-save"></i> Save Event';
+});
+
+// ── WALL OF FAME ──────────────────────────────
+function loadWof(){
+  const wcf = get('wofCatFilter');
+  if(wcf) wcf.addEventListener('change', renderWof);
+  db.collection('walloffame').onSnapshot(snap=>{
+    window._wofDocs = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderWof();
+  });
+}
+function renderWof(){
+  const tbody = get('wofTbody'); if(!tbody) return;
+  const cat = (get('wofCatFilter')||{}).value||'all';
+  let docs = (window._wofDocs||[]);
+  if(cat!=='all') docs = docs.filter(d=>d.category===cat);
+  if(!docs.length){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No entries yet.</td></tr>'; return; }
+  const catBadge = {
+    academic:'<span class="badge badge-blue">Academic</span>',
+    event:'<span class="badge badge-gold">Event</span>',
+    contributor:'<span class="badge badge-green">Contributor</span>',
+    community:'<span class="badge badge-muted">Honour</span>'
+  };
+  tbody.innerHTML = docs.map(d=>`<tr>
+    <td><strong>${esc(d.name||'—')}</strong></td>
+    <td>${catBadge[d.category]||d.category}</td>
+    <td>${esc(d.cgpa||d.prize||'—')}</td>
+    <td>${esc(d.course||d.organisation||d.org||'—')}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-ghost btn-sm edit-wof-btn" data-id="${d.id}"><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm del-wof-btn" data-id="${d.id}"><i class="fas fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+const owm=get('openWofModal'), cwm=get('closeWofModal'), swb=get('saveWofBtn');
+if(owm) owm.addEventListener('click',()=>{
+  ['wofDocId','wofName','wofCgpa','wofCourse','wofDesc','wofPhoto','wofYear'].forEach(id=>{if(get(id))get(id).value='';});
+  if(get('wofModalTitle')) get('wofModalTitle').textContent='Add Wall of Fame Entry';
+  if(get('wofCategory')) get('wofCategory').value='academic';
+  get('wofModal').classList.add('open');
+});
+if(cwm) cwm.addEventListener('click',()=>get('wofModal').classList.remove('open'));
+if(swb) swb.addEventListener('click',async()=>{
+  const name=(get('wofName')||{}).value?.trim();
+  if(!name){ toast('Name/Title required','err'); return; }
+  const cgpaRaw=(get('wofCgpa')||{}).value?.trim();
+  const data={
+    name, category:(get('wofCategory')||{}).value||'academic',
+    cgpa:cgpaRaw||null, prize:cgpaRaw||null,
+    course:(get('wofCourse')||{}).value?.trim()||null,
+    organisation:(get('wofCourse')||{}).value?.trim()||null,
+    description:(get('wofDesc')||{}).value?.trim()||null,
+    quote:(get('wofDesc')||{}).value?.trim()||null,
+    photo:(get('wofPhoto')||{}).value?.trim()||null,
+    year:(get('wofYear')||{}).value?.trim()||null,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+  const docId=(get('wofDocId')||{}).value;
+  try{
+    if(docId){ await db.collection('walloffame').doc(docId).update(data); toast('Entry updated','ok'); }
+    else{ data.createdAt=firebase.firestore.FieldValue.serverTimestamp(); await db.collection('walloffame').add(data); toast('Entry added','ok'); await audit('Add WoF',name); }
+    get('wofModal').classList.remove('open');
+  }catch(e){ toast(e.message,'err'); }
+});
+
+// ── FAQs ──────────────────────────────────────
+function loadFaqs(){
+  db.collection('faqs').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody=get('faqTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="4">No FAQs yet.</td></tr>'; return; }
+    tbody.innerHTML=snap.docs.map(doc=>{const f=doc.data();return`<tr>
+      <td>${esc(f.question||'')}</td><td>${esc(f.answer||'')}</td>
+      <td>${esc(f.askedBy||'Admin')}</td>
+      <td><button class="btn btn-danger btn-sm del-faq-btn" data-id="${doc.id}"><i class="fas fa-trash"></i></button></td>
+    </tr>`;}).join('');
+  });
+}
+const aff = get('addFaqForm');
+if(aff) aff.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=(get('faqQuestion')||{}).value?.trim(), a=(get('faqAnswer')||{}).value?.trim();
+  if(!q||!a){ toast('Fill both fields','err'); return; }
+  try{
+    await db.collection('faqs').add({question:q,answer:a,askedBy:currentUserName,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    e.target.reset(); toast('FAQ added','ok'); await audit('Add FAQ',q);
+  }catch(err){ toast(err.message,'err'); }
+});
+
+// ── CONTRIBUTIONS ─────────────────────────────
+function loadContributions(){
+  db.collection('contributions').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody=get('contributionsTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No contributions.</td></tr>'; return; }
+    tbody.innerHTML=snap.docs.map(doc=>{const c=doc.data();return`<tr>
+      <td>${esc(c.title||'N/A')}</td><td>${esc(c.details||'N/A')}</td><td>${esc(c.name||'N/A')}</td>
+      <td>${c.fileURL?`<a href="${esc(c.fileURL)}" target="_blank" style="color:var(--blue-500);">View</a>`:'No file'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-success btn-sm approve-contrib-btn" data-id="${doc.id}"><i class="fas fa-check"></i></button>
+        <button class="btn btn-danger btn-sm del-contrib-btn" data-id="${doc.id}"><i class="fas fa-times"></i></button>
+      </td>
+    </tr>`;}).join('');
+  });
+}
+
+// ── PROJECTS ──────────────────────────────────
+function loadProjects(){
+  db.collection('projects').orderBy('createdAt','desc').onSnapshot(snap=>{
+    const tbody=get('projectsTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="5">No projects.</td></tr>'; return; }
+    tbody.innerHTML=snap.docs.map(doc=>{const p=doc.data();return`<tr>
+      <td>${esc(p.title||'')}</td>
+      <td style="max-width:170px;">${esc((p.description||'').slice(0,80))}</td>
+      <td>${esc(p.ownerName||'')}</td>
+      <td>${(p.requiredSkills||[]).map(s=>`<span class="badge badge-blue">${esc(s)}</span>`).join(' ')}</td>
+      <td><button class="btn btn-danger btn-sm del-proj-btn" data-id="${doc.id}"><i class="fas fa-trash"></i></button></td>
+    </tr>`;}).join('');
+  });
+}
+
+// ── AUDIT ─────────────────────────────────────
+function loadAudit(){
+  db.collection('auditLogs').orderBy('timestamp','desc').limit(200).onSnapshot(snap=>{
+    const tbody=get('auditTbody'); if(!tbody) return;
+    if(snap.empty){ tbody.innerHTML='<tr class="empty-row"><td colspan="6">No logs.</td></tr>'; return; }
+    tbody.innerHTML=snap.docs.map(doc=>{const l=doc.data();return`<tr>
+      <td><input type="checkbox" class="audit-cb" data-id="${doc.id}"></td>
+      <td style="white-space:nowrap;font-size:.73rem;">${l.timestamp?.toDate?l.timestamp.toDate().toLocaleString():''}</td>
+      <td>${esc(l.userName||'')}</td>
+      <td>${esc(l.actionType||'')}</td>
+      <td style="max-width:190px;font-size:.78rem;color:var(--muted);">${esc(l.details||'')}</td>
+      <td><button class="btn btn-danger btn-sm del-audit-btn" data-id="${doc.id}"><i class="fas fa-trash"></i></button></td>
+    </tr>`;}).join('');
+  });
+}
+const daa=get('deleteAllAudit'), dsa=get('deleteSelectedAudit'), saa=get('selectAllAudit');
+if(daa) daa.addEventListener('click',async()=>{
+  if(!confirm('Delete ALL audit logs?')) return;
+  const snap=await db.collection('auditLogs').get();
+  const b=db.batch(); snap.docs.forEach(d=>b.delete(d.ref)); await b.commit(); toast('All logs deleted','ok');
+});
+if(dsa) dsa.addEventListener('click',async()=>{
+  const checked=[...document.querySelectorAll('.audit-cb:checked')];
+  if(!checked.length){ toast('Nothing selected','info'); return; }
+  const b=db.batch(); checked.forEach(c=>b.delete(db.collection('auditLogs').doc(c.dataset.id)));
+  await b.commit(); toast('Selected deleted','ok');
+});
+if(saa) saa.addEventListener('change',function(){ document.querySelectorAll('.audit-cb').forEach(c=>c.checked=this.checked); });
+
+// ── NOTIFICATIONS ─────────────────────────────
+const nf = get('notifForm');
+if(nf) nf.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=(get('notifMsg')||{}).value?.trim(), uid=(get('notifUid')||{}).value?.trim();
+  if(!msg){ toast('Message required','err'); return; }
+  try{
+    await db.collection('notifications').add({to:uid||'all',message:msg,timestamp:firebase.firestore.FieldValue.serverTimestamp()});
+    e.target.reset(); toast('Notification sent','ok'); await audit('Send Notification',msg.slice(0,60));
+  }catch(err){ toast(err.message,'err'); }
+});
+
+// ────────────────────────────────────────────
+// ── MASTER CLICK HANDLER ─────────────────────
+// ────────────────────────────────────────────
+document.getElementById('mainContent').addEventListener('click',async e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const id  = btn.dataset.id || btn.dataset.uid;
+  const row = btn.closest('tr');
+
+  // ── Users ──
+  if(btn.classList.contains('save-user-btn')){
+    const data={name:row.querySelector('.eu-name').value,phone:row.querySelector('.eu-phone').value,course:row.querySelector('.eu-course').value,college:row.querySelector('.eu-college').value,year:row.querySelector('.eu-year').value,role:row.querySelector('.eu-role').value};
+    try{ await db.collection('users').doc(id).update(data); toast('User saved','ok'); await audit('Update User',`${data.name}→${data.role}`); }catch(err){ toast(err.message,'err'); }
+    return;
+  }
+  if(btn.classList.contains('del-user-btn')){
+    if(id===OWNER_UID){ toast('Cannot delete primary admin','err'); return; }
+    if(!confirm('Delete this user?')) return;
+    try{ await db.collection('users').doc(id).delete(); toast('Deleted','ok'); await audit('Delete User',id); }catch(err){ toast(err.message,'err'); }
+    return;
+  }
+
+  // ── Queries ──
+  if(btn.classList.contains('save-query-btn')){
+    const ans=row.querySelector('.qans').value.trim();
+    try{ await db.collection('communityQueries').doc(id).update({answer:ans}); toast('Answer saved','ok'); }catch(err){ toast(err.message,'err'); }
+    return;
+  }
+  if(btn.classList.contains('approve-faq-btn')){
+    const qDoc=await db.collection('communityQueries').doc(id).get(); const q=qDoc.data();
+    const ans=q.answer||row.querySelector('.qans').value.trim();
+    if(!ans){ toast('Add an answer first','err'); return; }
+    await db.collection('communityQueries').doc(id).update({answer:ans});
+    await db.collection('faqs').add({question:q.query||q.question||'',answer:ans,askedBy:q.name||'User',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    toast('Approved as FAQ','ok'); await audit('Approve as FAQ',q.query||q.question||'');
+    return;
+  }
+  if(btn.classList.contains('del-query-btn')){
+    if(!confirm('Delete?')) return;
+    await db.collection('communityQueries').doc(id).delete(); toast('Deleted','ok'); return;
+  }
+
+  // ── Q&A ──
+  if(btn.classList.contains('save-qa-btn')){
+    const ans=row.querySelector('.qaans').value.trim();
+    try{ await db.collection('qna').doc(id).update({answer:ans}); toast('Saved','ok'); }catch(err){ toast(err.message,'err'); }
+    return;
+  }
+  if(btn.classList.contains('del-qa-btn')){
+    if(!confirm('Delete?')) return;
+    const replies=await db.collection('qna').doc(id).collection('replies').get();
+    const b=db.batch(); replies.forEach(d=>b.delete(d.ref)); b.delete(db.collection('qna').doc(id));
+    await b.commit(); toast('Deleted','ok'); return;
+  }
+
+  // ── Forum ──
+  if(btn.classList.contains('forum-approve')){
+    await db.collection('posts').doc(id).update({flagged:false,moderationStatus:'approved_manually'}); toast('Approved','ok'); return;
+  }
+  if(btn.classList.contains('forum-flag')){
+    await db.collection('posts').doc(id).update({flagged:true,moderationStatus:'flagged_manually'}); toast('Flagged','ok'); return;
+  }
+  if(btn.classList.contains('forum-del')){
+    if(!confirm('Delete post?')) return;
+    const ref=db.collection('posts').doc(id);
+    const rs=await ref.collection('replies').get(); const b=db.batch();
+    rs.forEach(d=>b.delete(d.ref)); b.delete(ref); await b.commit(); toast('Deleted','ok'); return;
+  }
+
+  // ── Contact ──
+  if(btn.classList.contains('save-inq-btn')){
+    const reply=row.querySelector('.ireply').value.trim();
+    await db.collection('inquiries').doc(id).update({reply}); toast('Reply saved','ok'); return;
+  }
+  if(btn.classList.contains('del-inq-btn')){
+    if(!confirm('Delete?')) return;
+    await db.collection('inquiries').doc(id).delete(); toast('Deleted','ok'); return;
+  }
+
+  // ── Announcements ──
+  if(btn.classList.contains('toggle-ann-btn')){
+    const isActive = btn.dataset.active==='true';
+    await db.collection('announcements').doc(id).update({active:!isActive});
+    toast(isActive?'Deactivated':'Activated','ok'); return;
+  }
+  if(btn.classList.contains('del-ann-btn')){
+    if(!confirm('Delete announcement?')) return;
+    await db.collection('announcements').doc(id).delete(); toast('Deleted','ok'); return;
+  }
+  if(btn.classList.contains('edit-ann-btn')){
+    const doc=(window._annDocs||[]).find(d=>d.id===id); if(!doc) return;
+    if(get('annDocId')) get('annDocId').value=id;
+    if(get('annModalTitle')) get('annModalTitle').textContent='Edit Announcement';
+    if(get('ann-title')) get('ann-title').value=doc.title||'';
+    if(get('ann-msg')) get('ann-msg').value=doc.message||'';
+    if(get('ann-img')) get('ann-img').value=doc.imageUrl||'';
+    if(get('ann-btn-text')) get('ann-btn-text').value=doc.btnText||'';
+    if(get('ann-btn-link')) get('ann-btn-link').value=doc.btnLink||'';
+    if(get('ann-type')) get('ann-type').value=doc.type||'info';
+    if(get('ann-expiry')) get('ann-expiry').value=doc.expiry||'';
+    if(get('ann-active')) get('ann-active').checked=!!doc.active;
+    get('annModal').classList.add('open'); return;
+  }
+
+  // ── Pending Resources ──
+  if(btn.classList.contains('approve-res-btn')){
+    if(!confirm('Approve resource?')) return;
+    btn.disabled=true; btn.textContent='…';
+    try{ await db.collection('resources').doc(id).update({status:'approved'}); toast('Approved','ok'); await audit('Approve Resource',id); }
+    catch(err){ toast(err.message,'err'); btn.disabled=false; } return;
+  }
+  if(btn.classList.contains('reject-res-btn')){
+    if(!confirm('Reject resource?')) return;
+    try{ await db.collection('resources').doc(id).update({status:'rejected'}); toast('Rejected','ok'); await audit('Reject Resource',id); }
+    catch(err){ toast(err.message,'err'); } return;
+  }
+
+  // ── Approved Resources ──
+  if(btn.classList.contains('save-ar-btn')){
+    const title=row.querySelector('.ar-title').value.trim(), link=row.querySelector('.ar-link').value.trim();
+    await db.collection('resources').doc(id).update({title,link}); toast('Updated','ok'); return;
+  }
+  if(btn.classList.contains('del-ar-btn')){
+    if(!confirm('Permanently delete?')) return;
+    await db.collection('resources').doc(id).delete(); toast('Deleted','ok'); await audit('Delete Resource',id); return;
+  }
+
+  // ── Events ──
+  if(btn.classList.contains('edit-event-btn')){
+    const ev=allEventsCache.find(x=>x.id===id); if(!ev) return;
+    clearEventModal();
+    if(get('eventDocId')) get('eventDocId').value=id;
+    if(get('eventModalTitle')) get('eventModalTitle').textContent='Edit Event';
+    if(get('evTitle')) get('evTitle').value=ev.title||'';
+    if(get('evLocation')) get('evLocation').value=ev.location||'';
+    if(get('evPartner')) get('evPartner').value=ev.partner||'';
+    if(get('evDesc')) get('evDesc').value=ev.description||'';
+    if(get('evTags')) get('evTags').value=(ev.tags||[]).join(', ');
+    if(get('evRegLink')) get('evRegLink').value=ev.registerLink||'';
+    if(get('evImg')) get('evImg').value=ev.imageUrl||'';
+    if(get('evFeatured')) get('evFeatured').checked=!!ev.featured;
+    const mode=ev.dateMode||'exact';
+    if(get('evDateMode')) get('evDateMode').value=mode;
+    if(mode==='exact'){
+      if(get('evStart')) get('evStart').value=ev.startDate||'';
+      if(get('evEnd')) get('evEnd').value=ev.endDate||'';
+    } else if(mode==='month'){
+      if(get('evMonth')) get('evMonth').value=ev.dateMonth||'';
+      if(get('evMonthYear')) get('evMonthYear').value=ev.dateYear||'';
+    } else if(mode==='year'){
+      if(get('evYearOnly')) get('evYearOnly').value=ev.dateYear||'';
+    } else if(mode==='custom'){
+      if(get('evCustomDate')) get('evCustomDate').value=ev.customDateText||ev.dateText||'';
+    }
+    syncDateMode();
+    get('eventModal').classList.add('open'); return;
+  }
+  if(btn.classList.contains('del-event-btn')){
+    if(!confirm('Delete event?')) return;
+    await db.collection('events').doc(id).delete(); toast('Event deleted','ok'); await audit('Delete Event',id); return;
+  }
+
+  // ── Wall of Fame ──
+  if(btn.classList.contains('edit-wof-btn')){
+    const doc=(window._wofDocs||[]).find(d=>d.id===id); if(!doc) return;
+    if(get('wofDocId')) get('wofDocId').value=id;
+    if(get('wofModalTitle')) get('wofModalTitle').textContent='Edit Entry';
+    if(get('wofCategory')) get('wofCategory').value=doc.category||'academic';
+    if(get('wofName')) get('wofName').value=doc.name||'';
+    if(get('wofCgpa')) get('wofCgpa').value=doc.cgpa||doc.prize||'';
+    if(get('wofCourse')) get('wofCourse').value=doc.course||doc.organisation||'';
+    if(get('wofDesc')) get('wofDesc').value=doc.description||doc.quote||'';
+    if(get('wofPhoto')) get('wofPhoto').value=doc.photo||'';
+    if(get('wofYear')) get('wofYear').value=doc.year||'';
+    get('wofModal').classList.add('open'); return;
+  }
+  if(btn.classList.contains('del-wof-btn')){
+    if(!confirm('Delete entry?')) return;
+    await db.collection('walloffame').doc(id).delete(); toast('Deleted','ok'); return;
+  }
+
+  // ── Contributions ──
+  if(btn.classList.contains('approve-contrib-btn')){
+    const snap=await db.collection('contributions').doc(id).get(); const c=snap.data();
+    await db.collection('resources').add({title:c.title||'Contribution',link:c.fileURL||'#',type:'Contribution',uploaderName:c.name||'N/A',status:'approved',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await db.collection('contributions').doc(id).delete(); toast('Approved','ok'); return;
+  }
+  if(btn.classList.contains('del-contrib-btn')){
+    if(!confirm('Reject?')) return;
+    await db.collection('contributions').doc(id).delete(); toast('Rejected','ok'); return;
+  }
+
+  // ── Projects ──
+  if(btn.classList.contains('del-proj-btn')){
+    if(!confirm('Delete project?')) return;
+    const ref=db.collection('projects').doc(id);
+    const apps=await ref.collection('applications').get(); const b=db.batch();
+    apps.forEach(d=>b.delete(d.ref)); b.delete(ref); await b.commit(); toast('Deleted','ok'); return;
+  }
+
+  // ── Audit ──
+  if(btn.classList.contains('del-audit-btn')){
+    await db.collection('auditLogs').doc(id).delete(); toast('Log deleted','ok'); return;
+  }
+
+  // ── FAQ ──
+  if(btn.classList.contains('del-faq-btn')){
+    if(!confirm('Delete FAQ?')) return;
+    await db.collection('faqs').doc(id).delete(); toast('Deleted','ok'); return;
+  }
+});
+</script>
+</body>
+</html>

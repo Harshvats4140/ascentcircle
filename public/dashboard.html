@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+      <span>The Ascent Circle</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <button class="sidebar-link active" data-target="overview"><i class="fas fa-home"></i><span>Overview</span></button>
+      <button class="sidebar-link" data-target="analytics"><i class="fas fa-chart-bar"></i><span>My Analytics</span></button>
+      <button class="sidebar-link" data-target="qna"><i class="fas fa-question-circle"></i><span>Q&A Board</span></button>
+      <button class="sidebar-link" data-target="contribution"><i class="fas fa-hands-helping"></i><span>My Contribution</span></button>
+      <button class="sidebar-link" data-target="queries-history"><i class="fas fa-history"></i><span>Queries History</span></button>
+      <button class="sidebar-link" data-target="settings"><i class="fas fa-user-cog"></i><span>Account Settings</span></button>
+
+      <hr class="sidebar-divider">
+      <div class="sidebar-section-label">Community</div>
+      <a href="notes.html" class="sidebar-link"><i class="fas fa-sticky-note"></i><span>Notes Library</span></a>
+      <a href="forum.html" class="sidebar-link"><i class="fas fa-comments"></i><span>Discussion Hub</span></a>
+      <a href="project.html" class="sidebar-link"><i class="fas fa-project-diagram"></i><span>Project Incubator</span></a>
+      <a href="walloffame.html" class="sidebar-link"><i class="fas fa-trophy"></i><span>Wall of Fame</span></a>
+    </nav>
+
+    <div class="sidebar-profile">
+      <img src="assets/images/avatar.jpg" alt="User Avatar" id="user-avatar" class="sidebar-avatar">
+      <div>
+        <span class="profile-name" id="sidebar-user-name">Member</span>
+        <span class="role-badge role-user" id="sidebar-user-role">User</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-link" id="logout-btn" style="color:#c0392b;">
+        <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─── -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <div>
+          <div class="topbar-title" id="topbar-title">Overview</div>
+          <div class="topbar-sub" id="welcome-message">Loading…</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" id="notifBell" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <span class="notif-dot" id="notifDot"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+
+      <!-- Notice Banner -->
+      <div class="notice-banner">
+        <i class="fas fa-eye"></i>
+        <span>Our team continuously monitors community activity. The most active members will be highlighted on our website as recognition of their valuable contributions. Stay active and make your mark!</span>
+      </div>
+
+      <!-- ─── OVERVIEW ─── -->
+      <div class="dash-pane active" id="pane-overview">
+        <div class="overview-stats">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-hands-helping"></i></div>
+            <div><div class="stat-num" id="ov-contributions">0</div><div class="stat-label">Contributions</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon gold"><i class="fas fa-question"></i></div>
+            <div><div class="stat-num" id="ov-questions">0</div><div class="stat-label">Questions Asked</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-reply"></i></div>
+            <div><div class="stat-num" id="ov-answers">0</div><div class="stat-label">Answers Given</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon navy"><i class="fas fa-bolt"></i></div>
+            <div><div class="stat-num" id="ov-activeness">0</div><div class="stat-label">Activity Points</div></div>
+          </div>
+        </div>
+
+        <!-- Notes Shortcut -->
+        <a href="notes.html" class="notes-shortcut">
+          <div class="notes-sc-icon"><i class="fas fa-book-open"></i></div>
+          <div>
+            <div class="notes-sc-title">Notes Library</div>
+            <div class="notes-sc-sub">Access curated notes, past papers, lab manuals and more</div>
+          </div>
+          <i class="fas fa-arrow-right notes-sc-arrow"></i>
+        </a>
+
+        <div class="two-col">
+          <!-- WhatsApp -->
+          <div class="wa-card">
+            <i class="fab fa-whatsapp wa-icon"></i>
+            <div>
+              <div class="wa-title" id="whatsapp-group-title">Your WhatsApp Group</div>
+              <div class="wa-sub">Connect with your peers and stay updated</div>
+              <a href="#" id="whatsapp-group-link" target="_blank" class="wa-btn">
+                <i class="fab fa-whatsapp"></i> Join Now
+              </a>
+            </div>
+          </div>
+
+          <!-- Leaderboard -->
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Top Contributors</div>
+                <div class="card-sub">Reply, contribute and stay active to climb</div>
+              </div>
+              <i class="fas fa-trophy" style="color:var(--gold);font-size:1.4rem;"></i>
+            </div>
+            <ul class="leaderboard-list" id="leaderboard-list">
+              <li class="leaderboard-item" style="color:var(--muted);font-size:0.88rem;">Loading…</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── ANALYTICS ─── -->
+      <div class="dash-pane" id="pane-analytics">
+        <div class="card-header" style="margin-bottom:1.5rem;">
+          <div class="card-title">My Dashboard Analytics</div>
+        </div>
+        <div class="analytics-grid">
+          <div class="analytics-card"><div class="analytics-num" id="analytics-contributions">0</div><div class="analytics-label">Contributions</div></div>
+          <div class="analytics-card"><div class="analytics-num" id="analytics-questions">0</div><div class="analytics-label">Questions Asked</div></div>
+          <div class="analytics-card"><div class="analytics-num" id="analytics-answers">0</div><div class="analytics-label">Answers Given</div></div>
+          <div class="analytics-card"><div class="analytics-num" id="analytics-activeness">0</div><div class="analytics-label">Activeness Points</div></div>
+        </div>
+      </div>
+
+      <!-- ─── Q&A BOARD ─── -->
+      <div class="dash-pane" id="pane-qna">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Community Q&A Board</div>
+              <div class="card-sub">Ask general questions and get answers from peers</div>
+            </div>
+          </div>
+          <div class="qna-notice">
+            <i class="fas fa-info-circle" style="color:var(--blue-400);"></i>
+            Only general questions here. For open discussions, use the
+            <a href="forum.html" style="color:var(--blue-500);font-weight:600;">Discussion Forum</a>.
+          </div>
+          <form class="qna-form" id="qna-form">
+            <input type="text" class="qna-input" id="qna-question" placeholder="Ask a general question…" required>
+            <button type="submit" class="qna-submit-btn" title="Submit"><i class="fas fa-paper-plane"></i></button>
+          </form>
+          <ul class="qna-list" id="qna-list"></ul>
+        </div>
+      </div>
+
+
+
+      <!-- ─── CONTRIBUTION ─── -->
+      <div class="dash-pane" id="pane-contribution">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Contribute to The Ascent Circle</div>
+          </div>
+          <div class="contrib-info">
+            <strong>What can you provide?</strong><br>
+            Notes, past papers, assignments, lab manuals, project reports · Mentoring or organizing workshops · Useful links, guides, or anything that helps the community!
+          </div>
+          <form id="contribution-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" id="contributor-name" required>
+              </div>
+              <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="contributor-phone" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Describe what you can provide</label>
+              <textarea id="contribution-details" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary btn-full"><i class="fas fa-paper-plane"></i> Submit Contribution</button>
+            <div id="contribution-status" class="form-message"></div>
+          </form>
+          <p style="margin-top:1rem;font-size:0.85rem;color:var(--green);">
+            <i class="fas fa-check-circle"></i> Thank you! Our team will contact you soon to coordinate your contribution.
+          </p>
+        </div>
+      </div>
+
+      <!-- ─── QUERIES HISTORY ─── -->
+      <div class="dash-pane" id="pane-queries-history">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Q&A Board History</div>
+            </div>
+            <div id="qna-queries-history-list" style="min-height:60px;color:var(--muted);font-size:0.88rem;">Loading…</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Community Queries</div>
+            </div>
+            <div id="community-queries-history-list" style="min-height:60px;color:var(--muted);font-size:0.88rem;">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SETTINGS ─── -->
+      <div class="dash-pane" id="pane-settings">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Update Contact Info</div></div>
+            <form id="info-update-form">
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="setting-email" required>
+              </div>
+              <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="setting-phone" required>
+              </div>
+              <div class="form-group">
+                <label>Course / Major</label>
+                <select id="setting-course" required>
+                  <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                  <option value="Information Technology">Information Technology</option>
+                  <option value="Electronics & Communication">Electronics & Communication</option>
+                  <option value="Mechanical Engineering">Mechanical Engineering</option>
+                  <option value="Civil Engineering">Civil Engineering</option>
+                  <option value="Electrical Engineering">Electrical Engineering</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary btn-full"><i class="fas fa-save"></i> Save Changes</button>
+              <div id="profile-status" class="form-message"></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Account Info</div></div>
+            <div style="font-size:0.88rem;color:var(--muted);line-height:2;">
+              <div><strong style="color:var(--text);">Name:</strong> <span id="info-name">—</span></div>
+              <div><strong style="color:var(--text);">Email:</strong> <span id="info-email">—</span></div>
+              <div><strong style="color:var(--text);">Phone:</strong> <span id="info-phone">—</span></div>
+              <div><strong style="color:var(--text);">Course:</strong> <span id="info-course">—</span></div>
+              <div><strong style="color:var(--text);">College:</strong> <span id="info-college">—</span></div>
+              <div><strong style="color:var(--text);">Year:</strong> <span id="info-year">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main -->
+
+  <!-- ─── NOTIFICATION PANEL ─── -->
+  <div class="notif-overlay" id="notifOverlay"></div>
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-panel-header">
+      <span class="notif-panel-title">Notifications</span>
+      <button class="notif-close-btn" id="notifClose"><i class="fas fa-times"></i></button>
+    </div>
+    <ul class="notif-list" id="notification-list">
+      <li class="notif-empty">No notifications yet</li>
+    </ul>
+  </div>
+
+  <!-- ─── FIREBASE ─── -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQs — The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/faq.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+      <span>The Ascent Circle</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="team.html">Team</a></li>
+      <li><a href="walloffame.html">Wall of Fame</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li class="nav-cta" id="nav-auth-btn"></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle">&#9776;</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-badge"><i class="fas fa-question-circle"></i> Knowledge Base</span>
+  <h1 class="hero-title">Frequently Asked <em>Questions</em></h1>
+  <p class="hero-sub">Find answers to the most common questions from our community. Can't find yours? Ask below!</p>
+</header>
+
+<!-- SEARCH FLOAT -->
+<div class="search-float">
+  <div class="search-card">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input class="search-inp" id="faqSearch" type="text" placeholder="Search questions and answers…">
+    </div>
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-cat="all">All</button>
+      <button class="chip" data-cat="answered">Answered</button>
+      <button class="chip" data-cat="recent">Recent</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Stats -->
+  <div class="faq-stats" style="margin-top:1.8rem;">
+    <div class="faq-stat"><div class="faq-stat-ic ic-b"><i class="fas fa-list"></i></div><div><div class="faq-stat-num" id="st-total">—</div><div class="faq-stat-lbl">Total FAQs</div></div></div>
+    <div class="faq-stat"><div class="faq-stat-ic ic-g"><i class="fas fa-check-circle"></i></div><div><div class="faq-stat-num" id="st-answered">—</div><div class="faq-stat-lbl">Answered</div></div></div>
+    <div class="faq-stat"><div class="faq-stat-ic ic-gold"><i class="fas fa-thumbs-up"></i></div><div><div class="faq-stat-num" id="st-helpful">—</div><div class="faq-stat-lbl">Found Helpful</div></div></div>
+  </div>
+
+  <!-- Result bar -->
+  <div class="result-bar">
+    <span class="result-count" id="resultCount"></span>
+    <select class="sort-sel" id="sortSel">
+      <option value="newest">Newest First</option>
+      <option value="oldest">Oldest First</option>
+      <option value="az">A → Z</option>
+      <option value="helpful">Most Helpful</option>
+    </select>
+  </div>
+
+  <!-- List -->
+  <ul class="faq-list" id="faqList">
+    <li class="loading-wrap"><i class="fas fa-spinner spin"></i><p style="margin-top:.7rem;">Loading FAQs…</p></li>
+  </ul>
+
+  <!-- CTA -->
+  <div class="cta-banner">
+    <div class="cta-title">Can't find your answer?</div>
+    <p class="cta-sub">Ask the community — seniors and mentors will reply to your question directly.</p>
+    <a href="index.html#askQueryForm" class="cta-btn"><i class="fas fa-paper-plane"></i> Ask a Question</a>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">
+    <a href="index.html">Home</a>
+    <a href="team.html">Team</a>
+    <a href="walloffame.html">Wall of Fame</a>
+    <a href="events.html">Events</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="js/faq.js"></script>
+</body>
+</html>

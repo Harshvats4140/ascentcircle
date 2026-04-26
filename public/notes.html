@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes Library — The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/notes.css">
+</head>
+<body>
+
+<!-- AUTH GATE -->
+<div id="auth-gate">
+  <div class="gate-box">
+    <div class="gate-icon"><i class="fas fa-book-lock"></i></div>
+    <h2 class="gate-title">Members Only</h2>
+    <p class="gate-sub">The Notes Library is exclusively for Ascent Circle members. Please log in to access curated notes, past papers, and study materials.</p>
+    <a href="login.html" class="gate-btn"><i class="fas fa-sign-in-alt"></i> Login to Access</a>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+      <span>The Ascent Circle</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+      <a href="dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="notes.html" class="nav-link active"><i class="fas fa-book-open"></i> Notes</a>
+      <a href="forum.html" class="nav-link"><i class="fas fa-comments"></i> Forum</a>
+      <button id="logout-nav" class="nav-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+    <button class="nav-toggle" id="navToggle">&#9776;</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-badge"><i class="fas fa-graduation-cap"></i> Community Resource Library</span>
+  <h1 class="hero-title">Notes <em>Library</em></h1>
+  <p class="hero-sub">Curated notes, past papers, lab manuals and study materials — contributed by your peers, reviewed by mentors.</p>
+</header>
+
+<!-- UPLOAD CARD — floated over hero -->
+<div class="upload-float">
+  <div class="upload-card">
+    <div class="upload-card-head" id="uploadHead">
+      <div class="upload-head-left">
+        <div class="upload-head-ic"><i class="fas fa-cloud-upload-alt"></i></div>
+        <div>
+          <div class="upload-head-title">Share Your Notes</div>
+          <div class="upload-head-sub">Contribute resources — reviewed before going live</div>
+        </div>
+      </div>
+      <i class="fas fa-chevron-down upload-chevron" id="uploadChevron"></i>
+    </div>
+    <div class="upload-body" id="uploadBody">
+      <div class="upload-grid">
+        <div>
+          <label class="up-lbl">Title *</label>
+          <input class="up-inp" id="up-title" type="text" placeholder="e.g. OS Unit 3 Notes">
+        </div>
+        <div>
+          <label class="up-lbl">Subject *</label>
+          <input class="up-inp" id="up-subject" type="text" placeholder="e.g. Operating Systems">
+        </div>
+        <div>
+          <label class="up-lbl">Year *</label>
+          <select class="up-sel" id="up-year">
+            <option value="">Year</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+        <div>
+          <label class="up-lbl">Type *</label>
+          <select class="up-sel" id="up-type">
+            <option value="">Type</option>
+            <option value="Notes">Notes</option>
+            <option value="Past Paper">Past Paper</option>
+            <option value="Assignment">Assignment</option>
+            <option value="Lab Manual">Lab Manual</option>
+            <option value="Project Report">Project Report</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="upload-full">
+          <label class="up-lbl">Google Drive / Docs Link *</label>
+          <input class="up-inp" id="up-link" type="url" placeholder="https://drive.google.com/…">
+        </div>
+      </div>
+      <div class="upload-foot">
+        <button class="up-submit" id="upSubmitBtn"><i class="fas fa-paper-plane"></i> Submit for Review</button>
+        <span class="up-hint"><i class="fas fa-shield-alt"></i> Goes live after admin approval</span>
+      </div>
+      <div class="up-ok" id="upOk"><i class="fas fa-check-circle"></i> Submitted! It will appear after admin approval. Thank you!</div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input class="search-inp" id="searchInp" type="text" placeholder="Search title, subject, type…">
+    </div>
+    <div class="vdiv"></div>
+    <div class="filter-group">
+      <span class="filter-lbl">Year</span>
+      <button class="fb active" data-fy="all">All</button>
+      <button class="fb" data-fy="1">1st</button>
+      <button class="fb" data-fy="2">2nd</button>
+      <button class="fb" data-fy="3">3rd</button>
+      <button class="fb" data-fy="4">4th</button>
+    </div>
+    <div class="vdiv"></div>
+    <div class="filter-group">
+      <span class="filter-lbl">Type</span>
+      <button class="fb active" data-ft="all">All</button>
+      <button class="fb" data-ft="Notes">Notes</button>
+      <button class="fb" data-ft="Past Paper">Papers</button>
+      <button class="fb" data-ft="Lab Manual">Lab</button>
+      <button class="fb" data-ft="Assignment">Assign.</button>
+    </div>
+    <div class="filter-right">
+      <select class="sort-sel" id="sortSel">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="az">A → Z</option>
+        <option value="za">Z → A</option>
+        <option value="liked">Most Liked</option>
+      </select>
+      <span class="res-count" id="resCount"></span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-ic ic-b"><i class="fas fa-file-alt"></i></div><div><div class="stat-num" id="st0">—</div><div class="stat-lbl">Total</div></div></div>
+    <div class="stat-card"><div class="stat-ic ic-g"><i class="fas fa-sticky-note"></i></div><div><div class="stat-num" id="st1">—</div><div class="stat-lbl">Notes</div></div></div>
+    <div class="stat-card"><div class="stat-ic ic-p"><i class="fas fa-file-archive"></i></div><div><div class="stat-num" id="st2">—</div><div class="stat-lbl">Papers</div></div></div>
+    <div class="stat-card"><div class="stat-ic ic-n"><i class="fas fa-flask"></i></div><div><div class="stat-num" id="st3">—</div><div class="stat-lbl">Lab Manuals</div></div></div>
+    <div class="stat-card"><div class="stat-ic ic-r"><i class="fas fa-tasks"></i></div><div><div class="stat-num" id="st4">—</div><div class="stat-lbl">Assignments</div></div></div>
+  </div>
+
+  <!-- Saved Panel -->
+  <div class="saved-panel" id="savedPanel">
+    <div class="saved-head" id="savedHead">
+      <i class="fas fa-bookmark" style="color:var(--gold);font-size:1rem;"></i>
+      <span class="saved-head-title">Saved Notes</span>
+      <span class="saved-count" id="savedCount">0</span>
+      <i class="fas fa-chevron-down saved-arrow" id="savedArrow"></i>
+    </div>
+    <div class="saved-body" id="savedBody">
+      <div id="savedContent"><p class="saved-empty">No saved notes yet — click <i class="fas fa-bookmark"></i> on any note to save it here.</p></div>
+    </div>
+  </div>
+
+  <!-- Resources -->
+  <div id="resourcesWrap">
+    <div class="loading-wrap"><i class="fas fa-spinner spin"></i><p style="margin-top:.7rem;color:var(--muted);">Loading resources…</p></div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="team.html">Team</a>
+    <a href="events.html">Events</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="js/notes.js"></script>
+</body>
+</html>

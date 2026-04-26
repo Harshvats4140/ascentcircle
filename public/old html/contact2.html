@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact Us | The Ascent Circle</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #1e88e5;
+      --primary-dark: #0d47a1;
+      --bg: #f7f9fb;
+      --card-bg: #fff;
+      --text: #222;
+      --muted: #555;
+      --shadow: 0 4px 16px #0001;
+      --radius: 14px;
+      --font-main: "Poppins", Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    body.loaded { opacity: 1; }
+
+    /* Navbar */
+    nav {
+      background: var(--card-bg);
+      padding: 12px 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .nav-container {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+      text-decoration: none;
+    }
+    .nav-brand img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .nav-menu {
+      display: flex;
+      gap: 18px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-menu a {
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-menu a:hover,
+    .nav-menu a.active {
+      color: var(--primary);
+    }
+    .hamburger {
+      display: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--primary-dark);
+    }
+
+    /* Mobile Nav */
+    @media (max-width: 768px) {
+      .hamburger { display: block; }
+      .nav-menu {
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+        background: var(--card-bg);
+        position: absolute;
+        top: 65px;
+        right: 16px;
+        width: 200px;
+        padding: 14px;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+      .nav-menu.active { display: flex; }
+    }
+
+    /* Section */
+    .container { 
+      max-width: 700px; 
+      margin: 0 auto; 
+      padding: 30px 16px; 
+    }
+    .section-title { 
+      font-size: 1.8rem; 
+      font-weight: 700; 
+      color: var(--primary); 
+      text-align: center; 
+      margin-bottom: .4rem; 
+    }
+    .section-subtitle { 
+      text-align: center; 
+      font-size: 1rem; 
+      color: var(--muted); 
+      margin-bottom: 1.5rem; 
+      padding: 0 8px;
+    }
+
+    /* Tabs */
+    .contact-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .contact-tab {
+      flex: 1;
+      min-width: 100px;
+      background: #e3f2fd;
+      border: none;
+      padding: .6em .8em;
+      border-radius: 8px 8px 0 0;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .contact-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Forms */
+    .contact-form-panel {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      animation: fadeIn .5s;
+    }
+    .contact-form-panel.active { display: block; }
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+
+    .form-group { margin-bottom: 1rem; }
+    label { font-weight: 600; display: block; margin-bottom: .3rem; color: var(--primary); font-size: 0.9rem; }
+    input, textarea {
+      width: 100%;
+      padding: .6em .8em;
+      border-radius: 6px;
+      border: 1.5px solid #e3eaf3;
+      background: #f8f9fa;
+      font-size: 0.95rem;
+      transition: border 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); outline: none; }
+    textarea { resize: vertical; min-height: 80px; }
+    button[type="submit"] {
+      width: 100%;
+      padding: .75em;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background .3s;
+    }
+    button[type="submit"]:hover { background: var(--primary-dark); }
+    .form-message {
+      margin-top: 0.8rem;
+      display: none;
+      font-weight: 600;
+      gap: .5rem;
+      font-size: 0.9rem;
+    }
+    .form-message.success { color: #43a047; }
+    .form-message.error { color: #d32f2f; }
+
+    /* Footer */
+    footer {
+      background: var(--primary);
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+      font-size: 0.9rem;
+    }
+    footer a { color: #fff; text-decoration: underline; }
+    footer a:hover { color: #ffe082; }
+  </style>
+</head>
+<body>
+  <!-- ===== Navigation Bar ===== -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand" aria-label="The Ascent Circle Home">
+  <span class="brand-flex">
+    <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle Logo" />
+    <span class="brand-text">The Ascent Circle</span>
+  </span>
+</a>
+<!-- Hamburger Button -->
+    <div class="hamburger" id="hamburger">
+      <i class="fas fa-bars"></i>
+    </div>
+
+      <ul class="nav-menu" id="navMenu">
+
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="team.html" class="nav-link">Team</a></li>
+        <li><a href="walloffame.html" class="nav-link">Wall of Fame</a></li>
+        <li><a href="events.html" class="nav-link">Events</a></li>
+        <li><a href="contact.html" class="nav-link" aria-current="page">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===== Contact Section ===== -->
+  <section id="contact" class="form-section reveal" aria-labelledby="contact-heading">
+    <div class="container">
+      <h2 id="contact-heading" class="section-title">Get in Touch</h2>
+      <p class="section-subtitle">
+        Have feedback, a partnership proposal, or a general question? We'd love to hear from you.
+      </p>
+      <div class="contact-tabs">
+        <button class="contact-tab active" data-tab="question">Ask a Question</button>
+        <button class="contact-tab" data-tab="feedback">Share Feedback</button>
+        <button class="contact-tab" data-tab="proposal">Partnership Proposal</button>
+      </div>
+
+      <!-- Ask a Question -->
+      <form id="form-question" class="contact-form-panel active" autocomplete="off" novalidate>
+        <div class="form-group"><label for="q-name">Your Name</span></label>
+          <input type="text" id="q-name" name="q-name" required /></div>
+        <div class="form-group"><label for="q-phone">Your Phone</span></label>
+          <input type="tel" id="q-phone" name="q-phone" required pattern="^\+?\d{10,15}$" placeholder="" />
+        </div>
+        <div class="form-group"><label for="q-email">Your Email</label>
+          <input type="email" id="q-email" name="q-email" placeholder="" /></div>
+        <div class="form-group"><label for="q-course">Your Course Name</label>
+          <input type="text" id="q-course" name="q-course" placeholder="e.g., Computer Science" /></div>
+        <div class="form-group"><label for="q-class">Your Class/Year</label>
+          <input type="text" id="q-class" name="q-class" placeholder="e.g., 2nd Year" /></div>
+        <div class="form-group"><label for="q-message">Your Question</label>
+          <textarea id="q-message" name="q-message" rows="5" placeholder="Type your detailed question here..." required></textarea></div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <div class="form-message" id="msg-question" role="alert" aria-live="polite"></div>
+      </form>
+
+      <!-- Share Feedback -->
+      <form id="form-feedback" class="contact-form-panel" autocomplete="off" novalidate>
+        <div class="form-group"><label for="f-name">Your Name</label>
+          <input type="text" id="f-name" name="f-name" required /></div>
+        <div class="form-group"><label for="f-phone">Your Phone </label>
+          <input type="tel" id="f-phone" name="f-phone" required pattern="^\+?\d{10,15}$" placeholder="" />
+        </div>
+        <div class="form-group"><label for="f-email">Your Email</label>
+          <input type="email" id="f-email" name="f-email" placeholder="" /></div>
+        <div class="form-group"><label for="f-reason">Reason for Feedback</label>
+          <input type="text" id="f-reason" name="f-reason" placeholder="e.g., Website UI, Event Suggestion" required /></div>
+        <div class="form-group"><label for="f-how">How can we improve?</label>
+          <textarea id="f-how" name="f-how" rows="3" placeholder="Your valuable suggestions..." required></textarea></div>
+        <div class="form-group"><label for="f-detail">Detailed Feedback</label>
+          <textarea id="f-detail" name="f-detail" rows="5" required></textarea></div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <div class="form-message" id="msg-feedback" role="alert" aria-live="polite"></div>
+      </form>
+
+      <!-- Partnership Proposal -->
+      <form id="form-proposal" class="contact-form-panel" autocomplete="off" novalidate>
+        <div class="form-group"><label for="p-name">Contact Person Name</label>
+          <input type="text" id="p-name" name="p-name" required /></div>
+        <div class="form-group"><label for="p-phone">Contact Phone Number</span></label>
+          <input type="tel" id="p-phone" name="p-phone" required pattern="^\+?\d{10,15}$" placeholder="" />
+        </div>
+        <div class="form-group"><label for="p-email">Contact Email</label>
+          <input type="email" id="p-email" name="p-email" placeholder="" /></div>
+        <div class="form-group"><label for="p-college">Your College/Organization</label>
+          <input type="text" id="p-college" name="p-college" required /></div>
+        <div class="form-group"><label for="p-detail">Partnership Details</label>
+          <textarea id="p-detail" name="p-detail" rows="5" placeholder="Describe your proposal..." required></textarea></div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <div class="form-message" id="msg-proposal" role="alert" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <!-- ===== Footer ===== -->
+<footer>
+  <div class="footer-container">
+    <div class="footer-contact">
+      <h3>Get in Touch</h3>
+      <div class="contact-item">
+        <i class="fas fa-envelope"></i>
+        <a href="mailto:ascentcircle.community@gmail.com">ascentcircle.community@gmail.com</a>
+      </div>
+      <div class="contact-item">
+        <i class="fas fa-phone"></i>
+        <a href="tel:+918708083952">+91 8708083952</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 The Ascent Circle. All Rights Reserved.
+  </div>
+</footer>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+  <script src="firebase.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.body.classList.add("loaded");
+const hamburger = document.getElementById("hamburger");
+const navMenu = document.getElementById("navMenu");
+
+hamburger.addEventListener("click", () => {
+  navMenu.classList.toggle("active");
+  hamburger.innerHTML = navMenu.classList.contains("active")
+    ? '<i class="fas fa-times"></i>'   // close icon
+    : '<i class="fas fa-bars"></i>';   // hamburger icon
+});
+
+// Close menu on link click
+document.querySelectorAll(".nav-menu a").forEach(link => {
+  link.addEventListener("click", () => {
+    navMenu.classList.remove("active");
+    hamburger.innerHTML = '<i class="fas fa-bars"></i>';
+  });
+});
+
+
+      // Tab switching
+      const tabs = document.querySelectorAll('.contact-tab');
+      const panels = document.querySelectorAll('.contact-form-panel');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          this.classList.add('active');
+          document.getElementById('form-' + this.dataset.tab).classList.add('active');
+        });
+      });
+
+      function showMessage(msgEl, type, html) {
+        msgEl.className = 'form-message ' + type;
+        msgEl.innerHTML = html;
+        msgEl.style.display = 'flex';
+      }
+      function hideMessage(msgEl, btn) {
+        setTimeout(() => {
+          msgEl.style.display = 'none';
+          btn.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = "Send Message";
+        }, 6000);
+      }
+      // Phone number validation regex
+      function isValidPhone(phone) {
+        return /^\+?\d{10,15}$/.test(phone);
+      }
+
+      // Ask a Question
+      document.getElementById('form-question').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const btn = this.querySelector('button[type="submit"]');
+        const msgEl = document.getElementById('msg-question');
+        btn.disabled = true; btn.textContent = "Sending..."; msgEl.style.display = "none";
+        const name = this['q-name'].value.trim();
+        const phone = this['q-phone'].value.trim();
+        if (!name) { showMessage(msgEl, "error", "Name is required."); hideMessage(msgEl, btn); return; }
+        if (!isValidPhone(phone)) { showMessage(msgEl, "error", "Enter a valid phone number."); hideMessage(msgEl, btn); return; }
+        try {
+          await firebase.firestore().collection("inquiries").add({
+            type: "question",
+            name,
+            phone,
+            email: this['q-email'].value.trim() || null,
+            course: this['q-course'].value.trim(),
+            class: this['q-class'].value.trim(),
+            message: this['q-message'].value.trim(),
+            status: "new",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showMessage(msgEl, "success", `<i class="fas fa-check-circle"></i> Thank you! Your question has been sent.`);
+          btn.style.display = "none"; this.reset();
+        } catch (error) {
+          showMessage(msgEl, "error", `<i class="fas fa-exclamation-triangle"></i> Something went wrong. Please try again later.`);
+        }
+        hideMessage(msgEl, btn);
+      });
+
+      // Share Feedback
+      document.getElementById('form-feedback').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const btn = this.querySelector('button[type="submit"]');
+        const msgEl = document.getElementById('msg-feedback');
+        btn.disabled = true; btn.textContent = "Sending..."; msgEl.style.display = "none";
+        const name = this['f-name'].value.trim();
+        const phone = this['f-phone'].value.trim();
+        if (!name) { showMessage(msgEl, "error", "Name is required."); hideMessage(msgEl, btn); return; }
+        if (!isValidPhone(phone)) { showMessage(msgEl, "error", "Enter a valid phone number."); hideMessage(msgEl, btn); return; }
+        try {
+          await firebase.firestore().collection("inquiries").add({
+            type: "feedback",
+            name,
+            phone,
+            email: this['f-email'].value.trim() || null,
+            reason: this['f-reason'].value.trim(),
+            improvement: this['f-how'].value.trim(),
+            details: this['f-detail'].value.trim(),
+            status: "new",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showMessage(msgEl, "success", `<i class="fas fa-check-circle"></i> Thank you for your feedback!`);
+          btn.style.display = "none"; this.reset();
+        } catch (error) {
+          showMessage(msgEl, "error", `<i class="fas fa-exclamation-triangle"></i> Something went wrong. Please try again later.`);
+        }
+        hideMessage(msgEl, btn);
+      });
+
+      // Partnership Proposal
+      document.getElementById('form-proposal').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const btn = this.querySelector('button[type="submit"]');
+        const msgEl = document.getElementById('msg-proposal');
+        btn.disabled = true; btn.textContent = "Sending..."; msgEl.style.display = "none";
+        const name = this['p-name'].value.trim();
+        const phone = this['p-phone'].value.trim();
+        if (!name) { showMessage(msgEl, "error", "Contact person name is required."); hideMessage(msgEl, btn); return; }
+        if (!isValidPhone(phone)) { showMessage(msgEl, "error", "Enter a valid phone number."); hideMessage(msgEl, btn); return; }
+        try {
+          await firebase.firestore().collection("inquiries").add({
+            type: "proposal",
+            pocName: name,
+            phone,
+            email: this['p-email'].value.trim() || null,
+            organization: this['p-college'].value.trim(),
+            details: this['p-detail'].value.trim(),
+            status: "new",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showMessage(msgEl, "success", `<i class="fas fa-check-circle"></i> Thank you! Your proposal has been sent.`);
+          btn.style.display = "none"; this.reset();
+        } catch (error) {
+          showMessage(msgEl, "error", `<i class="fas fa-exclamation-triangle"></i> Something went wrong. Please try again later.`);
+        }
+        hideMessage(msgEl, btn);
+      });
+
+      // Reveal animation for scroll
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("active");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+    });
+  </script>
+</body>
+</html>

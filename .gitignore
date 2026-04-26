@@ -70,3 +70,5 @@ node_modules/
 
 # Secret environment variables
 .env
+# Added by code-review-graph
+.code-review-graph/
