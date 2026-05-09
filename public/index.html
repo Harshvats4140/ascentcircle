@@ -1,311 +1,382 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
+     crossorigin="anonymous"></script>
   <title>The Ascent Circle — Your Roadmap to Success</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/pwa.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b2240">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
 </head>
 <body>
-  
 
-  <!-- ─── NAVBAR ─── -->
-  <nav class="navbar">
-    <div class="nav-inner">
-      <a href="index.html" class="nav-brand">
-        <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle Logo">
-        <span class="brand-text">The Ascent Circle</span>
-      </a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="team.html">Team</a></li>
-        <li><a href="walloffame.html">Wall of Fame</a></li>
-        <li><a href="events.html">Events</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li class="nav-cta" id="nav-auth-btn"></li>
-      </ul>
-      <button class="nav-toggle" id="navToggle" aria-label="Open menu">&#9776;</button>
-    </div>
-  </nav>
-
-  <!-- ─── HERO ─── -->
-  <header class="hero">
-    <div class="hero-dots">
-      <span></span><span></span><span></span>
-    </div>
-    <span class="hero-badge"><i class="fas fa-star"></i> Student Community &middot; Grow Together</span>
-    <h1 class="hero-title">Welcome to<br><em>The Ascent Circle</em></h1>
-    <p class="hero-desc">
-      A vibrant student community where freshers find guidance, seniors mentor, and every achiever aims higher—together. Curated roadmaps, peer groups, and exclusive resources await you.
-    </p>
-    <div class="hero-social-btns">
-      <a href="#" class="social-btn whatsapp" id="whatsapp-join-btn"><i class="fab fa-whatsapp"></i> WhatsApp</a>
-      <a href="https://www.linkedin.com/company/the-ascent-circle" target="_blank" class="social-btn linkedin"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
-      <a href="https://www.instagram.com/ascent_circle" target="_blank" class="social-btn instagram"><i class="fab fa-instagram"></i> Instagram</a>
-    </div>
-  </header>
-
-  <!-- ─── STATS BAR ─── -->
-  <div class="stats-bar reveal">
-    <div class="stats-inner">
-      <div class="stat-item">
-        <div class="stat-num">5000+</div>
-        <div class="stat-label">Active Members</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">4</div>
-        <div class="stat-label">Year Cohorts</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">50+</div>
-        <div class="stat-label">Events Hosted</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">∞</div>
-        <div class="stat-label">Possibilities</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── NOTES LIBRARY HIGHLIGHT (moved to top) ─── -->
-  <div class="notes-highlight-banner">
-    <div class="notes-banner-inner">
-      <span class="notes-new-tag"><i class="fas fa-bolt"></i> Now Available</span>
-      <h2>📚 <em>Notes Library</em> is Live!</h2>
-      <p>Access curated notes, past papers, and study materials shared by the community — all in one place. Don't miss out on resources that top your class!</p>
-      <div class="notes-highlights-row">
-        <span class="notes-pill"><i class="fas fa-file-alt"></i> Past Papers</span>
-        <span class="notes-pill"><i class="fas fa-book-open"></i> Curated Notes</span>
-        <span class="notes-pill"><i class="fas fa-users"></i> Community Shared</span>
-        <span class="notes-pill"><i class="fas fa-download"></i> Free Access</span>
-      </div>
-      <a href="notes.html" class="notes-banner-btn">
-        <i class="fas fa-book-open"></i> Browse Notes Library
-      </a>
-    </div>
-  </div>
-
-  <!-- ─── ASK A QUERY ─── -->
-  <section class="section query-section">
-    <div class="section-inner">
-      <div class="query-layout">
-        <!-- Left: Form -->
-        <div class="query-form-wrap reveal">
-          <h3>Ask the Community</h3>
-          <p>Got a question? Submit it and get answers from seniors and mentors.</p>
-          <form id="askQueryForm">
-            <div class="form-row">
-              <div class="form-group">
-                <label>Your Name</label>
-                <input type="text" name="name" placeholder="Himanshu" required>
-              </div>
-              <div class="form-group">
-                <label>Phone</label>
-                <input type="tel" name="phone" placeholder="8708083952" required pattern="[0-9]{10,}">
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Course</label>
-              <input type="text" name="course" placeholder="e.g. CSE, IT, ECE" required>
-            </div>
-            <div class="form-group">
-              <label>Your Question</label>
-              <textarea name="query" placeholder="Type your question here..." required></textarea>
-            </div>
-            <button type="submit" class="submit-btn" id="querySubmitBtn">
-              <i class="fas fa-paper-plane"></i> Submit Question
-            </button>
-            <div id="askQuerySuccess">✓ Your question has been submitted! We'll notify you when someone replies.</div>
-          </form>
-        </div>
-
-        <!-- Right: FAQ -->
-        <div class="faq-wrap reveal">
-          <h3>Frequently Asked</h3>
-          <p>Quick answers to the most common community questions.</p>
-          <div id="faqList"><div style="color:var(--muted);font-size:0.9rem;">Loading FAQs…</div></div>
-          <a href="faq.html" class="see-all-btn">See all FAQs <i class="fas fa-arrow-right"></i></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-   <!-- ─── QUICK LINKS ─── -->
-  <section class="section quick-section reveal">
-    <div class="section-inner">
-      <div class="section-header centered">
-        <span class="section-eyebrow">Explore</span>
-        <h2 class="section-heading">Everything in One Place</h2>
-        <p class="section-sub">Navigate the community hub with ease.</p>
-      </div>
-      <div class="quick-grid">
-        <a href="team.html" class="quick-card">
-          <div class="qc-icon"><i class="fas fa-users"></i></div>
-          <h3>Our Team</h3>
-          <p>Meet the passionate individuals powering The Ascent Circle.</p>
-          <span class="arrow-link">Meet the Team <i class="fas fa-arrow-right"></i></span>
-        </a>
-        <a href="walloffame.html" class="quick-card">
-          <div class="qc-icon"><i class="fas fa-trophy"></i></div>
-          <h3>Wall of Fame</h3>
-          <p>See our top academic achievers and their CGPA results.</p>
-          <span class="arrow-link">See Achievers <i class="fas fa-arrow-right"></i></span>
-        </a>
-        <a href="events.html" class="quick-card">
-          <div class="qc-icon"><i class="fas fa-calendar-alt"></i></div>
-          <h3>Events</h3>
-          <p>Discover our past and upcoming events, hackathons, and collaborations.</p>
-          <span class="arrow-link">View Events <i class="fas fa-arrow-right"></i></span>
-        </a>
-        <a href="contact.html" class="quick-card">
-          <div class="qc-icon"><i class="fas fa-envelope"></i></div>
-          <h3>Get in Touch</h3>
-          <p>Contact us for queries, feedback, or to collaborate with us.</p>
-          <span class="arrow-link">Contact Us <i class="fas fa-arrow-right"></i></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── ROADMAP ─── -->
-  <section class="section roadmap-section reveal">
-    <div class="section-inner">
-      <div class="section-header">
-        <span class="section-eyebrow">Personalized Path</span>
-        <h2 class="section-heading">Your Roadmap to Success</h2>
-        <p class="section-sub">Curated goals and resources for every stage of your academic journey.</p>
-      </div>
-      <div class="tabs-nav">
-        <button class="tab-btn active" data-target="year-1">1st Year</button>
-        <button class="tab-btn" data-target="year-2">2nd Year</button>
-        <button class="tab-btn" data-target="year-3">3rd Year</button>
-        <button class="tab-btn" data-target="year-4">4th Year</button>
-      </div>
-      <div id="year-1" class="tab-pane active">
-        <p class="year-title">First Year — Foundations &amp; Community</p>
-        <div class="roadmap-grid">
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-book-open"></i></div><h4>Core Subjects Mastery</h4><p>Join study groups and access resources for foundational subjects.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-users"></i></div><h4>Join a Club</h4><p>Discover and connect with clubs that match your interests and goals.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-code"></i></div><h4>Intro to Coding</h4><p>Start your coding journey with beginner-friendly workshops.</p></div>
-        </div>
-      </div>
-      <div id="year-2" class="tab-pane">
-        <p class="year-title">Second Year — Exploration &amp; Skill Building</p>
-        <div class="roadmap-grid">
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-briefcase"></i></div><h4>First Internship Prep</h4><p>Learn how to build a resume and cover letter that stands out.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-cogs"></i></div><h4>Mini-Projects</h4><p>Collaborate on small projects to build a portfolio.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-chalkboard-teacher"></i></div><h4>Peer Mentorship</h4><p>Get paired with a senior mentor for guidance and support.</p></div>
-        </div>
-      </div>
-      <div id="year-3" class="tab-pane">
-        <p class="year-title">Third Year — Specialisation &amp; Impact</p>
-        <div class="roadmap-grid">
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-star"></i></div><h4>Major Internships</h4><p>Access exclusive listings and ace your interview preparation.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-project-diagram"></i></div><h4>Impactful Projects</h4><p>Lead or contribute to significant projects and hackathons.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-file-alt"></i></div><h4>Competitive Programming</h4><p>Join focused groups to sharpen your DSA skills.</p></div>
-        </div>
-      </div>
-      <div id="year-4" class="tab-pane">
-        <p class="year-title">Fourth Year — Placement &amp; Transition</p>
-        <div class="roadmap-grid">
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-graduation-cap"></i></div><h4>Full-Time Placement</h4><p>Targeted company prep sessions and mock interviews.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-user-tie"></i></div><h4>Final Year Project</h4><p>Get guidance and collaborate on your capstone project.</p></div>
-          <div class="roadmap-card"><div class="icon"><i class="fas fa-hands-helping"></i></div><h4>Become a Mentor</h4><p>Give back by mentoring junior students in the community.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── FEATURES ─── -->
-  <section class="section features-section reveal">
-    <div class="section-inner">
-      <div class="section-header centered">
-        <span class="section-eyebrow">Community Hub</span>
-        <h2 class="section-heading">Built for Members</h2>
-        <p class="section-sub">Powerful tools and resources, exclusively for our community.</p>
-      </div>
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-card-top">
-            <div class="fc-icon"><i class="fas fa-comments"></i></div>
-            <h3>Discussion Hub</h3>
-            <p>Ask questions, share knowledge, and solve problems with peers and mentors.</p>
-          </div>
-          <div class="feature-card-bot">
-            <a href="forum.html" class="feature-link">Join the Conversation <i class="fas fa-arrow-right"></i></a>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-card-top">
-            <div class="fc-icon"><i class="fas fa-project-diagram"></i></div>
-            <h3>Project Incubator</h3>
-            <p>Find collaborators, brainstorm ideas, and build impressive portfolio projects.</p>
-          </div>
-          <div class="feature-card-bot">
-            <a href="project.html" class="feature-link">Find a Project <i class="fas fa-arrow-right"></i></a>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-card-top">
-            <div class="fc-icon"><i class="fas fa-book-open"></i></div>
-            <h3>Resource Marketplace</h3>
-            <p>Access a curated library of high-quality notes, guides, and study materials.</p>
-          </div>
-          <div class="feature-card-bot">
-            <a href="notes.html" class="feature-link">Browse Resources <i class="fas fa-arrow-right"></i></a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── YEAR MODAL ─── -->
-  <div id="year-modal">
-    <div class="modal-box">
-      <h3>Select Your Year</h3>
-      <p>Choose your academic year to join the right WhatsApp group.</p>
-      <div class="year-btns">
-        <button class="year-btn" data-year="1">1st Year</button>
-        <button class="year-btn" data-year="2">2nd Year</button>
-        <button class="year-btn" data-year="3">3rd Year</button>
-        <button class="year-btn" data-year="4">4th Year</button>
-      </div>
-      <button class="modal-cancel" onclick="hideYearModal()">Cancel</button>
-    </div>
-  </div>
-
-  <!-- ─── FOOTER ─── -->
-  <footer>
-    <div class="footer-contact">
-      <span><i class="fas fa-envelope"></i> <a href="mailto:ascentcircle.community@gmail.com">ascentcircle.community@gmail.com</a></span>
-      <span><i class="fas fa-phone"></i> <a href="tel:+918708083952">+91 8708083952</a></span>
-    </div>
-    <div class="footer-links">
-      <a href="team.html">Team</a>
-      <a href="walloffame.html">Wall of Fame</a>
-      <a href="events.html">Events</a>
-      <a href="contact.html">Contact</a>
-      <a href="faq.html">FAQs</a>
-    </div>
-    <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
-  </footer>
-<!-- Announcement Popup -->
-<div id="ann-popup" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,37,69,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:20px;padding:2.5rem;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative;">
-    <button onclick="document.getElementById('ann-popup').style.display='none'" style="position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.2rem;cursor:pointer;color:#5a7389;">&#10005;</button>
-    <div id="ann-icon" style="font-size:2rem;margin-bottom:.75rem;"></div>
-    <div id="ann-popup-title" style="font-family:'DM Serif Display',serif;font-size:1.5rem;color:#0b2545;margin-bottom:.5rem;"></div>
-    <div id="ann-popup-msg" style="font-size:.92rem;color:#5a7389;line-height:1.7;margin-bottom:1.5rem;"></div>
-    <button onclick="document.getElementById('ann-popup').style.display='none'" style="background:#134074;color:#fff;border:none;border-radius:10px;padding:.75rem 2rem;font-weight:600;cursor:pointer;width:100%;">Got it!</button>
+<!-- LOADER -->
+<div id="page-loader">
+  <div class="loader-inner">
+    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'"></div>
+    <div class="loader-text">The Ascent Circle</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
   </div>
 </div>
-  <!-- ─── FIREBASE ─── -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
-  <script src="js/index.js"></script>
+<!-- ANNOUNCEMENT POPUP -->
+<div id="ann-popup">
+  <div class="ann-box">
+    <button class="ann-close" id="annClose">&#10005;</button>
+    <!-- Optional image banner -->
+    <div id="ann-img-wrap" style="display:none;">
+      <img id="ann-img" src="" alt="Announcement" onerror="this.parentElement.style.display='none'">
+    </div>
+    <div id="ann-icon"></div>
+    <div id="ann-popup-title"></div>
+    <div id="ann-popup-msg"></div>
+    <!-- Action buttons -->
+    <div class="ann-btn-row">
+      <a href="#" class="ann-cta-btn" id="annCta" target="_blank" style="display:none;">View Details</a>
+      <button class="ann-ok-btn" id="annOk">Got it!</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- YEAR MODAL -->
+<div id="year-modal">
+  <div class="modal-box">
+    <h3>Select Your Year</h3>
+    <p>Choose your academic year to join the right WhatsApp group.</p>
+    <div class="year-btns">
+      <button class="year-btn" data-year="1">1st Year</button>
+      <button class="year-btn" data-year="2">2nd Year</button>
+      <button class="year-btn" data-year="3">3rd Year</button>
+      <button class="year-btn" data-year="4">4th Year</button>
+    </div>
+    <button class="modal-cancel" id="modalCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+      <span>The Ascent Circle</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="active"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="team.html"><i class="fas fa-users"></i> Team</a></li>
+      <li><a href="walloffame.html"><i class="fas fa-trophy"></i> Wall of Fame</a></li>
+      <li><a href="events.html"><i class="fas fa-calendar-alt"></i> Events</a></li>
+      <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+      <li><a href="chatbot.html"><i class="fas fa-robot"></i> Aura</a></li>
+      <li class="nav-cta" id="nav-auth-btn"></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:.5rem">
+      <button class="nav-theme-toggle" id="themeToggle" title="Toggle theme">
+        <i class="fas fa-moon" id="themeIcon"></i>
+      </button>
+      <button class="nav-toggle" id="navToggle">&#9776;</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-dots"><span></span><span></span><span></span></div>
+  <span class="hero-badge"><i class="fas fa-star"></i> Student Community &middot; Grow Together</span>
+  <h1 class="hero-title">Welcome to<br><em>The Ascent Circle</em></h1>
+  <p class="hero-desc">A vibrant student community where freshers find guidance, seniors mentor, and every achiever aims higher — together. Curated roadmaps, peer groups, and exclusive resources await you.</p>
+  <div class="hero-social-btns">
+    <a href="#" class="social-btn whatsapp" id="whatsapp-join-btn"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    <a href="https://www.linkedin.com/company/the-ascent-circle" target="_blank" class="social-btn linkedin"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+    <a href="https://www.instagram.com/ascent_circle" target="_blank" class="social-btn instagram"><i class="fab fa-instagram"></i> Instagram</a>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar reveal">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-num">5000+</div><div class="stat-label">ACTIVE MEMBERS</div></div>
+    <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">YEAR COHORTS</div></div>
+    <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">EVENTS HOSTED</div></div>
+    <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">POSSIBILITIES</div></div>
+  </div>
+</div>
+
+<!-- NOTES BANNER -->
+<div class="notes-highlight-banner">
+  <div class="notes-banner-inner">
+    <span class="notes-new-tag"><i class="fas fa-bolt"></i> Now Available</span>
+    <h2>📚 <em>Notes Library</em> is Live!</h2>
+    <p>Access curated notes, past papers, and study materials shared by the community — all in one place.</p>
+    <div class="notes-highlights-row">
+      <span class="notes-pill"><i class="fas fa-file-alt"></i> Past Papers</span>
+      <span class="notes-pill"><i class="fas fa-book-open"></i> Curated Notes</span>
+      <span class="notes-pill"><i class="fas fa-users"></i> Community Shared</span>
+      <span class="notes-pill"><i class="fas fa-download"></i> Free Access</span>
+    </div>
+    <a href="notes.html" class="notes-banner-btn"><i class="fas fa-book-open"></i> Browse Notes Library</a>
+  </div>
+</div>
+
+<!-- ASK A QUERY -->
+<section class="section query-section">
+  <div class="section-inner">
+    <div class="query-layout">
+      <div class="query-form-wrap reveal">
+        <h3>Ask the Community</h3>
+        <p>Got a question? Submit it and get answers from seniors and mentors.</p>
+        <form id="askQueryForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" name="name" placeholder="Himanshu" required>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" name="phone" placeholder="8708083952" required pattern="[0-9]{10,}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Course</label>
+            <input type="text" name="course" placeholder="e.g. CSE, IT, ECE" required>
+          </div>
+          <div class="form-group">
+            <label>Your Question</label>
+            <textarea name="query" placeholder="Type your question here…" required></textarea>
+          </div>
+          <button type="submit" class="submit-btn" id="querySubmitBtn">
+            <i class="fas fa-paper-plane"></i> Submit Question
+          </button>
+          <div id="askQuerySuccess">✓ Your question has been submitted! We'll notify you when someone replies.</div>
+        </form>
+      </div>
+      <div class="faq-wrap reveal">
+        <h3>Frequently Asked</h3>
+        <p>Quick answers to the most common community questions.</p>
+        <div id="faqList"><div style="color:var(--muted);font-size:.9rem;">Loading FAQs…</div></div>
+        <a href="faq.html" class="see-all-btn">See all FAQs <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK LINKS -->
+<section class="section quick-section reveal">
+  <div class="section-inner">
+    <div class="section-header centered">
+      <span class="section-eyebrow">Explore</span>
+      <h2 class="section-heading">Everything in One Place</h2>
+      <p class="section-sub">Navigate the community hub with ease.</p>
+    </div>
+    <div class="quick-grid">
+      <a href="team.html" class="quick-card reveal d1">
+        <div class="qc-icon"><i class="fas fa-users"></i></div>
+        <h3>Our Team</h3>
+        <p>Meet the passionate individuals powering The Ascent Circle.</p>
+        <span class="arrow-link">Meet the Team <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="walloffame.html" class="quick-card reveal d2">
+        <div class="qc-icon"><i class="fas fa-trophy"></i></div>
+        <h3>Wall of Fame</h3>
+        <p>See our top academic achievers and their CGPA results.</p>
+        <span class="arrow-link">See Achievers <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="events.html" class="quick-card reveal d3">
+        <div class="qc-icon"><i class="fas fa-calendar-alt"></i></div>
+        <h3>Events</h3>
+        <p>Discover past and upcoming events, hackathons, and collaborations.</p>
+        <span class="arrow-link">View Events <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="contact.html" class="quick-card reveal d4">
+        <div class="qc-icon"><i class="fas fa-envelope"></i></div>
+        <h3>Get in Touch</h3>
+        <p>Contact us for queries, feedback, or to collaborate with us.</p>
+        <span class="arrow-link">Contact Us <i class="fas fa-arrow-right"></i></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="section roadmap-section reveal">
+  <div class="section-inner">
+    <div class="section-header">
+      <span class="section-eyebrow">Personalized Path</span>
+      <h2 class="section-heading">Your Roadmap to Success</h2>
+      <p class="section-sub">Curated goals and resources for every stage of your academic journey.</p>
+    </div>
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-target="year-1">1st Year</button>
+      <button class="tab-btn" data-target="year-2">2nd Year</button>
+      <button class="tab-btn" data-target="year-3">3rd Year</button>
+      <button class="tab-btn" data-target="year-4">4th Year</button>
+    </div>
+    <div id="year-1" class="tab-pane active">
+      <p class="year-title">First Year — Foundations &amp; Community</p>
+      <div class="roadmap-grid">
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-book-open"></i></div><h4>Core Subjects Mastery</h4><p>Join study groups and access resources for foundational subjects.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-users"></i></div><h4>Join a Club</h4><p>Discover and connect with clubs that match your interests and goals.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-code"></i></div><h4>Intro to Coding</h4><p>Start your coding journey with beginner-friendly workshops.</p></div>
+      </div>
+    </div>
+    <div id="year-2" class="tab-pane">
+      <p class="year-title">Second Year — Exploration &amp; Skill Building</p>
+      <div class="roadmap-grid">
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-briefcase"></i></div><h4>First Internship Prep</h4><p>Learn how to build a resume and cover letter that stands out.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-cogs"></i></div><h4>Mini-Projects</h4><p>Collaborate on small projects to build a portfolio.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-chalkboard-teacher"></i></div><h4>Peer Mentorship</h4><p>Get paired with a senior mentor for guidance and support.</p></div>
+      </div>
+    </div>
+    <div id="year-3" class="tab-pane">
+      <p class="year-title">Third Year — Specialisation &amp; Impact</p>
+      <div class="roadmap-grid">
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-star"></i></div><h4>Major Internships</h4><p>Access exclusive listings and ace your interview preparation.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-project-diagram"></i></div><h4>Impactful Projects</h4><p>Lead or contribute to significant projects and hackathons.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-file-alt"></i></div><h4>Competitive Programming</h4><p>Join focused groups to sharpen your DSA skills.</p></div>
+      </div>
+    </div>
+    <div id="year-4" class="tab-pane">
+      <p class="year-title">Fourth Year — Placement &amp; Transition</p>
+      <div class="roadmap-grid">
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-graduation-cap"></i></div><h4>Full-Time Placement</h4><p>Targeted company prep sessions and mock interviews.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-user-tie"></i></div><h4>Final Year Project</h4><p>Get guidance and collaborate on your capstone project.</p></div>
+        <div class="roadmap-card"><div class="icon"><i class="fas fa-hands-helping"></i></div><h4>Become a Mentor</h4><p>Give back by mentoring junior students in the community.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section features-section reveal">
+  <div class="section-inner">
+    <div class="section-header centered">
+      <span class="section-eyebrow">Community Hub</span>
+      <h2 class="section-heading">Built for Members</h2>
+      <p class="section-sub">Powerful tools and resources, exclusively for our community.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal d1">
+        <div class="feature-card-top">
+          <div class="fc-icon"><i class="fas fa-comments"></i></div>
+          <h3>Discussion Hub</h3>
+          <p>Ask questions, share knowledge, and solve problems with peers and mentors.</p>
+        </div>
+        <div class="feature-card-bot"><a href="forum.html" class="feature-link">Join the Conversation <i class="fas fa-arrow-right"></i></a></div>
+      </div>
+      <div class="feature-card reveal d2">
+        <div class="feature-card-top">
+          <div class="fc-icon"><i class="fas fa-project-diagram"></i></div>
+          <h3>Project Incubator</h3>
+          <p>Find collaborators, brainstorm ideas, and build impressive portfolio projects.</p>
+        </div>
+        <div class="feature-card-bot"><a href="project.html" class="feature-link">Find a Project <i class="fas fa-arrow-right"></i></a></div>
+      </div>
+      
+      <div class="feature-card reveal d3">
+        <div class="feature-card-top">
+          <div class="fc-icon" style="background: linear-gradient(135deg, #ff4b2b, #ffb400); color: white;"><i class="fas fa-robot"></i></div>
+          <h3>Aura AI Guide</h3>
+          <p>Meet Aura, your smart AI companion for 24/7 support and site navigation.</p>
+        </div>
+        <div class="feature-card-bot"><a href="chatbot.html" class="feature-link">Chat with Aura <i class="fas fa-arrow-right"></i></a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-contact">
+    <span><i class="fas fa-envelope"></i> <a href="mailto:ascentcircle.community@gmail.com">ascentcircle.community@gmail.com</a></span>
+    <span><i class="fas fa-phone"></i> <a href="tel:+918708083952">+91 8708083952</a></span>
+  </div>
+  <div class="footer-links">
+    <a href="team.html">Team</a>
+    <a href="walloffame.html">Wall of Fame</a>
+    <a href="events.html">Events</a>
+    <a href="contact.html">Contact</a>
+    <a href="faq.html">FAQs</a>
+  </div>
+  <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
+</footer>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-bottom-nav">
+  <a href="index.html" class="active">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="events.html">
+    <i class="fas fa-calendar-alt"></i>
+    <span>Events</span>
+  </a>
+  <a href="chatbot.html">
+    <i class="fas fa-robot"></i>
+    <span>Aura</span>
+  </a>
+  <a href="team.html">
+    <i class="fas fa-users"></i>
+    <span>Team</span>
+  </a>
+  <a href="dashboard.html" id="mobile-dash-link">
+    <i class="fas fa-user-circle"></i>
+    <span>Account</span>
+  </a>
+</div>
+
+
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth-guard.js"></script>
+
+<!-- AURA CHATBOT WIDGET -->
+<link rel="stylesheet" href="css/aura.css">
+<div class="aura-fab-container">
+  <div class="aura-fab-label">Chat with Aura ✨</div>
+  <button id="aura-fab">
+    <i class="fas fa-robot"></i>
+  </button>
+</div>
+
+<div id="aura-widget">
+  <div class="widget-header">
+    <div class="wh-left">
+      <div class="wh-avatar">A</div>
+      <div class="wh-name">Aura</div>
+    </div>
+    <div class="wh-actions">
+      <button class="wh-btn" id="widgetFullBtn" style="background:none;border:none;color:#fff;cursor:pointer;"><i class="fas fa-expand"></i></button>
+      <button class="wh-btn" id="widgetCloseBtn" style="background:none;border:none;color:#fff;cursor:pointer;margin-left:5px;"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+  <div class="widget-messages" id="widgetMessages"></div>
+  <div class="widget-input-area">
+    <textarea id="widgetInput" class="w-textarea" placeholder="Ask me anything..." rows="1"></textarea>
+    <button id="widgetSendBtn" class="w-send-btn"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script src="js/aura.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    AuraUI.init({ mode: 'widget' });
+  });
+</script>
+
+<script src="js/pwa-handler.js"></script>
+<script src="js/index.js"></script>
 </body>
 </html>

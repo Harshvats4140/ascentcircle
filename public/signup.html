@@ -1,533 +1,190 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Sign Up - The Ascent Circle</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <style>
-    :root {
-      --primary: #1e88e5;
-      --primary-dark: #0d47a1;
-      --bg: #f7f9fb;
-      --card-bg: #fff;
-      --text: #222;
-      --muted: #555;
-      --shadow: 0 4px 16px #0001;
-      --radius: 14px;
-      --font-main: 'Poppins', Arial, sans-serif;
-      --accent: #43a047;
-      --danger: #e53935;
-    }
-    body.auth-page {
-      font-family: var(--font-main);
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .auth-container {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      max-width: 400px;
-      width: 96%;
-      margin: 40px auto;
-      padding: 2.5rem 2rem 2rem 2rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .auth-logo-link {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 1.2rem;
-      text-decoration: none;
-    }
-    .auth-logo {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      object-fit: cover;
-      box-shadow: 0 2px 10px #0001;
-    }
-    h2 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin: 0 0 0.4rem 0;
-      text-align: center;
-    }
-    p {
-      color: var(--muted);
-      font-size: 1.02rem;
-      margin-bottom: 1.5rem;
-      text-align: center;
-    }
-    .toggle-auth-type {
-      display: flex;
-      gap: 1.2em;
-      justify-content: center;
-      margin-bottom: 1.2em;
-    }
-    .toggle-auth-type label {
-      font-weight: 600;
-      color: var(--primary);
-      cursor: pointer;
-    }
-    form { width: 100%; }
-    .form-group { margin-bottom: 1.1rem; width: 100%; }
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 0.4rem;
-      color: var(--primary);
-      font-size: 1rem;
-    }
-    input[type="email"], input[type="password"], input[type="tel"], input[type="text"], select {
-      width: 100%;
-      padding: 0.7em 1em;
-      border-radius: 6px;
-      border: 1.5px solid #e3eaf3;
-      font-family: inherit;
-      font-size: 1rem;
-      background: #f8f9fa;
-      transition: border 0.2s;
-    }
-    input:focus, select:focus {
-      border: 1.5px solid var(--primary);
-      outline: none;
-    }
-    select { color: var(--text); }
-    .btn {
-      display: inline-block;
-      padding: 0.7em 1.5em;
-      border-radius: 6px;
-      border: none;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
-      text-decoration: none;
-      font-size: 1rem;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover, .btn-primary:focus {
-      background: var(--primary-dark);
-      outline: none;
-    }
-    .btn-full {
-      width: 100%;
-      margin-top: 0.7em;
-    }
-    .error-message {
-      color: var(--danger);
-      margin-top: 1em;
-      font-weight: 600;
-      min-height: 1.2em;
-      text-align: center;
-    }
-    .auth-switch {
-      margin-top: 2rem;
-      text-align: center;
-      font-size: 0.98rem;
-    }
-    .auth-switch a {
-      color: var(--primary);
-      text-decoration: underline;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
-    .auth-switch a:hover {
-      color: var(--primary-dark);
-    }
-    #recaptcha-container { margin: 1em 0; display: flex; justify-content: center; }
-    .hidden { display: none; }
-    @media (max-width: 600px) {
-      .auth-container {
-        padding: 1.5rem 0.7rem 1.2rem 0.7rem;
-      }
-      .auth-logo { width: 38px; height: 38px; }
-      h2 { font-size: 1.1rem; }
-    }
-  </style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
+     crossorigin="anonymous"></script>
+  <title>Sign Up | The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+   <link rel="stylesheet" href="css/signup.css">
 </head>
-<body class="auth-page">
+<body>
 
-  <div class="auth-container">
-    <a href="index.html" class="auth-logo-link">
-      <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle Logo" class="auth-logo">
+<div id="page-loader">
+  <div class="loader-inner">
+    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'"></div>
+    <div class="loader-text">The Ascent Circle</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  </div>
+</div>
+
+<button class="theme-toggle-float" id="themeToggle" title="Toggle theme">
+  <i class="fas fa-moon" id="themeIcon"></i>
+</button>
+
+<!-- Left Panel -->
+<div class="auth-left">
+  <div class="left-mesh"><span class="mesh-blob"></span><span class="mesh-blob"></span><span class="mesh-blob"></span></div>
+  <div class="left-top">
+    <a href="index.html" class="left-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+      <span class="left-brand-name">The Ascent Circle</span>
     </a>
-    <h2>Join The Community</h2>
-    <p>Create an account to unlock your roadmap to success.</p>
-    
-    <div class="toggle-auth-type">
-      <label><input type="radio" name="authType" value="email" checked> Email</label>
-      <label><input type="radio" name="authType" value="phone"> Phone</label>
-    </div>
-    
-    <!-- Email Signup Form -->
-    <form id="signup-form-email">
-      <div class="form-group">
-        <label for="name-email">Full Name</label>
-        <input type="text" id="name-email" placeholder="Priya Sharma" required>
-      </div>
-      <div class="form-group">
-        <label for="email">Email Address</label>
-        <input type="email" id="email" placeholder="priya@example.com" required>
-      </div>
-      <div class="form-group">
-        <label for="college-email">College Name</label>
-        <select id="college-email" required>
-          <option value="">Select College</option>
-          <option value="Chandigarh University">Chandigarh University</option>
-          <option value="Other">Other</option>
-        </select>
-        <input type="text" id="other-college-email" class="hidden" placeholder="Enter your college name" maxlength="100">
-      </div>
-      <div class="form-group">
-        <label for="course-email">Course / Major</label>
-        <select id="course-email" required>
-          <option value="" disabled selected>Select your course</option>
-          <option value="Computer Science & Engineering">Computer Science & Engineering</option>
-          <option value="Information Technology">Information Technology</option>
-          <option value="Electronics & Communication">Electronics & Communication</option>
-          <option value="Mechanical Engineering">Mechanical Engineering</option>
-          <option value="Civil Engineering">Civil Engineering</option>
-          <option value="Electrical Engineering">Electrical Engineering</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="year-email">Academic Year</label>
-        <select id="year-email" required>
-          <option value="" disabled selected>Select your year</option>
-          <option value="1">1st Year</option>
-          <option value="2">2nd Year</option>
-          <option value="3">3rd Year</option>
-          <option value="4">4th Year</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="password-email">Create Password</label>
-        <input type="password" id="password-email" placeholder="Minimum 6 characters" required>
-      </div>
-      <div class="form-group">
-        <label for="confirm-password-email">Confirm Password</label>
-        <input type="password" id="confirm-password-email" placeholder="Confirm Password" required>
-      </div>
-      <button type="submit" class="btn btn-primary btn-full">Sign Up with Email</button>
-    </form>
-    
-    <!-- Phone Signup Form -->
-    <form id="signup-form-phone" style="display:none;">
-      <div class="form-group">
-        <label for="name-phone">Full Name</label>
-        <input type="text" id="name-phone" placeholder="Priya Sharma" required>
-      </div>
-      <div class="form-group">
-        <label for="phone">Phone Number</label>
-        <input type="tel" id="phone" placeholder="9876543210" maxlength="15" required>
-      </div>
-      <div class="form-group">
-        <label for="college-phone">College Name</label>
-        <select id="college-phone" required>
-          <option value="">Select College</option>
-          <option value="Chandigarh University">Chandigarh University</option>
-          <option value="Other">Other</option>
-        </select>
-        <input type="text" id="other-college-phone" class="hidden" placeholder="Enter your college name" maxlength="100">
-      </div>
-      <div class="form-group">
-        <label for="course-phone">Course / Major</label>
-        <select id="course-phone" required>
-          <option value="" disabled selected>Select your course</option>
-          <option value="Computer Science & Engineering">Computer Science & Engineering</option>
-          <option value="Information Technology">Information Technology</option>
-          <option value="Electronics & Communication">Electronics & Communication</option>
-          <option value="Mechanical Engineering">Mechanical Engineering</option>
-          <option value="Civil Engineering">Civil Engineering</option>
-          <option value="Electrical Engineering">Electrical Engineering</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="year-phone">Academic Year</label>
-        <select id="year-phone" required>
-          <option value="" disabled selected>Select your year</option>
-          <option value="1">1st Year</option>
-          <option value="2">2nd Year</option>
-          <option value="3">3rd Year</option>
-          <option value="4">4th Year</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="password-phone">Create Password</label>
-        <input type="password" id="password-phone" placeholder="Minimum 6 characters" required>
-      </div>
-      <div class="form-group">
-        <label for="confirm-password-phone">Confirm Password</label>
-        <input type="password" id="confirm-password-phone" placeholder="Confirm Password" required>
-      </div>
-      <div id="recaptcha-container"></div>
-      <button type="button" id="send-otp-btn" class="btn btn-primary btn-full">Send OTP</button>
-      <div id="otp-section" style="display:none;">
-        <div class="form-group">
-          <label for="otp">Enter OTP</label>
-          <input type="text" id="otp" placeholder="6-digit code" maxlength="6" required>
-        </div>
-        <button type="button" id="verify-otp-btn" class="btn btn-primary btn-full">Verify & Complete Signup</button>
-      </div>
-    </form>
-    
-    <div id="error-message" class="error-message"></div>
-    
-    <div class="auth-switch">
-      <p>Already have an account? <a href="login.html">Login</a></p>
+    <div class="left-hero-badge"><i class="fas fa-users"></i> Join 5000+ Members</div>
+    <h2 class="left-heading">Start Your <em>Journey</em></h2>
+    <p class="left-desc">Create your free account and unlock a full ecosystem of learning, collaboration, and recognition.</p>
+  </div>
+  <div class="left-steps">
+    <div class="left-step"><div class="step-num">1</div><div class="step-text">Fill in your basic details</div></div>
+    <div class="left-step"><div class="step-num">2</div><div class="step-text">Set your academic profile</div></div>
+    <div class="left-step"><div class="step-num">3</div><div class="step-text">Verify email &amp; join the community</div></div>
+  </div>
+  <div class="left-footer">
+    <div class="left-stat-row">
+      <div><div class="left-stat-num">5000+</div><div class="left-stat-label">Members</div></div>
+      <div><div class="left-stat-num">100+</div><div class="left-stat-label">Projects</div></div>
+      <div><div class="left-stat-num">50+</div><div class="left-stat-label">Events</div></div>
     </div>
   </div>
+</div>
 
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-  <script>
-    // Firebase config
-    const firebaseConfig = {
-      apiKey: "AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",
-      authDomain: "ascentcircle.firebaseapp.com",
-      projectId: "ascentcircle",
-      storageBucket: "ascentcircle.appspot.com",
-      messagingSenderId: "245447766367",
-      appId: "1:245447766367:web:230ff25e32df85e35006ea",
-      measurementId: "G-7PP9BYWZT3"
-    };
-    firebase.initializeApp(firebaseConfig);
+<!-- Right Panel -->
+<div class="auth-right">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <h2>Join Ascent Circle</h2>
+      <p>Complete your profile to join our student community</p>
+    </div>
 
-    let recaptchaVerifier;
-    let confirmationResult = null;
-    let phoneVerified = false;
+    <!-- PROGRESS -->
+    <div class="progress-steps">
+      <div class="prog-step"><div class="prog-circle active" id="p1">1</div><div class="prog-label">Basic</div></div>
+      <div class="prog-line" id="l1"></div>
+      <div class="prog-step"><div class="prog-circle" id="p2">2</div><div class="prog-label">Academic</div></div>
+      <div class="prog-line" id="l2"></div>
+      <div class="prog-step"><div class="prog-circle" id="p3">3</div><div class="prog-label">Account</div></div>
+    </div>
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const auth = firebase.auth();
-      const db = firebase.firestore();
-      const errorMessageDiv = document.getElementById('error-message');
-      const signupFormEmail = document.getElementById('signup-form-email');
-      const signupFormPhone = document.getElementById('signup-form-phone');
-      const sendOtpBtn = document.getElementById('send-otp-btn');
-      const verifyOtpBtn = document.getElementById('verify-otp-btn');
-      const otpSection = document.getElementById('otp-section');
+    <div id="sMsg" class="form-msg"></div>
 
-      // --- COLLEGE DROPDOWN LOGIC ---
-      function setupCollegeDropdown(selectId, otherInputId) {
-        const collegeSelect = document.getElementById(selectId);
-        const otherCollegeInput = document.getElementById(otherInputId);
-        collegeSelect.addEventListener('change', function() {
-          if (collegeSelect.value === "Other") {
-            otherCollegeInput.classList.remove('hidden');
-            otherCollegeInput.required = true;
-          } else {
-            otherCollegeInput.classList.add('hidden');
-            otherCollegeInput.required = false;
-          }
-        });
-      }
-      setupCollegeDropdown('college-email', 'other-college-email');
-      setupCollegeDropdown('college-phone', 'other-college-phone');
+    <form id="signupForm" novalidate>
+      <!-- Step 1: Basic -->
+      <div class="form-step active" id="step1">
+        <div class="form-group">
+          <label>Full Name <span class="req">*</span></label>
+          <div class="input-wrap"><i class="fas fa-user input-icon"></i><input type="text" id="s-name" placeholder="Priya Sharma" required maxlength="60"></div>
+        </div>
+        <div class="form-group">
+          <label>Email Address <span class="req">*</span></label>
+          <div class="input-wrap"><i class="fas fa-envelope input-icon"></i><input type="email" id="s-email" placeholder="priya@example.com" required></div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number <span class="req">*</span></label>
+          <div class="input-wrap"><i class="fas fa-phone input-icon"></i><input type="tel" id="s-phone" placeholder="9876543210" maxlength="10" required></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-next" style="width:100%" id="next1">Continue <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
 
-      // Toggle between email and phone signup
-      document.querySelectorAll('input[name="authType"]').forEach(radio => {
-        radio.addEventListener('change', (e) => {
-          if (e.target.value === 'email') {
-            signupFormEmail.style.display = '';
-            signupFormPhone.style.display = 'none';
-            errorMessageDiv.textContent = '';
-          } else {
-            signupFormEmail.style.display = 'none';
-            signupFormPhone.style.display = '';
-            errorMessageDiv.textContent = '';
-          }
-        });
-      });
+      <!-- Step 2: Academic -->
+      <div class="form-step" id="step2">
+        <div class="form-group">
+          <label>College / University <span class="req">*</span></label>
+          <div class="input-wrap"><i class="fas fa-university input-icon"></i>
+            <select id="s-college" required>
+              <option value="" disabled selected>Select college…</option>
+              <option>Chandigarh University</option>
+              <option>Chitkara University</option>
+              <option>PEC Chandigarh</option>
+              <option>Panjab University</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="input-wrap other-college-input" id="s-other-wrap">
+            <i class="fas fa-university input-icon"></i>
+            <input type="text" id="s-other-college" placeholder="Enter your college name" maxlength="100">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Course / Major <span class="req">*</span></label>
+          <div class="input-wrap"><i class="fas fa-graduation-cap input-icon"></i>
+            <select id="s-course" required>
+              <option value="" disabled selected>Select course…</option>
+              <option>Computer Science &amp; Engineering</option>
+              <option>Information Technology</option>
+              <option>Electronics &amp; Communication</option>
+              <option>Mechanical Engineering</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Academic Year <span class="req">*</span></label>
+          <div class="input-wrap"><i class="fas fa-calendar input-icon"></i>
+            <select id="s-year" required>
+              <option value="" disabled selected>Select year…</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-back" id="back1"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn-next" id="next2">Continue <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
 
-      // Initialize visible reCAPTCHA on page load
-      recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-        'size': 'normal',
-        'theme': 'light'
-      });
-      recaptchaVerifier.render();
+      <!-- Step 3: Security -->
+      <div class="form-step" id="step3">
+        <div class="form-group">
+          <label>Create Password <span class="req">*</span></label>
+          <div class="input-wrap"><i class="fas fa-lock input-icon"></i>
+            <input type="password" id="s-password" placeholder="Min. 6 characters" required minlength="6">
+            <button type="button" class="pass-toggle" data-target="s-password"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="strength-row"><div class="strength-seg" id="s1"></div><div class="strength-seg" id="s2"></div><div class="strength-seg" id="s3"></div><div class="strength-seg" id="s4"></div><div class="strength-seg" id="s5"></div></div>
+        </div>
+        <div id="recaptcha-container"></div>
+        <div class="fg" style="display:none !important;"><label>Security Field</label><input type="text" name="b_address" tabindex="-1" autocomplete="off"></div>
+        <div class="form-msg" id="sMsg"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-back" id="back2"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="submit" class="submit-btn" id="sSubmit"><i class="fas fa-user-plus"></i> Create Account</button>
+        </div>
+      </div>
+    </form>
+    
+    <div id="success-screen" class="hidden">
+      <div style="text-align:center; padding: 2rem 0;">
+        <div style="font-size: 3.5rem; color: var(--green); margin-bottom: 1rem;"><i class="fas fa-envelope-circle-check"></i></div>
+        <h2 style="font-family:var(--f-display); margin-bottom:0.5rem;">Verify Your Email</h2>
+        <p style="color:var(--muted); line-height:1.6; margin-bottom:1.5rem;">
+          We've sent a verification link to <strong id="sent-email"></strong>.<br>
+          Please check your inbox (and spam) and click the link to verify your account.
+        </p>
+        <button id="check-verify-btn" class="submit-btn" style="width:100%; border:none; cursor:pointer;">I've Verified, Log In</button>
+        <div class="resend-row">
+          Didn't get the email? <button type="button" class="resend-btn" id="resend-btn">Resend Link</button>
+        </div>
+      </div>
+    </div>
 
-      // Helper functions
-      function setError(msg) {
-        errorMessageDiv.textContent = msg;
-      }
-      function setSuccess(msg) {
-        errorMessageDiv.textContent = msg;
-      }
-      function clearMessages() {
-        errorMessageDiv.textContent = '';
-      }
-      function getPasswordStrength(password) {
-        let score = 0;
-        if (password.length >= 8) score++;
-        if (/[A-Z]/.test(password)) score++;
-        if (/[a-z]/.test(password)) score++;
-        if (/\d/.test(password)) score++;
-        if (/[^A-Za-z0-9]/.test(password)) score++;
-        return score;
-      }
+    <div class="auth-switch">Already have an account? <a href="login.html">Sign In</a></div>
+  </div>
+</div>
 
-      // --- Phone Section Logic ---
-      sendOtpBtn.addEventListener("click", async () => {
-        clearMessages();
-        phoneVerified = false;
-        otpSection.style.display = 'none';
-
-        const name = document.getElementById('name-phone').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-        const password = document.getElementById('password-phone').value.trim();
-        const confirmPassword = document.getElementById('confirm-password-phone').value.trim();
-        const course = document.getElementById('course-phone').value;
-        const year = document.getElementById('year-phone').value;
-        const collegeSelect = document.getElementById('college-phone');
-        let college = collegeSelect.value;
-        if (college === "Other") {
-          college = document.getElementById('other-college-phone').value.trim();
-        }
-        const strength = getPasswordStrength(password);
-
-        if (!name || !phone || !course || !year || !password || !confirmPassword || !college) {
-          setError("Please fill out all fields.");
-          return;
-        }
-        if (!/^\d{10,15}$/.test(phone)) {
-          setError("Please enter a valid phone number.");
-          return;
-        }
-        if (password !== confirmPassword) {
-          setError("Passwords do not match.");
-          return;
-        }
-        if (strength < 3) {
-          setError("Password must be Good or Strong. Use a mix of uppercase, lowercase, numbers, and symbols.");
-          return;
-        }
-
-        try {
-          confirmationResult = await auth.signInWithPhoneNumber('+91' + phone, recaptchaVerifier);
-          otpSection.style.display = 'block';
-          setSuccess("OTP sent to your phone. Enter the code below.");
-        } catch (error) {
-          let msg = "Failed to send OTP.";
-          if (error.code === "auth/too-many-requests") {
-            msg = "Too many OTP requests. Please wait and try again later.";
-          } else if (error.message) {
-            msg = error.message;
-          }
-          setError(msg);
-        }
-      });
-
-      verifyOtpBtn.addEventListener("click", async () => {
-        clearMessages();
-        const otp = document.getElementById('otp').value.trim();
-        if (!otp) return setError("Please enter the OTP.");
-        try {
-          const result = await confirmationResult.confirm(otp);
-          phoneVerified = true;
-          otpSection.style.display = 'none';
-          setSuccess("Phone verified successfully! Completing signup...");
-          // Complete signup with password
-          const name = document.getElementById('name-phone').value.trim();
-          const phone = document.getElementById('phone').value.trim();
-          const course = document.getElementById('course-phone').value;
-          const year = document.getElementById('year-phone').value;
-          const collegeSelect = document.getElementById('college-phone');
-          let college = collegeSelect.value;
-          if (college === "Other") {
-            college = document.getElementById('other-college-phone').value.trim();
-          }
-          const password = document.getElementById('password-phone').value.trim();
-          const dummyEmail = '91' + phone + "@phone.ascentcircle";
-          // Link password to phone user
-          const credential = firebase.auth.EmailAuthProvider.credential(dummyEmail, password);
-          await result.user.linkWithCredential(credential);
-          await db.collection("users").doc(result.user.uid).set({
-            name,
-            email: "",
-            phone: '+91' + phone,
-            course,
-            year,
-            college,
-            role: "user",
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          setSuccess("Signup with phone successful! Redirecting to login…");
-          setTimeout(() => { window.location.href = "login.html"; }, 3000);
-        } catch (error) {
-          setError("Invalid OTP. Try again.");
-        }
-      });
-
-      // Email signup
-      signupFormEmail.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        errorMessageDiv.textContent = '';
-        const name = document.getElementById('name-email').value.trim();
-        const email = document.getElementById('email').value.trim();
-        const course = document.getElementById('course-email').value;
-        const year = document.getElementById('year-email').value;
-        const collegeSelect = document.getElementById('college-email');
-        let college = collegeSelect.value;
-        if (college === "Other") {
-          college = document.getElementById('other-college-email').value.trim();
-        }
-        const password = document.getElementById('password-email').value;
-        const confirmPassword = document.getElementById('confirm-password-email').value;
-
-        if (!name || !email || !course || !year || !password || !confirmPassword || !college) {
-          errorMessageDiv.textContent = 'Please fill out all fields.';
-          return;
-        }
-        if (password.length < 6) {
-          errorMessageDiv.textContent = 'Password must be at least 6 characters long.';
-          return;
-        }
-        if (password !== confirmPassword) {
-          errorMessageDiv.textContent = 'Passwords do not match.';
-          return;
-        }
-
-        try {
-          const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-          await userCredential.user.sendEmailVerification();
-          await db.collection('users').doc(userCredential.user.uid).set({
-            name, email, phone: "", course, year, college, role: "user",
-            points: 0, createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          alert('Account created! Please verify your email before logging in.');
-          window.location.href = 'login.html';
-        } catch (error) {
-          if (error.code === 'auth/email-already-in-use') {
-            errorMessageDiv.textContent = 'This email is already registered. Please login.';
-          } else if (error.code === 'auth/invalid-email') {
-            errorMessageDiv.textContent = 'Please enter a valid email address.';
-          } else if (error.code === 'auth/weak-password') {
-            errorMessageDiv.textContent = 'Password is too weak. Please choose a stronger password.';
-          } else {
-            errorMessageDiv.textContent = 'An unexpected error occurred. Please try again.';
-          }
-        }
-      });
-    });
-  </script>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="https://www.google.com/recaptcha/api.js?render=explicit"></script>
+<script src="js/signup.js"></script>
 </body>
 </html>

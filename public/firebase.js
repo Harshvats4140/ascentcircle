@@ -6,8 +6,8 @@
 // --- 1. FIREBASE INITIALIZATION ---
 // CRITICAL: Replace these placeholder values with your project's actual Firebase configuration keys.
 // You can find these in your Firebase project settings.
-const firebaseConfig = {
-  apiKey: "AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",
+const _oldFirebaseConfig = {
+  apiKey: "AIzaSyAiPw7r_CrNXMUq61FA6paSYhD8pnZCQpQ",
   authDomain: "ascentcircle.firebaseapp.com",
   projectId: "ascentcircle",
   storageBucket: "ascentcircle.appspot.com",
@@ -17,7 +17,7 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase App
-firebase.initializeApp(firebaseConfig);
+// firebase.initializeApp(...) removed
 
 // Get references to Firebase services for use across the application
 const auth = firebase.auth();

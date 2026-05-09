@@ -1,144 +1,83 @@
-// ===================================================================
-// The Ascent Circle - Firebase Moderation Cloud Function (index.js)
-// Version: 6.3 (Final Production-Ready Version)
-// ===================================================================
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
-const { defineSecret } = require("firebase-functions/params");
-const { onInit } = require("firebase-functions/v2");
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const { OpenAI } = require("openai");
 
-// Initialize services that do not require secrets at the global scope.
 admin.initializeApp();
 
-// Use defineSecret for sensitive values like API keys. This is the
-// recommended, secure method for 2nd Gen functions.
-const openAiApiKey = defineSecret("OPENAI_API_KEY");
+// Owners List (UIDs)
+const OWNERS = ['3p3i6Y9XQJUnr9Yv7Kj3O16TqL62', 'qN7vY9yZ6Yf7T4r5t8y1U2i3O4p5', 'V0G1i2t3A4r5S6h7V8a9t1s0C1i2'];
 
-// Declare the client variable globally. It will be initialized at runtime.
-let openai;
-
-// Use the onInit hook to safely initialize clients that need secrets.
-// This runs only once when a new server instance starts up, preventing crashes.
-onInit(() => {
-  try {
-    openai = new OpenAI({
-      apiKey: openAiApiKey.value(),
-    });
-    console.log("OpenAI client initialized successfully.");
-  } catch (error) {
-    console.error("CRITICAL: Failed to initialize OpenAI client in onInit.", error);
-  }
-});
-
-// ===================================================================
-// === COMPREHENSIVE BLOCKLIST ===
-// Your guaranteed first line of defense. Add severe, unambiguous slurs
-// in lowercase. This list will instantly catch words the AI might miss.
-// ===================================================================
-const blocklist = [
-  // --- Severe Hindi/Urdu/Punjabi Slurs (and common transliterations) ---
-  "bhnchod", "behenchod", "bhenchod",
-  "bsdk", "bhosdike",
-  "gndwe", "gandu",
-  "madarchod", "mc", "maderchod",
-  "chutiya", "choot",
-  "randi", "raand",
-  "lund", "lauda", "loda",
-  "jhaat", "bc",
-  "harami", "haramkhor",
-  "kutta", "kutte", "kutiya",
-
-  // --- Common English Profanity ---
-  "fuck", "fucker", "fucking",
-  "shit", "shitty",
-  "bitch",
-  "asshole",
-  "cunt",
-  "dick", "dickhead",
-  "pussy",
-  "bastard",
-  "wanker",
-  "slut",
-
-  // --- Derogatory / Hate Speech Terms ---
-  "nigger", "nigga",
-  "faggot",
-  "tranny",
-  "retard",
-  
-  // --- Insults & Harassment ---
-  "idiot",
-  "stupid",
-  "moron",
-  "kill yourself", "kys", // Self-harm encouragement
-];
-
-// --- PRODUCTION-READY FUNCTION DEFINITION ---
-// This includes the { secrets: [openAiApiKey] } object to grant the
-// function permission to access the secret, resolving discovery timeouts.
-exports.moderateForumPost = onDocumentCreated(
-  { secrets: [openAiApiKey] },
-  async (event) => {
-    console.log("Running Hybrid Moderation (AI + Blocklist) - v6.3");
-
+/**
+ * Moderate Forum Posts
+ */
+exports.moderateForumPost = onDocumentCreated("posts/{postId}", async (event) => {
     const snap = event.data;
     if (!snap) return null;
-
     const post = snap.data();
-    const text = post.content;
-    if (!text) return null;
+    if (!post || !post.content) return null;
 
-    const lowerCaseText = text.toLowerCase();
+    // Basic blocklist check (Simplified for now)
+    const blocklist = ["fuck", "bitch", "chutiya", "bc", "mc", "bsdk"];
+    const text = post.content.toLowerCase();
+    
+    if (blocklist.some(word => text.includes(word))) {
+        return snap.ref.update({
+            flagged: true,
+            moderationStatus: 'flagged_by_blocklist'
+        });
+    }
+    return null;
+});
 
-    // 1. BLOCKLIST CHECK (First line of defense)
-    if (blocklist.some(word => lowerCaseText.includes(word))) {
-      console.log(`Post ${snap.id} flagged instantly by a blocklist match.`);
-      return snap.ref.update({
-        flagged: true,
-        moderationScore: 1.0,
-        moderationStatus: 'flagged_by_blocklist',
-      });
+/**
+ * Admin: Manage Authentication Users
+ * Operation types: 'list', 'delete', 'disable', 'enable', 'resetPassword'
+ */
+exports.adminManageUser = onCall(async (request) => {
+    // 1. Auth check
+    if (!request.auth) {
+        throw new HttpsError('unauthenticated', 'The function must be called while authenticated.');
     }
 
-    // 2. AI MODERATION (Second line of defense)
+    const uid = request.auth.uid;
+    
+    // 2. Role check (Check if UID is in OWNERS or has admin role in Firestore)
+    const userDoc = await admin.firestore().collection('users').doc(uid).get();
+    const userData = userDoc.data();
+    const isOwner = OWNERS.includes(uid);
+    const isAdmin = userData && (userData.role === 'admin' || userData.role === 'team');
+
+    if (!isOwner && !isAdmin) {
+        throw new HttpsError('permission-denied', 'Only administrators can perform this action.');
+    }
+
+    const { action, targetUid, targetEmail, disabled } = request.data;
+
     try {
-      if (!openai) {
-        console.error("OpenAI client is not available. Initialization may have failed.");
-        throw new Error("OpenAI client not initialized.");
-      }
+        switch (action) {
+            case 'list':
+                const listUsersResult = await admin.auth().listUsers(1000);
+                return { users: listUsersResult.users };
 
-      const moderation = await openai.moderations.create({
-        input: text,
-        model: "omni-moderation-latest",
-      });
+            case 'delete':
+                if (!isOwner) throw new HttpsError('permission-denied', 'Only Owners can delete users from Auth.');
+                await admin.auth().deleteUser(targetUid);
+                return { success: true, message: 'User deleted from Auth.' };
 
-      const result = moderation.results[0];
-      const scores = result.category_scores;
-      const moderationScore = Math.max(...Object.values(scores));
+            case 'toggleStatus':
+                await admin.auth().updateUser(targetUid, { disabled: disabled });
+                return { success: true, message: `User ${disabled ? 'disabled' : 'enabled'}.` };
 
-      // CUSTOM THRESHOLD LOGIC
-      if (moderationScore > 0.6) {
-        console.log(`Post ${snap.id} flagged by AI with score ${moderationScore} (Threshold: 0.6).`);
-        return snap.ref.update({
-          flagged: true,
-          moderationScore: moderationScore,
-          moderationStatus: 'flagged_by_ai_threshold',
-          moderationDetails: scores,
-        });
-      } else {
-        return snap.ref.update({
-          flagged: false,
-          moderationScore: moderationScore,
-          moderationStatus: 'approved_by_ai',
-        });
-      }
+            case 'resetPassword':
+                const link = await admin.auth().generatePasswordResetLink(targetEmail);
+                return { success: true, link: link };
+
+            default:
+                throw new HttpsError('invalid-argument', 'Invalid action type.');
+        }
     } catch (error) {
-      console.error(`Moderation error for post ${snap.id}:`, error.message || error);
-      return snap.ref.update({
-        moderationError: true,
-        moderationStatus: 'moderation_failed_openai',
-      });
+        console.error('Admin Manage User Error:', error);
+        throw new HttpsError('internal', error.message);
     }
-  }
-);
+});

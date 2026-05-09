@@ -1,0 +1,39 @@
+{
+  "name": "The Ascent Circle",
+  "short_name": "Ascent Circle",
+  "description": "A vibrant student-led community dedicated to bridging the gap between learning and doing.",
+  "start_url": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "minimal-ui"],
+  "background_color": "#0d1826",
+  "theme_color": "#0b2240",
+  "icons": [
+    {
+      "src": "/assets/images/ascentcirclelogo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/ascentcirclelogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "orientation": "portrait",
+  "categories": ["education", "community", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "url": "/dashboard.html",
+      "icons": [{ "src": "/assets/images/ascentcirclelogo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Events",
+      "url": "/events.html",
+      "icons": [{ "src": "/assets/images/ascentcirclelogo.png", "sizes": "192x192" }]
+    }
+  ]
+}
+

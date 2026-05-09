@@ -1,522 +1,449 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team Dashboard - The Ascent Circle</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
-    <style>
-        :root {
-            --primary: #1e88e5;
-            --primary-dark: #0d47a1;
-            --bg: #f7f9fb;
-            --card-bg: #fff;
-            --text: #222;
-            --muted: #555;
-            --shadow: 0 4px 16px rgba(0,0,0,0.06);
-            --radius: 14px;
-            --font-main: 'Poppins', Arial, sans-serif;
-            --accent: #43a047; /* Green for success */
-            --danger: #e53935; /* Red for errors/deletions */
-        }
-
-        body {
-            font-family: var(--font-main);
-            background: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding-top: 80px; /* Space for fixed header */
-        }
-        
-        /* --- Header Styles --- */
-        header { 
-            background-color: var(--card-bg); 
-            box-shadow: var(--shadow); 
-            padding: 0 1rem; 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            z-index: 1001; 
-            box-sizing: border-box; 
-        }
-        .header-container { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            max-width: 1200px; 
-            margin: auto; 
-            height: 80px; 
-        }
-        .logo a { 
-            font-size: 1.25rem; 
-            font-weight: 700; 
-            color: var(--primary-dark); 
-            text-decoration: none; 
-        }
-        .logo img {
-    border-radius: 50%; /* Makes the image circular */
-    object-fit: cover;    /* Prevents image distortion */
-    width: 70px;          /* Sets a fixed width */
-    height: 70px;         /* Sets a fixed height */
-}
-
-        nav { 
-            display: flex; 
-            align-items: center; 
-        }
-        nav a { 
-            color: var(--muted); 
-            text-decoration: none; 
-            font-weight: 600; 
-            margin-left: 1.5rem; 
-            transition: color 0.2s ease; 
-        }
-        nav a:hover { 
-            color: var(--primary); 
-        }
-        #admin-link { 
-            display: none; /* Hidden by default, shown via JS for admins */
-        }
-        .logout-btn { 
-            background-color: var(--danger); 
-            color: #fff !important; 
-            padding: 0.5rem 1rem; 
-            border-radius: 6px; 
-        }
-        .hamburger-menu { 
-            display: none; /* Hidden by default, shown via media query */
-            cursor: pointer; 
-        }
-        .hamburger-menu i { 
-            font-size: 1.5rem; 
-            color: var(--primary-dark); 
-        }
-        
-        /* --- Main Content --- */
-        .container { 
-            max-width: 1200px; 
-            margin: 0 auto; 
-            padding: 2rem 1rem; 
-        }
-        h1 { 
-            color: var(--primary-dark); 
-            text-align: center; 
-            margin-bottom: 2rem; 
-        }
-        .section { 
-            background: var(--card-bg); 
-            border-radius: var(--radius); 
-            box-shadow: var(--shadow); 
-            padding: 2rem; 
-            margin-bottom: 2rem; 
-        }
-        .section h2 { 
-            color: var(--primary); 
-            margin-top: 0; 
-            border-bottom: 2px solid var(--primary); 
-            padding-bottom: 0.5rem; 
-            margin-bottom: 1.5rem; 
-        }
-        .table-container { 
-            overflow-x: auto; /* Makes tables scrollable on small screens */
-        }
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-        }
-        th, td { 
-            padding: 0.8em 0.6em; 
-            border-bottom: 1px solid #e3eaf3; 
-            text-align: left; 
-            vertical-align: middle; 
-        }
-        th { 
-            color: var(--primary-dark); 
-            background: #f5fafd; 
-            font-weight: 600; 
-        }
-@media (max-width: 768px) {
-    .nav-links { 
-        display: none; /* Hidden by default on mobile */
-        position: absolute; 
-        top: 80px; 
-        left: 0; 
-        width: 100%; 
-        background-color: var(--card-bg); 
-        flex-direction: column; 
-    }
-    .nav-links.show { 
-        display: flex; /* Shown when hamburger is clicked */
-    }
-    .hamburger-menu { 
-        display: block; /* Hamburger icon visible on mobile */
-    }
-}
-
-        /* --- Forms & Buttons --- */
-        .btn { 
-            padding: 0.5em 1.2em; 
-            border-radius: 6px; 
-            border: none; 
-            font-weight: 600; 
-            cursor: pointer; 
-            font-size: 0.9rem; 
-            margin: 2px; 
-            transition: background 0.2s, color 0.2s; /* Added transition for hover effects */
-        }
-        .btn-save { background: var(--accent); color: #fff; }
-        .btn-save:hover { background: #388e3c; } /* Darker green on hover */
-        .btn-delete { background: var(--danger); color: #fff; }
-        .btn-delete:hover { background: #c62828; } /* Darker red on hover */
-        .btn-view { background: #f0f7ff; color: var(--primary-dark); }
-        .btn-view:hover { background: var(--primary); color: #fff; } /* Primary blue on hover */
-        
-        .search-input, .edit-answer { 
-            width: 100%; 
-            padding: 0.7em; 
-            border-radius: 6px; 
-            border: 1.5px solid #e3eaf3; 
-            font-size: 1em; 
-            box-sizing: border-box; 
-        }
-        .search-input { margin-bottom: 1rem; }
-        
-        /* --- Message Banner --- */
-        .message-banner { 
-            position: fixed; 
-            top: -100px; 
-            left: 50%; 
-            transform: translateX(-50%); 
-            padding: 1rem 1.5rem; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
-            color: #fff; 
-            font-weight: 600; 
-            z-index: 1000; 
-            transition: top 0.4s ease-in-out; 
-            text-align: center; 
-        }
-        .message-banner.show { top: 95px; } /* Position below header */
-        .message-banner.success { background-color: var(--accent); }
-        .message-banner.error { background-color: var(--danger); }
-        .message-banner.info { background-color: var(--primary); }
-        
-        /* --- Confirmation Modal Styles --- */
-        .modal-overlay { 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%; 
-            background: rgba(0,0,0,0.5); 
-            z-index: 2000; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            opacity: 0; 
-            visibility: hidden; 
-            transition: opacity 0.3s, visibility 0.3s; 
-        }
-        .modal-overlay.show { opacity: 1; visibility: visible; }
-        .modal-content { 
-            background: var(--card-bg); 
-            padding: 2rem; 
-            border-radius: var(--radius); 
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2); 
-            text-align: center; 
-            max-width: 400px; 
-            width: 90%; 
-        }
-        .modal-content h3 { 
-            margin-top: 0; 
-            color: var(--primary-dark); 
-        }
-        .modal-content p { 
-            color: var(--muted); 
-            margin-bottom: 1.5rem; 
-            white-space: pre-wrap; /* Allows newlines from `\n` in JS */
-        } 
-        .modal-buttons button { 
-            margin: 0 0.5rem; 
-        }
-        
-        /* --- Mobile Responsiveness --- */
-        @media (max-width: 768px) {
-            .nav-links { 
-                display: none; /* Hidden by default */
-                position: absolute; 
-                top: 80px; 
-                left: 0; 
-                width: 100%; 
-                background-color: var(--card-bg); 
-                flex-direction: column; 
-                box-shadow: var(--shadow); 
-                padding: 1rem 0; 
-            }
-            .nav-links.show { 
-                display: flex; /* Shown when hamburger is clicked */
-            }
-            .nav-links a { 
-                margin: 1rem 0; 
-                text-align: center; 
-                width: 100%; 
-            }
-            .hamburger-menu { 
-                display: block; /* Hamburger icon visible on mobile */
-            }
-            .section { 
-                padding: 1rem; 
-            }
-        }
-        @media (max-width: 600px) {
-  .header-container {
-    justify-content: space-between; /* keeps logo and hamburger apart */
-    padding: 0 0.8rem;
-  }
-
-  .logo img {
-    width: 55px;
-    height: 55px;
-  }
-
-  h1 {
-    font-size: 1.4rem;
-    margin-bottom: 1.2rem;
-  }
-}
-@media (max-width: 768px) {
-  .nav-links {
-    border-radius: 0 0 10px 10px;
-    padding: 0.5rem 0;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
-  }
-
-  .nav-links a {
-    padding: 0.8rem;
-    font-size: 0.95rem;
-  }
-}
-@media (max-width: 768px) {
-  table {
-    font-size: 0.85rem;
-  }
-
-  th, td {
-    padding: 0.6em 0.4em;
-  }
-}
-@media (max-width: 600px) {
-  .btn {
-    width: 100%;
-    margin: 0.3rem 0;
-  }
-}
-
-    </style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
+     crossorigin="anonymous"></script>
+  <title>Team Dashboard | The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+   <link rel="stylesheet" href="css/ascent.css">
 </head>
 <body>
 
-  <header>
-    <div class="header-container">
-       <div class="logo">
-      <a href="index.html">
-        <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle Logo" height="40" style="max-width: 100%; height: auto;">
-      </a>
+<!-- LOADER -->
+<div id="page-loader">
+  <div class="loader-inner">
+    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="" onerror="this.style.background='#1a5fa8'"></div>
+    <div class="loader-text">Team Dashboard</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><i class="fas fa-check-circle" id="toast-icon"></i><span id="toast-msg">Done!</span></div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-brand">
+    <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+    <span>The Ascent Circle</span>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarAvatar">?</div>
+    <div>
+      <div class="user-info-name" id="sidebarName">Loading…</div>
+      <span class="user-info-role" id="sidebarRole">team</span>
     </div>
-    <nav>
-        <div class="hamburger-menu"><i class="fa-solid fa-bars"></i></div>
-        <div class="nav-links">
-          <a href="admin.html" id="admin-link">Admin Panel</a>
-          <a href="#" id="logout-btn" class="logout-btn">Logout</a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+      <i class="fas fa-home"></i> Overview
+    </button>
+    <button class="nav-item" data-tab="queries" onclick="switchTab('queries')">
+      <i class="fas fa-question-circle"></i> Community Queries
+      <span class="nav-badge" id="badge-queries" style="display:none">0</span>
+    </button>
+    <button class="nav-item" data-tab="forum" onclick="switchTab('forum')">
+      <i class="fas fa-comments"></i> Forum Posts
+    </button>
+    <button class="nav-item" data-tab="inquiries" onclick="switchTab('inquiries')">
+      <i class="fas fa-envelope"></i> Contact Inquiries
+      <span class="nav-badge" id="badge-inquiries" style="display:none">0</span>
+    </button>
+
+    <div class="nav-section-label" style="margin-top:0.5rem;">Community</div>
+    <button class="nav-item" data-tab="qaboard" onclick="switchTab('qaboard')">
+      <i class="fas fa-chalkboard-teacher"></i> Q&amp;A Board
+      <span class="nav-badge" id="badge-qaboard" style="display:none">0</span>
+    </button>
+    <button class="nav-item" data-tab="audit" onclick="switchTab('audit')">
+      <i class="fas fa-history"></i> Audit Log
+    </button>
+
+    <div class="nav-section-label" style="margin-top:0.5rem;">Events</div>
+    <button class="nav-item" data-tab="propose-event" onclick="switchTab('propose-event')">
+      <i class="fas fa-calendar-plus"></i> Propose Event
+    </button>
+
+    <div class="nav-section-label" id="adminSection" style="display:none;margin-top:0.5rem;">Admin</div>
+    <a href="admin.html" class="nav-item" id="admin-link" style="display:none;">
+      <i class="fas fa-shield-alt"></i> Admin Panel
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+  </div>
+</aside>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div id="sidebar-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:299;" onclick="closeSidebar()"></div>
+
+<!-- ═══ MAIN AREA ═══ -->
+<div class="main-area">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <i class="fas fa-bars"></i>
+      </button>
+      <span class="topbar-title" id="topbarTitle">Overview</span>
+    </div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fas fa-moon" id="themeIcon"></i>
+      </button>
+      <a href="index.html" class="topbar-home-link"><i class="fas fa-arrow-left"></i> Home</a>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content">
+
+    <!-- ══ OVERVIEW TAB ══ -->
+    <div class="tab-view active" id="tab-overview">
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-question-circle"></i></div>
+          <div><div class="stat-num" id="stat-queries">—</div><div class="stat-label">Total Queries</div></div>
         </div>
-      </nav>
-    </div>
-  </header>
-
-  <div id="message-banner" class="message-banner"></div>
-
-  <!-- Confirmation Modal HTML -->
-  <div id="confirmation-modal" class="modal-overlay">
-    <div class="modal-content">
-      <h3 id="modal-title">Confirm Action</h3>
-      <p id="modal-message">Are you sure you want to proceed?</p>
-      <div class="modal-buttons">
-        <button id="modal-cancel-btn" class="btn btn-view">Cancel</button>
-        <button id="modal-confirm-btn" class="btn btn-delete">Confirm</button>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div><div class="stat-num" id="stat-answered">—</div><div class="stat-label">Answered</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gold"><i class="fas fa-comments"></i></div>
+          <div><div class="stat-num" id="stat-posts">—</div><div class="stat-label">Forum Posts</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-envelope"></i></div>
+          <div><div class="stat-num" id="stat-inquiries">—</div><div class="stat-label">Inquiries</div></div>
+        </div>
       </div>
+
+      <!-- Recent unanswered queries -->
+      <div class="sec-card">
+        <div class="sec-card-header">
+          <div class="sec-card-title"><i class="fas fa-clock"></i> Pending Queries</div>
+          <button class="btn btn-view" onclick="switchTab('queries')"><i class="fas fa-arrow-right"></i> View All</button>
+        </div>
+        <div class="sec-card-body">
+          <div id="pending-queries-list"><div class="loading-wrap"><i class="fas fa-spinner spin"></i></div></div>
+        </div>
+      </div>
+
+      <!-- Recent audit activity -->
+      <div class="sec-card">
+        <div class="sec-card-header">
+          <div class="sec-card-title"><i class="fas fa-history"></i> Recent Activity</div>
+          <button class="btn btn-view" onclick="switchTab('audit')"><i class="fas fa-arrow-right"></i> Full Log</button>
+        </div>
+        <div class="sec-card-body" id="recent-audit-list">
+          <div class="loading-wrap"><i class="fas fa-spinner spin"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ QUERIES TAB ══ -->
+    <div class="tab-view" id="tab-queries">
+      <div class="sec-card">
+        <div class="sec-card-header">
+          <div class="sec-card-title"><i class="fas fa-question-circle"></i> Community Queries</div>
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-input" id="querySearch" placeholder="Search queries…">
+          </div>
+        </div>
+        <div class="sec-card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Course</th>
+                  <th>Query</th>
+                  <th>Status</th>
+                  <th>Answer</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="queries-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FORUM TAB ══ -->
+    <div class="tab-view" id="tab-forum">
+      <div class="sec-card">
+        <div class="sec-card-header">
+          <div class="sec-card-title"><i class="fas fa-comments"></i> Forum Posts</div>
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-input" id="forumSearch" placeholder="Search posts…">
+          </div>
+        </div>
+        <div class="sec-card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Author</th>
+                  <th>Preview</th>
+                  <th>Replies</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="forum-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ INQUIRIES TAB ══ -->
+    <div class="tab-view" id="tab-inquiries">
+      <div class="sec-card">
+        <div class="sec-card-header">
+          <div class="sec-card-title"><i class="fas fa-envelope"></i> Contact Inquiries</div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <select id="inqFilter" class="search-input" style="max-width:150px;padding:0.5rem 0.75rem;">
+              <option value="">All Types</option>
+              <option value="Question">Question</option>
+              <option value="Feedback">Feedback</option>
+              <option value="Partnership Proposal">Partnership</option>
+              <option value="Bug Report">Bug Report</option>
+            </select>
+            <div class="search-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" class="search-input" id="inqSearch" placeholder="Search…">
+            </div>
+          </div>
+        </div>
+        <div class="sec-card-body">
+          <div id="inquiries-grid" class="inq-grid"><div class="loading-wrap"><i class="fas fa-spinner spin"></i></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ Q&A BOARD TAB ══ -->
+    <div class="tab-view" id="tab-qaboard">
+      <!-- Filter bar -->
+      <div class="sec-card" style="margin-bottom:1.2rem;">
+        <div class="sec-card-body" style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;padding:1rem 1.5rem;">
+          <div class="search-wrap" style="flex:1;max-width:400px;">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-input" id="qaSearch" placeholder="Search questions…">
+          </div>
+          <select id="qaFilter" class="search-input" style="max-width:160px;padding:0.55rem 0.75rem;">
+            <option value="all">All Questions</option>
+            <option value="unanswered">Unanswered</option>
+            <option value="answered">Answered</option>
+          </select>
+          <div style="margin-left:auto;font-size:0.82rem;color:var(--muted);">
+            <span id="qa-count">—</span> questions
+          </div>
+        </div>
+      </div>
+
+      <!-- Q&A cards -->
+      <div id="qaboard-list"></div>
+    </div>
+
+    <!-- ══ AUDIT TAB ══ -->
+    <div class="tab-view" id="tab-audit">
+      <div class="sec-card">
+        <div class="sec-card-header">
+          <div class="sec-card-title"><i class="fas fa-history"></i> Full Audit Log</div>
+        </div>
+        <div class="sec-card-body" style="padding:0;">
+          <div id="audit-log-container" class="audit-list"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ══ PROPOSE EVENT TAB ══ -->
+    <div class="tab-view" id="tab-propose-event">
+      <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:1.5rem; align-items:start;">
+        <!-- Form Column -->
+        <div class="sec-card">
+          <div class="sec-card-header">
+            <div class="sec-card-title"><i class="fas fa-calendar-plus"></i> Propose New Event</div>
+          </div>
+          <div class="sec-card-body">
+            <form id="event-proposal-form" class="proposal-form">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label">Event Title <span style="color:var(--red);">*</span></label>
+                  <input type="text" id="ev-title" class="search-input" style="width:100%;" placeholder="e.g. Winter Workshop 2025" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Category <span style="color:var(--red);">*</span></label>
+                  <select id="ev-category" class="search-input" style="width:100%;" required>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Webinar">Webinar</option>
+                    <option value="Competition">Competition</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Hackathon">Hackathon</option>
+                    <option value="Collaboration">Collaboration</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Venue / Location <span style="color:var(--red);">*</span></label>
+                  <input type="text" id="ev-venue" class="search-input" style="width:100%;" placeholder="e.g. Seminar Hall A or Zoom" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Date Mode</label>
+                  <select id="ev-datemode" class="search-input" style="width:100%;" onchange="syncDateModeAscent()">
+                    <option value="exact">📅 Exact Date & Time</option>
+                    <option value="month">🗓️ Month-wise</option>
+                    <option value="year">📅 Year-wise</option>
+                    <option value="custom">✍️ Custom Text (TBD, etc.)</option>
+                  </select>
+                </div>
+                <div class="form-group date-field-exact">
+                  <label class="form-label">Date <span style="color:var(--red);">*</span></label>
+                  <input type="date" id="ev-date" class="search-input" style="width:100%;" required>
+                </div>
+                
+                <!-- Month-wise Mode -->
+                <div class="form-group date-field-month" style="display:none;">
+                  <label class="form-label">Month <span style="color:var(--red);">*</span></label>
+                  <select id="ev-month" class="search-input" style="width:100%;">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                </div>
+                <div class="form-group date-field-month date-field-year" style="display:none;">
+                  <label class="form-label">Year <span style="color:var(--red);">*</span></label>
+                  <input type="number" id="ev-year" class="search-input" style="width:100%;" placeholder="2025" min="2020" max="2035">
+                </div>
+                
+                <!-- Custom Mode -->
+                <div class="form-group date-field-custom" style="grid-column: 1 / -1; display:none;">
+                  <label class="form-label">Custom Date Text <span style="color:var(--red);">*</span></label>
+                  <input type="text" id="ev-custom-date" class="search-input" style="width:100%;" placeholder="e.g. Coming Soon, Q3 2025, TBD">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label">Banner Image URL</label>
+                  <input type="text" id="ev-image" class="search-input" style="width:100%;" placeholder="e.g. assets/images/events/banner.jpg or https://...">
+                  <p style="font-size:0.7rem; color:var(--muted); margin-top:0.3rem;">Paste a direct link to an image for the event banner or a local path.</p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Partner / Organisation</label>
+                  <input type="text" id="ev-partner" class="search-input" style="width:100%;" placeholder="e.g. Google, IIT Delhi">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Registration Link</label>
+                  <input type="url" id="ev-reglink" class="search-input" style="width:100%;" placeholder="https://forms.gle/...">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Prize / Highlights</label>
+                  <input type="text" id="ev-prize" class="search-input" style="width:100%;" placeholder="e.g. ₹50,000 prize pool">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Participants</label>
+                  <input type="number" id="ev-maxpart" class="search-input" style="width:100%;" placeholder="Leave blank if unlimited">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label">Tags <small style="text-transform:none; font-weight:400; color:var(--muted); opacity:0.8;">(comma-separated)</small></label>
+                  <input type="text" id="ev-tags" class="search-input" style="width:100%;" placeholder="Hackathon, Workshop, Webinar">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label">Description <span style="color:var(--red);">*</span></label>
+                  <textarea id="ev-desc" class="search-input" style="width:100%; min-height:100px; resize:vertical; padding:0.8rem;" placeholder="Describe the event details…" required></textarea>
+                </div>
+                
+                <div id="admin-event-options" class="form-group" style="grid-column: 1 / -1; display:none; align-items:center; gap:0.6rem; padding:0.8rem; background:rgba(245,166,35,0.08); border-radius:10px; border:1px dashed var(--gold);">
+                  <input type="checkbox" id="ev-featured" style="width:auto; margin:0; cursor:pointer;">
+                  <label for="ev-featured" style="font-size:0.85rem; color:var(--gold); font-weight:600; cursor:pointer; margin:0;">⭐ Mark as Featured / Spotlight (Admin Only)</label>
+                </div>
+              </div>
+              
+              <div id="event-status" class="form-message" style="margin-top:1rem; padding:0.8rem; border-radius:8px; display:none;"></div>
+              
+              <div style="margin-top:1.5rem; display:flex; justify-content:flex-end; gap:0.8rem;">
+                <button type="button" class="btn btn-ghost" onclick="resetProposalForm()"><i class="fas fa-undo"></i> Reset</button>
+                <button type="submit" class="btn btn-primary" style="padding:0.7rem 1.8rem;"><i class="fas fa-paper-plane"></i> Submit Proposal</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Preview Column -->
+        <div class="sec-card" style="position:sticky; top:85px;">
+          <div class="sec-card-header">
+            <div class="sec-card-title"><i class="fas fa-eye"></i> Live Preview</div>
+          </div>
+          <div class="sec-card-body">
+            <div class="event-preview-card">
+              <div class="prev-img-wrap" id="prev-img-wrap">
+                <img id="prev-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;">
+                <i id="prev-placeholder" class="fas fa-image" style="font-size:2.5rem; color:var(--muted); opacity:0.4;"></i>
+                <div class="prev-cat-badge" id="prev-cat">Category</div>
+              </div>
+              <div class="prev-content">
+                <h3 class="prev-title" id="prev-title">Event Title</h3>
+                <div class="prev-info-row">
+                  <span><i class="fas fa-calendar-day" style="color:var(--gold);"></i> <span id="prev-date">Date</span></span>
+                  <span><i class="fas fa-map-marker-alt" style="color:var(--red);"></i> <span id="prev-venue">Venue</span></span>
+                </div>
+                <p class="prev-desc" id="prev-desc">Event description will appear here...</p>
+              </div>
+            </div>
+            <div style="margin-top:1rem; padding:1rem; background:var(--sky); border-radius:12px; border-left:4px solid var(--blue); box-shadow:var(--shadow-sm);">
+              <p style="font-size:0.8rem; color:var(--navy); font-weight:700; margin-bottom:0.3rem;"><i class="fas fa-info-circle"></i> Approval Process</p>
+              <p style="font-size:0.72rem; color:var(--muted); line-height:1.5;">Proposals are reviewed by the core team. You will be notified via email or dashboard notification once your event is approved and published.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+  </div><!-- /page-content -->
+</div><!-- /main-area -->
+
+<!-- ═══ CONFIRMATION MODAL ═══ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Confirm Action</h2>
+      <button class="modal-close" onclick="closeConfirmModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody">Are you sure?</div>
+    <div class="modal-footer">
+      <button class="btn btn-view" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn btn-delete" id="modalConfirmBtn">Confirm</button>
     </div>
   </div>
+</div>
 
-  <div class="container">
-    <h1>Team Dashboard</h1>
-    <div class="section">
-      <h2>Community Queries</h2>
-      <input type="text" id="querySearch" class="search-input" placeholder="Search queries...">
-      <div class="table-container">
-        <table>
-          <thead><tr><th>Name</th><th>Phone</th><th>Course</th><th>Query</th><th>Answer</th><th>Action</th></tr></thead>
-          <tbody id="queries-table"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="section">
-      <h2>Forum Posts</h2>
-      <input type="text" id="forumSearch" class="search-input" placeholder="Search forum posts...">
-      <div class="table-container">
-        <table>
-          <thead><tr><th>Title</th><th>Author</th><th>Content Snippet</th><th>Actions</th></tr></thead>
-          <tbody id="forum-table"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
-  <script>
-    var firebaseConfig = { apiKey: "AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4", authDomain: "ascentcircle.firebaseapp.com", projectId: "ascentcircle", storageBucket: "ascentcircle.appspot.com", messagingSenderId: "245447766367", appId: "1:245447766367:web:230ff25e32df85e35006ea", measurementId: "G-7PP9BYWZT3" };
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-
-    // Helper Functions
-    function showMessage(message, type = 'info', duration = 3000) {
-        const banner = document.getElementById('message-banner');
-        banner.textContent = message;
-        banner.className = `message-banner ${type} show`;
-        setTimeout(() => { banner.classList.remove('show'); }, duration);
-    }
-    async function logActivity(userId, actionType, details) {
-        let userName = 'Unknown Member';
-        let userRole = 'team'; // Default for this page
-        try {
-            const userDoc = await db.collection('users').doc(userId).get();
-            if (userDoc.exists) {
-                const userData = userDoc.data();
-                userName = userData.name || 'Name not set';
-                userRole = userData.role || 'team';
-            }
-        } catch (error) { console.error("Error fetching user data for audit log:", error); }
-        
-        try {
-            await db.collection('auditLogs').add({
-                userId,
-                userName,
-                userRole,
-                actionType,
-                details,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp()
-            });
-        } catch (error) {
-            console.error('Error logging activity:', error);
-        }
-    }
-
-
-    function showConfirmationModal(title, message) {
-        return new Promise((resolve) => {
-            const modal = document.getElementById('confirmation-modal');
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-message').textContent = message;
-            modal.classList.add('show');
-
-            const confirmBtn = document.getElementById('modal-confirm-btn');
-            const cancelBtn = document.getElementById('modal-cancel-btn');
-
-            const close = (value) => {
-                modal.classList.remove('show');
-                confirmBtn.onclick = null;
-                cancelBtn.onclick = null;
-                modal.onclick = null; // Clear overlay click listener
-                resolve(value);
-            };
-            confirmBtn.onclick = () => close(true);
-            cancelBtn.onclick = () => close(false);
-            // Close modal if overlay is clicked
-            modal.onclick = (e) => { if (e.target === modal) close(false); };
-        });
-    }
-
-    // Data Loading and Rendering
-    let allQueries = [], allPosts = [];
-    function loadQueries() { db.collection('communityQueries').orderBy('createdAt', 'desc').onSnapshot(s => { allQueries = s.docs.map(d => ({...d.data(), id: d.id})); renderQueries(allQueries); }); }
-    function renderQueries(list) { const t = document.getElementById('queries-table'); t.innerHTML = ''; list.forEach(q => { t.innerHTML += `<tr><td>${q.name||''}</td><td>${q.phone||''}</td><td>${q.course||''}</td><td>${q.query||''}</td><td><input type="text" value="${q.answer||''}" class="edit-answer"></td><td><button class="btn btn-save" data-id="${q.id}">Save</button></td></tr>`; }); }
-    function loadForum() { db.collection('posts').orderBy('createdAt', 'desc').onSnapshot(s => { allPosts = s.docs.map(d => ({...d.data(), id: d.id})); renderForum(allPosts); }); }
-    function renderForum(list) { const t = document.getElementById('forum-table'); t.innerHTML = ''; list.forEach(p => { t.innerHTML += `<tr><td>${p.title||''}</td><td>${p.authorName||'Anon'}</td><td>${(p.content||'').substring(0,50)}...</td><td><button class="btn btn-view" data-id="${p.id}">Replies</button><button class="btn btn-delete" data-id="${p.id}">Delete</button></td></tr>`; }); }
-
-    // Main Logic
-    auth.onAuthStateChanged(async user => {
-        if (!user) { window.location.href = 'login.html'; return; }
-        try {
-            const doc = await db.collection('users').doc(user.uid).get();
-            if (doc.exists) {
-                const data = doc.data();
-                if (data.role === 'team' || data.role === 'admin') {
-                    if (data.role === 'admin') document.getElementById('admin-link').style.display = 'block';
-                    showMessage('Team Panel loaded successfully.', 'success');
-                    loadQueries(); loadForum();
-                } else { throw new Error('Access Denied. Insufficient permissions.'); }
-            } else { throw new Error('Access Denied. User profile not found.'); }
-        } catch (error) { showMessage(error.message, 'error'); setTimeout(() => window.location.href = 'index.html', 2000); }
-    });
-
-    // Event Listeners
-    document.querySelector('.hamburger-menu').addEventListener('click', () => document.querySelector('.nav-links').classList.toggle('show'));
-    document.querySelector('.nav-links').addEventListener('click', e => { if (e.target.id === 'logout-btn') auth.signOut(); });
-    document.getElementById('queries-table').addEventListener('click', async e => {
-        if (e.target.classList.contains('btn-save')) {
-            const id = e.target.getAttribute('data-id');
-            const answer = e.target.closest('tr').querySelector('.edit-answer').value.trim();
-            const user = auth.currentUser;
-            if (!user) return showMessage('You must be logged in.', 'error');
-            try { await db.collection('communityQueries').doc(id).update({ answer }); await logActivity(user.uid, 'Save Query Answer', `ID: ${id}`); showMessage('Answer saved!', 'success'); }
-            catch (error) { showMessage('Failed to save answer.', 'error'); }
-        }
-    });
-
-    document.getElementById('forum-table').addEventListener('click', async function(e) {
-        const id = e.target.getAttribute('data-id');
-        const user = auth.currentUser;
-        if (!user) return showMessage('You must be logged in.', 'error');
-
-        if (e.target.classList.contains('btn-delete')) {
-            const confirmed = await showConfirmationModal('Delete Post', 'Are you sure you want to delete this post and all its replies? This action cannot be undone.');
-            if (confirmed) {
-                try {
-                    const replies = await db.collection('posts').doc(id).collection('replies').get();
-                    const batch = db.batch();
-                    replies.forEach(doc => batch.delete(doc.ref));
-                    await batch.commit();
-                    await db.collection('posts').doc(id).delete();
-                    await logActivity(user.uid, 'Delete Forum Post', `ID: ${id}`);
-                    showMessage('Post deleted.', 'success');
-                } catch (error) { showMessage('Failed to delete post.', 'error'); }
-            }
-        }
-
-        if (e.target.classList.contains('btn-view')) {
-            const replies = await db.collection('posts').doc(id).collection('replies').get();
-            let msg = replies.empty ? 'This post has no replies.' : 'Replies:\n' + replies.docs.map(d => `- ${d.data().user||'User'}: ${d.data().text}`).join('\n');
-            const confirmed = await showConfirmationModal('View & Manage Replies', msg + '\n\nDo you want to delete all replies for this post?');
-            if (confirmed) {
-                try {
-                    const batch = db.batch();
-                    replies.forEach(doc => batch.delete(doc.ref));
-                    await batch.commit();
-                    await logActivity(user.uid, 'Delete Forum Replies', `For post ID: ${id}`);
-                    showMessage('All replies deleted.', 'success');
-                } catch (error) { showMessage('Failed to delete replies.', 'error'); }
-            }
-        }
-    });
-
-    // Search Listeners
-    document.getElementById('querySearch').addEventListener('input', e => renderQueries(allQueries.filter(q => Object.values(q).some(v => String(v).toLowerCase().includes(e.target.value.toLowerCase())))));
-    document.getElementById('forumSearch').addEventListener('input', e => renderForum(allPosts.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(e.target.value.toLowerCase())))));
-  </script>
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/ascent.js"></script>
 </body>
 </html>

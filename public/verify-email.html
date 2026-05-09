@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Your Email | The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --navy: #0b2240;
+      --navy-light: #162f55;
+      --gold: #d4af37;
+      --gold-dim: #b89a30;
+      --white: #ffffff;
+      --muted: #a0aec0;
+      --bg: #071629;
+      --glass: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7f6;
+      --navy: #ffffff;
+      --navy-light: #ffffff;
+      --glass: rgba(0, 0, 0, 0.02);
+      --glass-border: rgba(0, 0, 0, 0.08);
+      --muted: #4a5568;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      padding: 2rem;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--navy);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 3rem 2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .icon-box {
+      width: 80px;
+      height: 80px;
+      background: var(--glass);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      position: relative;
+    }
+
+    .icon-box i {
+      font-size: 2rem;
+      color: var(--gold);
+    }
+
+    .pulse {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.2;
+      animation: pulse-ring 2s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    h1 { font-size: 1.8rem; margin-bottom: 1rem; color: var(--white); }
+    p { color: var(--muted); line-height: 1.6; margin-bottom: 2rem; font-size: 0.95rem; }
+
+    .email-display {
+      background: var(--glass);
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      border: 1px dashed var(--glass-border);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--glass-border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 1s infinite linear;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 14px;
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-dim);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      color: var(--white);
+    }
+
+    .btn-outline:hover {
+      background: var(--glass);
+    }
+
+    .logout-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.3s;
+    }
+
+    .logout-link:hover { color: var(--white); }
+
+    .mesh {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 1;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+      filter: blur(80px);
+      border-radius: 50%;
+      opacity: 0.1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mesh">
+    <div class="blob" style="top:-100px; right:-100px;"></div>
+    <div class="blob" style="bottom:-100px; left:-100px;"></div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="icon-box">
+        <div class="pulse"></div>
+        <i class="fas fa-envelope-open-text"></i>
+      </div>
+      <h1>Verify Your Email</h1>
+      <p>We've sent a verification link to your inbox. Please click the link to activate your account.</p>
+      
+      <div class="email-display" id="user-email">loading...</div>
+
+      <div class="status-bar">
+        <div class="spinner"></div>
+        <span>Waiting for verification...</span>
+      </div>
+
+      <button class="btn btn-primary" id="resend-btn">
+        <i class="fas fa-paper-plane"></i> Resend Link
+      </button>
+
+      <button class="btn btn-outline" id="check-btn">
+        <i class="fas fa-sync-alt"></i> I've Verified
+      </button>
+
+      <a href="#" class="logout-link" id="logout-link">
+        <i class="fas fa-sign-out-alt"></i> Sign out and try another email
+      </a>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script>
+    const resendBtn = document.getElementById('resend-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const emailEl = document.getElementById('user-email');
+    const logoutBtn = document.getElementById('logout-link');
+
+    auth.onAuthStateChanged(user => {
+      if (!user) { window.location.href = 'login.html'; return; }
+      if (user.emailVerified) { window.location.href = 'index.html'; return; }
+      emailEl.textContent = user.email;
+    });
+
+    // AUTOMATION: Poll for verification status every 4 seconds
+    const pollInterval = setInterval(async () => {
+      const user = auth.currentUser;
+      if (user) {
+        await user.reload();
+        if (user.emailVerified) {
+          clearInterval(pollInterval);
+          window.location.href = 'index.html';
+        }
+      }
+    }, 4000);
+
+    resendBtn.addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      resendBtn.disabled = true;
+      resendBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Sending...';
+      try {
+        await user.sendEmailVerification();
+        resendBtn.innerHTML = '<i class="fas fa-check"></i> Link Sent!';
+        setTimeout(() => {
+          resendBtn.disabled = false;
+          resendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Resend Link';
+        }, 30000);
+      } catch (err) {
+        alert("Failed to resend. Please wait a moment.");
+        resendBtn.disabled = false;
+        resendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Resend Link';
+      }
+    });
+
+    checkBtn.addEventListener('click', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      checkBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Checking...';
+      await user.reload();
+      if (user.emailVerified) {
+        window.location.href = 'index.html';
+      } else {
+        alert("Email not verified yet. Please check your inbox (and spam folder).");
+        checkBtn.innerHTML = '<i class="fas fa-sync-alt"></i> I\'ve Verified';
+      }
+    });
+
+    logoutBtn.addEventListener('click', e => {
+      e.preventDefault();
+      auth.signOut().then(() => window.location.href = 'login.html');
+    });
+  </script>
+</body>
+</html>

@@ -1,61 +1,97 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard — The Ascent Circle</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/dashboard.css">
-</head>
-<body>
+<html lang="en" data-theme="dark">
 
-  <!-- Sidebar Overlay (mobile) -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
+     crossorigin="anonymous"></script>
+  <title>Dashboard | The Ascent Circle</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/dashboard.css?v=1.2">
+  <link rel="stylesheet" href="css/pwa.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b2240">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
+</head>
+
+<body>
+  <!-- ── PAGE LOADER ── -->
+  <div id="page-loader">
+    <div class="loader-inner">
+      <div class="loader-logo">
+        <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+      </div>
+      <div class="loader-text">Ascent Circle</div>
+      <div class="loader-bar">
+        <div class="loader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-  <!-- ─── SIDEBAR ─── -->
+  <!-- ══ SIDEBAR ══ -->
   <aside class="sidebar" id="sidebar">
-    <a href="index.html" class="sidebar-logo">
-      <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+    <a href="index.html" class="sidebar-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
       <span>The Ascent Circle</span>
     </a>
 
-    <nav class="sidebar-nav">
-      <div class="sidebar-section-label">Main</div>
-      <button class="sidebar-link active" data-target="overview"><i class="fas fa-home"></i><span>Overview</span></button>
-      <button class="sidebar-link" data-target="analytics"><i class="fas fa-chart-bar"></i><span>My Analytics</span></button>
-      <button class="sidebar-link" data-target="qna"><i class="fas fa-question-circle"></i><span>Q&A Board</span></button>
-      <button class="sidebar-link" data-target="contribution"><i class="fas fa-hands-helping"></i><span>My Contribution</span></button>
-      <button class="sidebar-link" data-target="queries-history"><i class="fas fa-history"></i><span>Queries History</span></button>
-      <button class="sidebar-link" data-target="settings"><i class="fas fa-user-cog"></i><span>Account Settings</span></button>
-
-      <hr class="sidebar-divider">
-      <div class="sidebar-section-label">Community</div>
-      <a href="notes.html" class="sidebar-link"><i class="fas fa-sticky-note"></i><span>Notes Library</span></a>
-      <a href="forum.html" class="sidebar-link"><i class="fas fa-comments"></i><span>Discussion Hub</span></a>
-      <a href="project.html" class="sidebar-link"><i class="fas fa-project-diagram"></i><span>Project Incubator</span></a>
-      <a href="walloffame.html" class="sidebar-link"><i class="fas fa-trophy"></i><span>Wall of Fame</span></a>
-    </nav>
-
-    <div class="sidebar-profile">
-      <img src="assets/images/avatar.jpg" alt="User Avatar" id="user-avatar" class="sidebar-avatar">
+    <div class="sidebar-user">
+      <div class="user-avatar-wrap">
+        <img src="assets/images/avatar.jpg" id="user-avatar" class="user-avatar"
+          onerror="this.style.display='none';document.getElementById('user-avatar-fb').style.display='flex'">
+        <div class="user-avatar-fallback" id="user-avatar-fb" style="display:none">?</div>
+      </div>
       <div>
-        <span class="profile-name" id="sidebar-user-name">Member</span>
-        <span class="role-badge role-user" id="sidebar-user-role">User</span>
+        <div class="user-info-name" id="sidebar-user-name">Member</div>
+        <button class="role-badge" id="sidebar-user-role">User</button>
       </div>
     </div>
 
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="sidebar-link active" data-target="overview"><i
+          class="fas fa-home"></i><span>Overview</span></button>
+      <button class="sidebar-link" data-target="analytics"><i class="fas fa-chart-bar"></i><span>My
+          Analytics</span></button>
+      <button class="sidebar-link" data-target="qna"><i class="fas fa-question-circle"></i><span>Q&amp;A
+          Board</span></button>
+      <button class="sidebar-link" data-target="contribution"><i class="fas fa-hands-helping"></i><span>My
+          Contribution</span></button>
+      <button class="sidebar-link" data-target="queries-history"><i class="fas fa-history"></i><span>Queries
+          History</span></button>
+      <button class="sidebar-link" data-target="gpa-calculator"><i class="fas fa-calculator"></i><span>GPA
+          Calculator</span></button>
+      <button class="sidebar-link" data-target="settings"><i class="fas fa-user-cog"></i><span>Account
+          Settings</span></button>
+
+      <hr class="sidebar-divider">
+      <div class="nav-section-label">Community</div>
+      <a href="notes.html" class="sidebar-link"><i class="fas fa-sticky-note"></i><span>Notes Library</span></a>
+      <a href="forum.html" class="sidebar-link"><i class="fas fa-comments"></i><span>Discussion Hub</span></a>
+      <a href="project.html" class="sidebar-link"><i class="fas fa-project-diagram"></i><span>Project
+          Incubator</span></a>
+      <a href="walloffame.html" class="sidebar-link"><i class="fas fa-trophy"></i><span>Wall of Fame</span></a>
+    </nav>
+
     <div class="sidebar-footer">
-      <button class="sidebar-link" id="logout-btn" style="color:#c0392b;">
-        <i class="fas fa-sign-out-alt"></i><span>Logout</span>
-      </button>
+      <div class="sidebar-logo-bottom" style="padding: 1rem; text-align: center; opacity: 0.4; filter: grayscale(1);">
+        <img src="assets/images/ascentcirclelogo.png" alt="Branding" style="width: 40px; margin-bottom: 0.5rem;">
+        <div style="font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; color: var(--text);">ASCENT CIRCLE</div>
+      </div>
+      <button class="logout-link" id="logout-btn"><i class="fas fa-sign-out-alt"></i><span>Sign Out</span></button>
     </div>
   </aside>
 
-  <!-- ─── MAIN ─── -->
+  <!-- ══ MAIN ══ -->
   <div class="main">
 
-    <!-- Top Bar -->
+    <!-- TOPBAR -->
     <div class="topbar">
       <div class="topbar-left">
         <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
@@ -65,44 +101,59 @@
         </div>
       </div>
       <div class="topbar-right">
-        <button class="notif-btn" id="notifBell" title="Notifications">
+        <!-- Theme toggle -->
+        <button class="icon-btn" id="themeToggle" title="Toggle theme"><i class="fas fa-moon"
+            id="themeIcon"></i></button>
+        <!-- Notifications -->
+        <button class="icon-btn" id="notifBell" title="Notifications">
           <i class="fas fa-bell"></i>
           <span class="notif-dot" id="notifDot"></span>
         </button>
       </div>
     </div>
 
-    <!-- Page Content -->
+    <!-- PAGE CONTENT -->
     <div class="page-content">
 
-      <!-- Notice Banner -->
       <div class="notice-banner">
         <i class="fas fa-eye"></i>
-        <span>Our team continuously monitors community activity. The most active members will be highlighted on our website as recognition of their valuable contributions. Stay active and make your mark!</span>
+        <span>Our team continuously monitors community activity. The most active members will be highlighted on our
+          website as recognition of their valuable contributions. Stay active and make your mark!</span>
       </div>
 
-      <!-- ─── OVERVIEW ─── -->
+      <!-- ── OVERVIEW ── -->
       <div class="dash-pane active" id="pane-overview">
-        <div class="overview-stats">
+        <div class="stats-row">
           <div class="stat-card">
-            <div class="stat-icon blue"><i class="fas fa-hands-helping"></i></div>
-            <div><div class="stat-num" id="ov-contributions">0</div><div class="stat-label">Contributions</div></div>
+            <div class="stat-icon si-blue"><i class="fas fa-hands-helping"></i></div>
+            <div>
+              <div class="stat-num" id="ov-contributions">0</div>
+              <div class="stat-lbl">Contributions</div>
+            </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon gold"><i class="fas fa-question"></i></div>
-            <div><div class="stat-num" id="ov-questions">0</div><div class="stat-label">Questions Asked</div></div>
+            <div class="stat-icon si-gold"><i class="fas fa-question"></i></div>
+            <div>
+              <div class="stat-num" id="ov-questions">0</div>
+              <div class="stat-lbl">Questions Asked</div>
+            </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon green"><i class="fas fa-reply"></i></div>
-            <div><div class="stat-num" id="ov-answers">0</div><div class="stat-label">Answers Given</div></div>
+            <div class="stat-icon si-green"><i class="fas fa-reply"></i></div>
+            <div>
+              <div class="stat-num" id="ov-answers">0</div>
+              <div class="stat-lbl">Answers Given</div>
+            </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon navy"><i class="fas fa-bolt"></i></div>
-            <div><div class="stat-num" id="ov-activeness">0</div><div class="stat-label">Activity Points</div></div>
+            <div class="stat-icon si-navy"><i class="fas fa-bolt"></i></div>
+            <div>
+              <div class="stat-num" id="ov-activeness">0</div>
+              <div class="stat-lbl">Activity Points</div>
+            </div>
           </div>
         </div>
 
-        <!-- Notes Shortcut -->
         <a href="notes.html" class="notes-shortcut">
           <div class="notes-sc-icon"><i class="fas fa-book-open"></i></div>
           <div>
@@ -113,7 +164,6 @@
         </a>
 
         <div class="two-col">
-          <!-- WhatsApp -->
           <div class="wa-card">
             <i class="fab fa-whatsapp wa-icon"></i>
             <div>
@@ -125,60 +175,69 @@
             </div>
           </div>
 
-          <!-- Leaderboard -->
           <div class="card" style="margin-bottom:0;">
             <div class="card-header">
               <div>
                 <div class="card-title">Top Contributors</div>
-                <div class="card-sub">Reply, contribute and stay active to climb</div>
+                <div class="card-sub">Stay active and climb the leaderboard</div>
               </div>
-              <i class="fas fa-trophy" style="color:var(--gold);font-size:1.4rem;"></i>
+              <i class="fas fa-trophy" style="color:var(--gold);font-size:1.3rem;"></i>
             </div>
-            <ul class="leaderboard-list" id="leaderboard-list">
-              <li class="leaderboard-item" style="color:var(--muted);font-size:0.88rem;">Loading…</li>
+            <ul class="lb-list" id="leaderboard-list">
+              <li class="lb-item" style="color:var(--muted);font-size:.85rem;">Loading…</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- ─── ANALYTICS ─── -->
+      <!-- ── ANALYTICS ── -->
       <div class="dash-pane" id="pane-analytics">
-        <div class="card-header" style="margin-bottom:1.5rem;">
+        <div class="card-header" style="margin-bottom:1.4rem;">
           <div class="card-title">My Dashboard Analytics</div>
         </div>
         <div class="analytics-grid">
-          <div class="analytics-card"><div class="analytics-num" id="analytics-contributions">0</div><div class="analytics-label">Contributions</div></div>
-          <div class="analytics-card"><div class="analytics-num" id="analytics-questions">0</div><div class="analytics-label">Questions Asked</div></div>
-          <div class="analytics-card"><div class="analytics-num" id="analytics-answers">0</div><div class="analytics-label">Answers Given</div></div>
-          <div class="analytics-card"><div class="analytics-num" id="analytics-activeness">0</div><div class="analytics-label">Activeness Points</div></div>
+          <div class="analytics-card">
+            <div class="analytics-num" id="analytics-contributions">0</div>
+            <div class="analytics-lbl">Contributions</div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-num" id="analytics-questions">0</div>
+            <div class="analytics-lbl">Questions Asked</div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-num" id="analytics-answers">0</div>
+            <div class="analytics-lbl">Answers Given</div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-num" id="analytics-activeness">0</div>
+            <div class="analytics-lbl">Activeness Points</div>
+          </div>
         </div>
       </div>
 
-      <!-- ─── Q&A BOARD ─── -->
+      <!-- ── Q&A BOARD ── -->
       <div class="dash-pane" id="pane-qna">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">Community Q&A Board</div>
+              <div class="card-title">Community Q&amp;A Board</div>
               <div class="card-sub">Ask general questions and get answers from peers</div>
             </div>
           </div>
           <div class="qna-notice">
-            <i class="fas fa-info-circle" style="color:var(--blue-400);"></i>
-            Only general questions here. For open discussions, use the
-            <a href="forum.html" style="color:var(--blue-500);font-weight:600;">Discussion Forum</a>.
+            <i class="fas fa-info-circle" style="color:var(--blue-light);margin-right:.35rem;"></i>
+            Only general questions here. For discussions, use the
+            <a href="forum.html" style="color:var(--blue);font-weight:700;">Discussion Forum</a>.
           </div>
           <form class="qna-form" id="qna-form">
             <input type="text" class="qna-input" id="qna-question" placeholder="Ask a general question…" required>
-            <button type="submit" class="qna-submit-btn" title="Submit"><i class="fas fa-paper-plane"></i></button>
+            <button type="submit" class="qna-submit-btn"><i class="fas fa-paper-plane"></i></button>
           </form>
           <ul class="qna-list" id="qna-list"></ul>
         </div>
       </div>
 
-
-
-      <!-- ─── CONTRIBUTION ─── -->
+      <!-- ── CONTRIBUTION ── -->
       <div class="dash-pane" id="pane-contribution">
         <div class="card">
           <div class="card-header">
@@ -186,89 +245,237 @@
           </div>
           <div class="contrib-info">
             <strong>What can you provide?</strong><br>
-            Notes, past papers, assignments, lab manuals, project reports · Mentoring or organizing workshops · Useful links, guides, or anything that helps the community!
+            Notes, past papers, assignments, lab manuals, project reports · Mentoring or organizing workshops · Useful
+            links, guides, or anything that helps the community!
           </div>
           <form id="contribution-form">
             <div class="form-row">
-              <div class="form-group">
-                <label>Your Name</label>
-                <input type="text" id="contributor-name" required>
-              </div>
-              <div class="form-group">
-                <label>Phone Number</label>
-                <input type="tel" id="contributor-phone" required>
+              <div class="form-group"><label>Your Name</label><input type="text" id="contributor-name" required></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" id="contributor-phone" required>
               </div>
             </div>
-            <div class="form-group">
-              <label>Describe what you can provide</label>
-              <textarea id="contribution-details" required></textarea>
-            </div>
-            <button type="submit" class="btn-primary btn-full"><i class="fas fa-paper-plane"></i> Submit Contribution</button>
+            <div class="form-group"><label>Describe what you can provide</label><textarea id="contribution-details"
+                required></textarea></div>
+            <button type="submit" class="btn-primary btn-full"><i class="fas fa-paper-plane"></i> Submit
+              Contribution</button>
             <div id="contribution-status" class="form-message"></div>
           </form>
-          <p style="margin-top:1rem;font-size:0.85rem;color:var(--green);">
-            <i class="fas fa-check-circle"></i> Thank you! Our team will contact you soon to coordinate your contribution.
-          </p>
         </div>
       </div>
 
-      <!-- ─── QUERIES HISTORY ─── -->
+      <!-- ── QUERIES HISTORY ── -->
       <div class="dash-pane" id="pane-queries-history">
         <div class="two-col">
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Q&A Board History</div>
+              <div class="card-title">Q&amp;A Board History</div>
             </div>
-            <div id="qna-queries-history-list" style="min-height:60px;color:var(--muted);font-size:0.88rem;">Loading…</div>
+            <div id="qna-queries-history-list" style="color:var(--muted);font-size:.87rem;">Loading…</div>
           </div>
           <div class="card">
             <div class="card-header">
               <div class="card-title">Community Queries</div>
             </div>
-            <div id="community-queries-history-list" style="min-height:60px;color:var(--muted);font-size:0.88rem;">Loading…</div>
+            <div id="community-queries-history-list" style="color:var(--muted);font-size:.87rem;">Loading…</div>
           </div>
         </div>
       </div>
 
-      <!-- ─── SETTINGS ─── -->
+      <!-- ── GPA CALCULATOR ── -->
+      <div class="dash-pane" id="pane-gpa-calculator">
+        <div class="gpa-container">
+          <div class="gpa-header">
+            <div class="gpa-tabs">
+              <button class="gpa-tab-btn active" data-tab="sgpa">SGPA Calculator</button>
+              <button class="gpa-tab-btn" data-tab="cgpa">CGPA Calculator</button>
+            </div>
+          </div>
+
+          <!-- SGPA TAB -->
+          <div class="gpa-tab-content active" id="tab-sgpa">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Semester Grade Point Average (SGPA)</div>
+                  <div class="card-sub">Calculate your performance for a single semester</div>
+                </div>
+              </div>
+
+              <div class="gpa-table-wrap">
+                <table class="gpa-table" id="sgpa-table">
+                  <thead>
+                    <tr>
+                      <th>Course Name (Optional)</th>
+                      <th>Credits</th>
+                      <th>Grade</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="sgpa-tbody">
+                    <tr>
+                      <td><input type="text" placeholder="e.g. Mathematics" class="gpa-input"></td>
+                      <td><input type="number" placeholder="Credits" class="gpa-input credit-input" min="0" step="0.5"></td>
+                      <td>
+                        <select class="gpa-input grade-input">
+                        <option value="10">A+ (Outstanding) - 10</option>
+                        <option value="9">A (Excellent) - 9</option>
+                        <option value="8">B+ (Very Good) - 8</option>
+                        <option value="7">B (Good) - 7</option>
+                        <option value="6">C+ (Above Average) - 6</option>
+                        <option value="5">C (Average) - 5</option>
+                        <option value="4">P (Pass) - 4</option>
+                        <option value="0">F (Fail) - 0</option>
+                        </select>
+                      </td>
+                      <td><button class="gpa-del-btn"><i class="fas fa-times"></i></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="gpa-actions">
+                <button class="btn-secondary" id="add-course-btn"><i class="fas fa-plus"></i> Add Course</button>
+                <div class="gpa-result-box">
+                  <div class="gpa-result-lbl">Your SGPA</div>
+                  <div class="gpa-result-num" id="sgpa-result">0.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CGPA TAB -->
+          <div class="gpa-tab-content" id="tab-cgpa">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Cumulative Grade Point Average (CGPA)</div>
+                  <div class="card-sub">Aggregate your performance across all semesters</div>
+                </div>
+              </div>
+
+              <div class="gpa-table-wrap">
+                <table class="gpa-table" id="cgpa-table">
+                  <thead>
+                    <tr>
+                      <th>Semester</th>
+                      <th>Semester Credits</th>
+                      <th>SGPA</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="cgpa-tbody">
+                    <tr>
+                      <td>
+                        <div class="sem-label">Semester 1</div>
+                      </td>
+                      <td><input type="number" placeholder="Total Credits" class="gpa-input cgpa-credit-input" min="0"
+                          step="0.5"></td>
+                      <td><input type="number" placeholder="SGPA" class="gpa-input cgpa-sgpa-input" min="0" max="10"
+                          step="0.01"></td>
+                      <td><button class="gpa-del-btn"><i class="fas fa-times"></i></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="gpa-actions">
+                <button class="btn-secondary" id="add-semester-btn"><i class="fas fa-plus"></i> Add Semester</button>
+                <div class="gpa-result-box">
+                  <div class="gpa-result-lbl">Your CGPA</div>
+                  <div class="gpa-result-num" id="cgpa-result">0.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
       <div class="dash-pane" id="pane-settings">
         <div class="settings-grid">
           <div class="card">
-            <div class="card-header"><div class="card-title">Update Contact Info</div></div>
+            <div class="card-header">
+              <div class="card-title">Update Contact Info</div>
+            </div>
             <form id="info-update-form">
-              <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="setting-email" required>
-              </div>
-              <div class="form-group">
-                <label>Phone Number</label>
-                <input type="tel" id="setting-phone" required>
-              </div>
-              <div class="form-group">
-                <label>Course / Major</label>
+              <div class="form-group"><label>Email Address</label><input type="email" id="setting-email" required></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" id="setting-phone" required></div>
+              <div class="form-group"><label>Course / Major</label>
                 <select id="setting-course" required>
-                  <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                  <option value="Computer Science &amp; Engineering">Computer Science &amp; Engineering</option>
                   <option value="Information Technology">Information Technology</option>
-                  <option value="Electronics & Communication">Electronics & Communication</option>
+                  <option value="Electronics &amp; Communication">Electronics &amp; Communication</option>
                   <option value="Mechanical Engineering">Mechanical Engineering</option>
                   <option value="Civil Engineering">Civil Engineering</option>
                   <option value="Electrical Engineering">Electrical Engineering</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
-              <button type="submit" class="btn-primary btn-full"><i class="fas fa-save"></i> Save Changes</button>
+              <div class="form-group"><label>Gender</label>
+                <select id="setting-gender" required>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary btn-full"><i class="fas fa-save"></i> Save Contact Info</button>
               <div id="profile-status" class="form-message"></div>
             </form>
           </div>
+
+          <!-- COMPLETE PROFILE SECTION -->
           <div class="card">
-            <div class="card-header"><div class="card-title">Account Info</div></div>
-            <div style="font-size:0.88rem;color:var(--muted);line-height:2;">
-              <div><strong style="color:var(--text);">Name:</strong> <span id="info-name">—</span></div>
-              <div><strong style="color:var(--text);">Email:</strong> <span id="info-email">—</span></div>
-              <div><strong style="color:var(--text);">Phone:</strong> <span id="info-phone">—</span></div>
-              <div><strong style="color:var(--text);">Course:</strong> <span id="info-course">—</span></div>
-              <div><strong style="color:var(--text);">College:</strong> <span id="info-college">—</span></div>
-              <div><strong style="color:var(--text);">Year:</strong> <span id="info-year">—</span></div>
+            <div class="card-header">
+              <div class="card-title">Profile Details</div>
+            </div>
+            <form id="profile-details-form">
+              <div class="form-group">
+                <label>Bio</label>
+                <textarea id="setting-bio" placeholder="Tell us about yourself..." maxlength="200" style="width:100%; min-height:80px; padding:0.8rem; border-radius:10px; border:1.5px solid var(--border2); background:var(--bg); color:var(--text); font-family:var(--f-body); font-size:0.9rem; outline:none; resize:none;"></textarea>
+              </div>
+              <div class="form-group">
+                <label>College</label>
+                <select id="setting-college" required>
+                  <option value="Chandigarh University">Chandigarh University</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div id="setting-other-college-wrap" class="form-group" style="display:none;">
+                <label>Other College Name</label>
+                <input type="text" id="setting-other-college" placeholder="Enter college name">
+              </div>
+              <div class="form-group">
+                <label>Academic Year</label>
+                <select id="setting-year" required>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary btn-full"><i class="fas fa-user-edit"></i> Update Profile Details</button>
+              <div id="details-status" class="form-message"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Account Info</div>
+            </div>
+            <div>
+              <div class="account-info-row"><span class="account-info-label">Name</span><span class="account-info-val"
+                  id="info-name">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Email</span><span class="account-info-val"
+                  id="info-email">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Phone</span><span class="account-info-val"
+                  id="info-phone">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Course</span><span class="account-info-val"
+                  id="info-course">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">College</span><span
+                  class="account-info-val" id="info-college">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Year</span><span class="account-info-val" id="info-year">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Bio</span><span class="account-info-val" id="info-bio" style="max-width:200px; line-height:1.4; display:block;">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Gender</span><span class="account-info-val" id="info-gender">—</span></div>
             </div>
           </div>
         </div>
@@ -277,7 +484,7 @@
     </div><!-- /page-content -->
   </div><!-- /main -->
 
-  <!-- ─── NOTIFICATION PANEL ─── -->
+  <!-- NOTIFICATION PANEL -->
   <div class="notif-overlay" id="notifOverlay"></div>
   <div class="notif-panel" id="notifPanel">
     <div class="notif-panel-header">
@@ -289,10 +496,40 @@
     </ul>
   </div>
 
-  <!-- ─── FIREBASE ─── -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-  <script src="js/dashboard.js"></script>
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-bottom-nav">
+  <a href="index.html">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="events.html">
+    <i class="fas fa-calendar-alt"></i>
+    <span>Events</span>
+  </a>
+  <a href="chatbot.html">
+    <i class="fas fa-robot"></i>
+    <span>Aura</span>
+  </a>
+  <a href="team.html">
+    <i class="fas fa-users"></i>
+    <span>Team</span>
+  </a>
+  <a href="dashboard.html" id="mobile-dash-link" class="active">
+    <i class="fas fa-user-circle"></i>
+    <span>Account</span>
+  </a>
+</div>
+
+
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+<script src="js/auth-guard.js"></script>
+<script src="js/pwa-handler.js"></script>
+  <script src="js/dashboard.js?v=1.2"></script>
 </body>
+
 </html>

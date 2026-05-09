@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
+     crossorigin="anonymous"></script>
+  <title>Aura — Your Website Guide | The Ascent Circle</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/chatbot.css">
+  <link rel="stylesheet" href="css/pwa.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    // Immediate Theme Initialization to prevent flash
+    (function() {
+      const savedTheme = localStorage.getItem('ac-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      if (savedTheme === 'dark') document.documentElement.classList.add('dark-mode');
+    })();
+  </script>
+</head>
+<body class="chat-page">
+  <!-- PAGE LOADER -->
+  <div id="page-loader"><div class="loader-spinner"></div></div>
+  <div id="toast"></div>
+
+  <!-- SIDEBAR -->
+
+  <aside class="chat-sidebar">
+    <div class="cs-header">
+      <div class="cs-aura-name">
+        <div class="aura-avatar">A</div>
+        <div>
+          <div class="aura-title">Aura</div>
+          <div class="aura-subtitle">OFFICIAL AI GUIDE</div>
+        </div>
+      </div>
+      <div class="cs-status">
+        <div class="status-dot"></div>
+        <div class="status-text">Online • Ready! 😊</div>
+      </div>
+    </div>
+
+    <div class="cs-section">
+      <div class="cs-section-label">Quick Topics</div>
+      <div class="sidebar-nav" style="flex: 1; overflow-y: auto;">
+        <button class="quick-topic"><i class="fas fa-compass"></i> Site Navigation</button>
+        <button class="quick-topic"><i class="fas fa-comments"></i> Discussion Hub</button>
+        <button class="quick-topic"><i class="fas fa-rocket"></i> Project Incubator</button>
+        <button class="quick-topic"><i class="fas fa-book-open"></i> Notes Library</button>
+        <button class="quick-topic"><i class="fas fa-calendar-alt"></i> Events</button>
+        <button class="quick-topic"><i class="fas fa-user-circle"></i> My Profile</button>
+        <button class="quick-topic"><i class="fas fa-trophy"></i> Wall of Fame</button>
+        <button class="quick-topic"><i class="fas fa-envelope"></i> Contact Us</button>
+      </div>
+    </div>
+
+    <div class="cs-stats">
+      <div class="cs-section-label" style="margin-bottom:15px;">Community Stats</div>
+      <div class="cs-stat-row"><span class="cs-stat-label">Active Members</span> <span class="cs-stat-val">5000+</span></div>
+      <div class="cs-stat-row"><span class="cs-stat-label">Live Projects</span> <span class="cs-stat-val">100+</span></div>
+      <div class="cs-stat-row"><span class="cs-stat-label">Resources</span> <span class="cs-stat-val">150+</span></div>
+      <div class="cs-stat-row"><span class="cs-stat-label">Total Events</span> <span class="cs-stat-val">50+</span></div>
+    </div>
+
+    <div class="cs-footer">
+      <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
+    </div>
+  </aside>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-bottom-nav">
+  <a href="index.html">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="events.html">
+    <i class="fas fa-calendar-alt"></i>
+    <span>Events</span>
+  </a>
+  <a href="chatbot.html" class="active">
+    <i class="fas fa-robot"></i>
+    <span>Aura</span>
+  </a>
+  <a href="team.html">
+    <i class="fas fa-users"></i>
+    <span>Team</span>
+  </a>
+  <a href="dashboard.html" id="mobile-dash-link">
+    <i class="fas fa-user-circle"></i>
+    <span>Account</span>
+  </a>
+</div>
+
+
+
+  <!-- MAIN CHAT AREA -->
+  <main class="chat-area full-page-chatbot">
+    <!-- Header -->
+    <header class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-header-avatar">A</div>
+        <div class="wh-info">
+          <div class="chat-header-name">Aura — Your Digital Guide</div>
+          <div class="chat-header-status">Online now</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <a href="index.html" class="hdr-btn" title="Home"><i class="fas fa-home"></i></a>
+        <button class="hdr-btn" id="themeToggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+        <button class="hdr-btn" id="fullHelpBtn" title="Help"><i class="fas fa-info-circle"></i></button>
+      </div>
+    </header>
+
+    <div class="chat-messages" id="fullChatMessages">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner" style="padding: 30px 40px; margin-bottom: 25px;">
+        <div style="display: inline-block; padding: 6px 12px; background: rgba(255,180,0,0.1); color: #ffb400; border-radius: 50px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 15px; text-transform: uppercase;">
+          <i class="fas fa-sparkles"></i> Welcome to The Ascent Circle
+        </div>
+        <h1 style="font-size: 2.2rem; margin: 0 0 10px; font-weight: 800; letter-spacing: -0.01em;">Hi! I'm <span style="color: var(--aura-accent);">Aura</span> ✨</h1>
+        <p style="font-size: 1rem; opacity: 0.7; max-width: 650px; line-height: 1.5; margin-bottom: 25px;">
+          Your intelligent digital companion for everything on this platform. Whether you're looking for study notes or project partners — <b>I've got you covered!</b> 😊
+        </p>
+        <div class="suggestions-row" style="gap: 10px;">
+          <button class="suggestion-chip" style="border-color: rgba(255,75,43,0.3); background: rgba(255,75,43,0.05);"><i class="fas fa-rocket" style="margin-right:6px; color:#ff4b2b;"></i> Getting Started</button>
+          <button class="suggestion-chip" style="border-color: rgba(255,180,0,0.3); background: rgba(255,180,0,0.05);"><i class="fas fa-lightbulb" style="margin-right:8px; color:#ffb400;"></i> Features</button>
+          <button class="suggestion-chip" style="border-color: rgba(0,210,255,0.3); background: rgba(0,210,255,0.05);"><i class="fas fa-book-reader" style="margin-right:8px; color:#00d2ff;"></i> Study Notes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-area">
+      <div class="input-row">
+        <textarea class="chat-textarea" id="fullChatInput" placeholder="Ask Aura anything about The Ascent Circle..." rows="1"></textarea>
+        <button class="send-btn" id="fullChatSendBtn"><i class="fas fa-paper-plane"></i></button>
+      </div>
+      <div style="text-align: center; margin-top: 15px; font-size: 0.8rem; opacity: 0.4;">
+        Press <span style="padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 4px;">Enter</span> to send • <span style="padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 4px;">Shift + Enter</span> for new line
+      </div>
+    </div>
+  </main>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth-guard.js"></script>
+
+  <script src="js/pwa-handler.js"></script>
+  <script src="js/aura.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Hide Loader
+      setTimeout(() => {
+        const loader = document.getElementById('page-loader');
+        if (loader) loader.classList.add('hide');
+      }, 900);
+
+      // Theme Toggle Logic
+      const themeToggle = document.getElementById('themeToggle');
+      const themeToggleTop = document.getElementById('themeToggleTop');
+      
+      const updateThemeUI = (theme) => {
+        const icon = theme === 'dark' ? 'fa-sun' : 'fa-moon';
+        if (themeToggle) themeToggle.innerHTML = `<i class="fas ${icon}"></i>`;
+        if (themeToggleTop) themeToggleTop.innerHTML = `<i class="fas ${icon}"></i>`;
+      };
+
+      const toggleTheme = () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('ac-theme', newTheme);
+        updateThemeUI(newTheme);
+      };
+
+      if (themeToggle) themeToggle.onclick = toggleTheme;
+      if (themeToggleTop) themeToggleTop.onclick = toggleTheme;
+
+      // Initial UI state
+      updateThemeUI(localStorage.getItem('ac-theme') || 'dark');
+
+      AuraUI.init({ mode: 'full' });
+    });
+  </script>
+</body>
+</html>

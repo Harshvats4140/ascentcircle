@@ -1,8 +1,222 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // 🛡️ SECURITY HELPERS
+    // 👑 GOD MODE: Owners can do anything on any collection
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if isPlatformOwner();
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAppCheckVerified() {
+      // 🛡️ App Check verification: Validates that the request comes from an untampered app
+      // request.app != null is true if the request contains a valid App Check token
+      return request.app != null;
+    }
+
+    function hasRequiredProfile() {
+      // 🛡️ Checks if the user has completed their profile in the database
+      // Mandatory fields: name, phone, year, course, college, gender
+      let data = getUserData();
+      return isPlatformOwner() || (
+             isSignedIn() && 
+             data.phone != null && data.phone != "" && 
+             data.name != null && data.name != "" && 
+             data.year != null && data.year != "" &&
+             data.course != null && data.course != "" &&
+             data.college != null && data.college != "" &&
+             data.gender != null && data.gender != "" &&
+             request.auth.token.email_verified == true
+      );
+    }
+
+    function isAdmin() {
+      return hasRequiredProfile() && (
+        isPlatformOwner() || 
+        getUserData().role in ['admin', 'Admin']
+      );
+    }
+
+    function isTeam() {
+      return hasRequiredProfile() && (
+        isPlatformOwner() || 
+        getUserData().role in ['admin', 'Admin', 'team', 'Team']
+      );
+    }
+
+    function isPlatformOwner() {
+      return isSignedIn() && (
+        request.auth.uid == 'fY8BjXzhc9PEauNmGidzhOO9oGA2' || 
+        request.auth.uid == '6z6xAMU032bdNHhiqsavrsB2ByA2'
+      );
+    }
+
+    // 👤 USERS & PRIVILEGES
+    match /users/{userId} {
+      // Allow reading: 
+      // 1. Own profile
+      // 2. Admins/Team can read all
+      // 3. Owners can read all (via God Mode)
+      allow read: if isSignedIn();
+      
+      // Creating users (registration)
+      // 🛡️ FIX: Prevent users from setting their own role to 'admin' on signup
+      allow create: if isSignedIn() && request.auth.uid == userId && 
+                    (!('role' in request.resource.data) || request.resource.data.role == 'user'); 
+
+      // Updating users
+      allow update: if isSignedIn() && (
+        // Owners can change anything
+        isPlatformOwner() ||
+        // Users can update their own profile (BUT NOT their role)
+        (request.auth.uid == userId && 
+         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])) ||
+        // Admins can update other users' basic info, but NOT their roles
+        (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']))
+      );
+
+      // Only Owners can delete users
+      allow delete: if isPlatformOwner() && isAppCheckVerified();
+    }
+
+    // 📢 ANNOUNCEMENTS
+    match /announcements/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 📅 EVENTS & PROPOSALS
+    match /events/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && isAppCheckVerified();
+    }
+    
+    match /event-proposals/{id} {
+      allow read: if isAdmin() || isTeam();
+      allow create: if isTeam() && isAppCheckVerified();
+      allow update, delete: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 📚 RESOURCES
+    match /resources/{id} {
+      allow read: if true;
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow update: if (isAdmin() || (isSignedIn() && resource.data.uploaderId == request.auth.uid)) && isAppCheckVerified();
+      allow delete: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 💬 FORUM (Posts & Replies)
+    match /posts/{id} {
+      allow read: if true;
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow update, delete: if (isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid)) && isAppCheckVerified();
+      
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if isSignedIn() && isAppCheckVerified();
+        allow update, delete: if (isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid)) && isAppCheckVerified();
+      }
+    }
+
+    // ❓ Q&A and QUERIES
+    match /qna/{id} {
+      allow read: if true;
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow update, delete: if isAdmin() && isAppCheckVerified();
+      
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if isSignedIn() && isAppCheckVerified();
+        allow update, delete: if (isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid)) && isAppCheckVerified();
+      }
+    }
+
+    match /communityQueries/{id} {
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow read: if isSignedIn();
+      allow update: if isTeam();
+      allow delete: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 🏆 WALL OF FAME
+    match /walloffame/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 📧 INQUIRIES (Contact)
+    match /inquiries/{id} {
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow read, update: if isTeam();
+      // Only Owners can delete contact inquiries
+      allow delete: if isPlatformOwner() && isAppCheckVerified();
+    }
+
+    // ❓ FAQS
+    match /faqs/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 📜 AUDIT LOGS (Immutability)
+    match /auditLogs/{id} {
+      allow read: if isTeam();
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow update: if false; // Logs are immutable
+      // Only Owners can delete audit logs
+      allow delete: if isPlatformOwner() && isAppCheckVerified();
+    }
+
+    // 🚀 PROJECTS & APPLICATIONS
+    match /projects/{id} {
+      allow read: if true;
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow update, delete: if (isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid)) && isAppCheckVerified();
+      
+      match /applications/{appId} {
+        allow read: if isAdmin() || (isSignedIn() && (resource.data.applicantId == request.auth.uid || get(/databases/$(database)/documents/projects/$(id)).data.ownerId == request.auth.uid));
+        allow create: if isSignedIn() && isAppCheckVerified();
+        allow update, delete: if (isAdmin() || (isSignedIn() && resource.data.applicantId == request.auth.uid)) && isAppCheckVerified();
+      }
+    }
+
+    // 🤝 CONTRIBUTIONS
+    match /contributions/{id} {
+      allow create: if isSignedIn() && isAppCheckVerified();
+      allow read, update: if isTeam();
+      allow delete: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 🔔 NOTIFICATIONS
+    match /notifications/{id} {
+      allow read: if isSignedIn() && (resource.data.to == 'all' || resource.data.to == request.auth.uid);
+      allow write: if isAdmin() && isAppCheckVerified();
+    }
+
+    // 📈 ANALYTICS
+    match /analytics/{id} {
+      allow create: if isAppCheckVerified();
+      allow read: if isAdmin();
+      allow update, delete: if isPlatformOwner();
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // ── Admin Alerts ──
+    match /adminAlerts/{alertId} {
+      allow create: if isSignedIn(); // Allow system to log alerts
+      allow read, update, delete: if isPlatformOwner();
+    }
+
+    // 🚀 GLOBAL DENY (Safety Net)
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

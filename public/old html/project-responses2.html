@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Responses - The Ascent Circle</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', Arial, sans-serif; background: #f7f9fb; margin: 0; color: #222; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1rem; }
+    .project-summary { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px #0001; padding: 2rem; margin-bottom: 2.5rem;}
+    .project-summary h2 { margin:0 0 0.5em 0; color: #1e88e5; }
+    .project-summary .skills { margin: 0.7em 0 0 0; }
+    .skill-tag { display: inline-block; background: #e3eaf3; color: #0d47a1; font-size: 0.92rem; padding: 0.18em 0.9em; border-radius: 99px; margin-right: 0.4em; margin-bottom: 0.2em; }
+    .applications-section { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px #0001; padding: 2rem; }
+    .applications-section h3 { margin-top: 0; color: #1e88e5; }
+    .applications-table { width: 100%; border-collapse: collapse; margin-top: 1.5em; }
+    .applications-table th, .applications-table td {
+      padding: 0.7em 1em;
+      border-bottom: 1px solid #e3eaf3;
+      text-align: left;
+      font-size: 1em;
+    }
+    .applications-table th { background: #f5fafd; color: #1e88e5; font-weight: 700; }
+    .applications-table tr:last-child td { border-bottom: none; }
+    .status-pending { color: #bfa100; }
+    .status-accepted { color: #388e3c; }
+    .status-rejected { color: #e53e3e; }
+    .app-action-btn { margin-right: 0.7em; padding: 0.5em 1.2em; border-radius: 6px; border: none; font-weight: 600; font-size: 1em; cursor: pointer; }
+    .accept-btn { background: #43a047; color: #fff; }
+    .accept-btn:hover { background: #2e7031; }
+    .reject-btn { background: #e53e3e; color: #fff; }
+    .reject-btn:hover { background: #b71c1c; }
+    .disabled-btn { opacity: 0.6; cursor: not-allowed; }
+    .no-apps { color: #888; font-size: 1.1em; text-align: center; margin: 2em 0;}
+    .back-link { display: inline-block; margin-bottom: 1.5em; color: #1e88e5; text-decoration: underline; }
+    .back-link:hover { color: #0d47a1; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #1e88e5;
+      border: 1.5px solid #1e88e5;
+      border-radius: 8px;
+      padding: 1em 2em;
+      font-weight: 600;
+      box-shadow: 0 4px 16px #0002;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .toast.show { opacity: 1; pointer-events: auto; }
+    @media (max-width: 900px) {
+      .applications-table, .applications-table th, .applications-table td { font-size: 0.95em; }
+      .container, .project-summary, .applications-section { padding: 1em; }
+      .applications-table th, .applications-table td { padding: 0.5em 0.5em; }
+    }
+    @media (max-width: 600px) {
+      .applications-table, .applications-table th, .applications-table td { font-size: 0.89em; }
+      .applications-table th, .applications-table td { padding: 0.3em 0.2em; }
+      .container { padding: 0.4em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="project.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Project Incubator</a>
+    <div class="project-summary">
+      <h2 id="project-title">Project Title</h2>
+      <div id="project-description" style="margin-bottom:0.7em;"></div>
+      <div id="project-skills" class="skills"></div>
+      <div id="project-status"></div>
+    </div>
+    <div class="applications-section">
+      <h3>Applications</h3>
+      <div id="applications-list">
+        <p class="no-apps"><i class="fas fa-spinner fa-spin"></i> Loading applications...</p>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script>
+    // Your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAiPw7r_CrNXMUq61FA6paSYhD8pnZCQpQ",
+      authDomain: "ascentcircle.firebaseapp.com",
+      projectId: "ascentcircle",
+      storageBucket: "ascentcircle.appspot.com",
+      messagingSenderId: "245447766367",
+      appId: "1:245447766367:web:230ff25e32df85e35006ea",
+      measurementId: "G-7PP9BYWZT3"
+    };
+    firebase.initializeApp(firebaseConfig);
+    // const auth = firebase.auth();
+    // const db = firebase.firestore();
+
+    // Toast helper
+    function showToast(msg, color='#1e88e5') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.color = color;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // Get projectId from URL
+    function getProjectId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('id');
+    }
+
+    let currentUser = null;
+    let projectOwnerId = null;
+    let projectTitle = "";
+
+    document.addEventListener('DOMContentLoaded', () => {
+      auth.onAuthStateChanged(user => {
+        if (!user) {
+          window.location.href = 'login.html';
+        } else {
+          currentUser = user;
+          loadProjectAndApplications();
+        }
+      });
+    });
+
+    function loadProjectAndApplications() {
+      const projectId = getProjectId();
+      if (!projectId) {
+        document.getElementById('project-title').textContent = "Project not found.";
+        document.getElementById('applications-list').innerHTML = "<p class='no-apps'>Invalid project ID.</p>";
+        return;
+      }
+      // Load project details
+      db.collection('projects').doc(projectId).get().then(doc => {
+        if (!doc.exists) {
+          document.getElementById('project-title').textContent = "Project not found.";
+          document.getElementById('applications-list').innerHTML = "<p class='no-apps'>Project does not exist.</p>";
+          return;
+        }
+        const project = doc.data();
+        projectOwnerId = project.ownerId;
+        projectTitle = project.title;
+        // Only owner can view
+        if (currentUser.uid !== projectOwnerId) {
+          document.body.innerHTML = "<div style='margin:3em auto;max-width:500px;background:#fff3e0;padding:2em 2.5em;border-radius:14px;text-align:center;box-shadow:0 2px 12px #0001;color:#b71c1c;font-weight:600;'><i class='fas fa-ban' style='font-size:2em;'></i><br><br>Access Denied.<br>You are not the owner of this project.</div>";
+          return;
+        }
+        document.getElementById('project-title').textContent = project.title;
+        document.getElementById('project-description').textContent = project.description;
+        document.getElementById('project-status').innerHTML = `<b>Status:</b> <span class="status-badge status-${project.status ? project.status.toLowerCase() : 'recruiting'}">${project.status || 'Recruiting'}</span>`;
+        document.getElementById('project-skills').innerHTML = (project.requiredSkills || []).map(skill => `<span class="skill-tag">${skill}</span>`).join('');
+        loadApplications(projectId);
+      });
+    }
+
+    function loadApplications(projectId) {
+      const list = document.getElementById('applications-list');
+      db.collection('projects').doc(projectId).collection('applications').orderBy('timestamp', 'desc').onSnapshot(snapshot => {
+        if (snapshot.empty) {
+          list.innerHTML = "<p class='no-apps'>No applications yet.</p>";
+          return;
+        }
+        // Table header
+        let html = `<table class="applications-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Year</th>
+              <th>Course</th>
+              <th>College</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>`;
+        snapshot.forEach(doc => {
+          const app = doc.data();
+          const appId = doc.id;
+          html += `
+            <tr>
+              <td>${app.name || 'Unknown'}</td>
+              <td>${app.email || 'N/A'}</td>
+              <td>${app.phone || 'N/A'}</td>
+              <td>${app.year || 'N/A'}</td>
+              <td>${app.course || 'N/A'}</td>
+              <td>${app.college || 'N/A'}</td>
+              <td>${app.message || '(No message)'}</td>
+              <td class="status-${app.status || 'pending'}">${app.status ? app.status.charAt(0).toUpperCase() + app.status.slice(1) : 'Pending'}</td>
+              <td>
+                <button class="app-action-btn accept-btn${app.status === 'accepted' ? ' disabled-btn' : ''}" data-id="${appId}" data-action="accept" ${app.status === 'accepted' ? 'disabled' : ''}>Accept</button>
+                <button class="app-action-btn reject-btn${app.status === 'rejected' ? ' disabled-btn' : ''}" data-id="${appId}" data-action="reject" ${app.status === 'rejected' ? 'disabled' : ''}>Reject</button>
+              </td>
+            </tr>
+          `;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+    }
+
+    // Accept/Reject handler with notification logic
+    document.addEventListener('click', async function(e) {
+      if (e.target.classList.contains('app-action-btn')) {
+        const btn = e.target;
+        const action = btn.getAttribute('data-action');
+        const appId = btn.getAttribute('data-id');
+        const projectId = getProjectId();
+        if (!projectId || !appId) return;
+        const status = action === 'accept' ? 'accepted' : 'rejected';
+
+        // Get the application doc and applicant userId
+        const appRef = db.collection('projects').doc(projectId).collection('applications').doc(appId);
+        const appSnap = await appRef.get();
+        if (!appSnap.exists) return;
+        const appData = appSnap.data();
+        if (appData.status === status) return; // Already set, do nothing
+
+        // Update status
+        await appRef.update({ status });
+
+        // Send notification only once per status
+        const notifId = `project_${projectId}_app_${appId}_${status}`;
+        const notifRef = db.collection('notifications').doc(notifId);
+        const notifSnap = await notifRef.get();
+        if (!notifSnap.exists) {
+          await notifRef.set({
+            to: appData.userId,
+            message: `Your application for "${projectTitle}" was ${status}.`,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            read: false
+          });
+        }
+        showToast(`Application ${status === 'accepted' ? 'accepted' : 'rejected'}!`, status === 'accepted' ? '#388e3c' : '#e53e3e');
+      }
+    });
+  </script>
+</body>
+</html>

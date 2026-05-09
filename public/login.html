@@ -1,396 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Login - The Ascent Circle</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <style>
-        :root {
-            --primary: #1e88e5;
-            --primary-dark: #0d47a1;
-            --bg: #f7f9fb;
-            --card-bg: #fff;
-            --text: #222;
-            --muted: #555;
-            --shadow: 0 4px 16px rgba(0,0,0,0.06);
-            --radius: 14px;
-            --font-main: 'Poppins', Arial, sans-serif;
-            --danger: #e53935;
-        }
-        body.auth-page {
-            font-family: var(--font-main);
-            background: var(--bg);
-            color: var(--text);
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem 0;
-        }
-        .auth-container {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            max-width: 400px;
-            width: 95%;
-            margin: auto;
-            padding: 2.5rem 2rem 2rem 2rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-sizing: border-box;
-        }
-        .auth-logo-link {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 1.2rem;
-            text-decoration: none;
-        }
-        .auth-logo {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-dark);
-            margin: 0 0 0.4rem 0;
-            text-align: center;
-        }
-        p {
-            color: var(--muted);
-            font-size: 1.02rem;
-            margin-bottom: 1.5rem;
-            text-align: center;
-        }
-        .social-login-container {
-            width: 100%;
-            margin-bottom: 1.2rem;
-        }
-        .social-btn {
-            width: 100%;
-            border: 1.5px solid #e3eaf3;
-            border-radius: 6px;
-            padding: 0.7em 1.2em;
-            background: #fff;
-            color: #444;
-            font-weight: 600;
-            font-size: 1rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.7em;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-        }
-        .social-btn:hover {
-            background: #f5fafd;
-            color: var(--primary-dark);
-        }
-        .separator {
-            width: 100%;
-            text-align: center;
-            margin: 1.2em 0 1em 0;
-            position: relative;
-        }
-        .separator span {
-            background: var(--card-bg);
-            color: var(--muted);
-            padding: 0 1em;
-            position: relative;
-            z-index: 1;
-            font-size: 0.98rem;
-        }
-        .separator:before {
-            content: '';
-            display: block;
-            position: absolute;
-            left: 0; right: 0; top: 50%;
-            height: 1px;
-            background: #e3eaf3;
-            z-index: 0;
-        }
-        form { width: 100%; }
-        .form-group { margin-bottom: 1.1rem; width: 100%; }
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 0.4rem;
-            color: var(--primary);
-            font-size: 1rem;
-        }
-        input[type="email"], input[type="password"], input[type="text"] {
-            width: 100%;
-            padding: 0.7em 1em;
-            border-radius: 6px;
-            border: 1.5px solid #e3eaf3;
-            font-family: inherit;
-            font-size: 1rem;
-            background: #f8f9fa;
-            transition: border-color 0.2s;
-            box-sizing: border-box;
-        }
-        input:focus {
-            border-color: var(--primary);
-            outline: none;
-        }
-        .btn-primary {
-            width: 100%;
-            margin-top: 0.7em;
-            background: var(--primary);
-            color: #fff;
-            display: inline-block;
-            padding: 0.7em 1.5em;
-            border-radius: 6px;
-            border: none;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            font-size: 1rem;
-        }
-        .btn-primary:hover, .btn-primary:focus {
-            background: var(--primary-dark);
-        }
-        .error-message {
-            color: var(--danger);
-            margin-top: 1em;
-            font-weight: 600;
-            min-height: 1.2em;
-            text-align: center;
-            font-size: 0.95rem;
-        }
-        .auth-switch {
-            margin-top: 2rem;
-            text-align: center;
-            font-size: 0.98rem;
-        }
-        .auth-switch a {
-            color: var(--primary);
-            text-decoration: underline;
-            font-weight: 600;
-        }
-        .auth-switch a:hover {
-            color: var(--primary-dark);
-        }
-        /* ---------- Mobile UI/UX Enhancements ---------- */
-@media (max-width: 600px) {
-  .auth-container {
-    max-width: 95%;
-    padding: 1.5rem 1rem;  /* reduce padding for smaller screen */
-    border-radius: 12px;
-  }
-
-  .auth-logo {
-    width: 48px;
-    height: 48px;
-  }
-
-  h2 {
-    font-size: 1.3rem;
-    margin-bottom: 0.3rem;
-  }
-
-  p {
-    font-size: 0.95rem;
-    margin-bottom: 1rem;
-  }
-
-  .social-btn {
-    font-size: 0.95rem;
-    padding: 0.6em 1em;
-  }
-
-  label {
-    font-size: 0.9rem;
-  }
-
-  input[type="email"], 
-  input[type="password"], 
-  input[type="text"] {
-    padding: 0.6em 0.9em;
-    font-size: 0.95rem;
-  }
-
-  .btn-primary {
-    font-size: 0.95rem;
-    padding: 0.65em 1.2em;
-  }
-
-  .auth-switch {
-    font-size: 0.9rem;
-    margin-top: 1.5rem;
-  }
-
-  .error-message {
-    font-size: 0.85rem;
-  }
-}
-
-    </style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
+     crossorigin="anonymous"></script>
+  <title>Login | The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/pwa.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b2240">
 </head>
-<body class="auth-page">
+<body>
 
-    <div class="auth-container">
-        <a href="index.html" class="auth-logo-link">
-            <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle Logo" class="auth-logo">
-        </a>
-        <h2>Login to Your Account</h2>
-        <p>Access your dashboard and resources.</p>
-        
-        <div class="social-login-container">
-            <button id="google-login-btn" class="social-btn">
-                <i class="fab fa-google"></i> Sign in with Google
-            </button>
-        </div>
-        
-        <div class="separator"><span>OR</span></div>
-        
-        <form id="login-form">
-            <div class="form-group">
-                <label for="login-identifier">Email or Phone</label>
-                <input type="text" id="login-identifier" placeholder="you@example.com or 9876543210" required>
-            </div>
-            <div class="form-group">
-                <label for="login-password">Password</label>
-                <input type="password" id="login-password" placeholder="••••••••" required>
-            </div>
-            <button type="submit" class="btn-primary">Login</button>
-        </form>
-        
-        <div id="error-message" class="error-message"></div>
-        
-        <div class="auth-switch">
-            <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
-        </div>
+<div id="page-loader">
+  <div class="loader-inner">
+    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'"></div>
+    <div class="loader-text">The Ascent Circle</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  </div>
+</div>
+
+<!-- Theme Toggle -->
+<button class="theme-toggle-float" id="themeToggle" title="Toggle theme">
+  <i class="fas fa-moon" id="themeIcon"></i>
+</button>
+
+<!-- ══ FORGOT PASSWORD MODAL ══ -->
+<div class="fp-overlay" id="fpOverlay">
+  <div class="fp-box">
+    <button class="fp-close" id="fpClose"><i class="fas fa-times"></i></button>
+    <div class="fp-icon"><i class="fas fa-key"></i></div>
+    <div class="fp-title">Reset Password</div>
+    <p class="fp-sub">Choose how you registered and we'll send a reset link.</p>
+
+    <!-- Email panel -->
+    <div class="fp-panel active" id="fpPanelEmail">
+      <div class="fp-input-wrap">
+        <i class="fas fa-envelope fp-field-icon"></i>
+        <input type="email" id="fpEmail" placeholder="Enter your registered email" autocomplete="email">
+      </div>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-    
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyAJFXRelDMx_iI5TU7Ik054qfcJC5mLPk4",
-            authDomain: "ascentcircle.firebaseapp.com",
-            projectId: "ascentcircle",
-            storageBucket: "ascentcircle.appspot.com",
-            messagingSenderId: "245447766367",
-            appId: "1:245447766367:web:230ff25e32df85e35006ea",
-            measurementId: "G-7PP9BYWZT3"
-        };
-        firebase.initializeApp(firebaseConfig);
+    <button class="fp-btn" id="fpSendBtn"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
+    <button class="fp-btn" id="fpVerifyBtn" style="display:none;"><i class="fas fa-check-circle"></i> Verify & Reset</button>
+    <div class="fp-msg" id="fpMsg"></div>
+    <button class="fp-back" id="fpBack"><i class="fas fa-arrow-left"></i> Back to Sign In</button>
+  </div>
+</div>
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const auth = firebase.auth();
-            const db = firebase.firestore();
-            const errorMessageDiv = document.getElementById('error-message');
+<!-- Left Panel -->
+<div class="auth-left">
+  <div class="left-mesh">
+    <span class="mesh-blob"></span>
+    <span class="mesh-blob"></span>
+    <span class="mesh-blob"></span>
+  </div>
+  <div class="left-top">
+    <a href="index.html" class="left-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+      <span class="left-brand-name">The Ascent Circle</span>
+    </a>
+    <div class="left-hero-badge"><i class="fas fa-rocket"></i> Student Community</div>
+    <h2 class="left-heading">Welcome <em>Back</em></h2>
+    <p class="left-desc">Your hub for learning, collaboration, and growth. Connect with peers, access resources, and build your future.</p>
+  </div>
+  <div class="left-features">
+    <div class="left-feature"><div class="feat-icon"><i class="fas fa-comments"></i></div><div class="feat-text">Discussion Hub &amp; Q&amp;A Forum</div></div>
+    <div class="left-feature"><div class="feat-icon"><i class="fas fa-rocket"></i></div><div class="feat-text">Project Incubator &amp; Collaboration</div></div>
+    <div class="left-feature"><div class="feat-icon"><i class="fas fa-book-open"></i></div><div class="feat-text">Curated Resource Library</div></div>
+    <div class="left-feature"><div class="feat-icon"><i class="fas fa-trophy"></i></div><div class="feat-text">Wall of Fame &amp; Recognition</div></div>
+  </div>
+  <div class="left-stats">
+    <div class="left-stat"><div class="left-stat-num">5000+</div><div class="left-stat-label">Members</div></div>
+    <div class="left-stat"><div class="left-stat-num">100+</div><div class="left-stat-label">Projects</div></div>
+    <div class="left-stat"><div class="left-stat-num">50+</div><div class="left-stat-label">Events</div></div>
+  </div>
+</div>
 
-            function isEmail(str) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str); }
-            function is10DigitIndianPhone(str) { return /^\d{10}$/.test(str); }
-            function toDummyEmail(phone) { return "91" + phone + "@phoneuser.ascentcircle"; }
+<!-- Right Panel -->
+<div class="auth-right">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <h2>Sign In</h2>
+      <p>Access your dashboard and community resources</p>
+    </div>
 
-            // Profile completeness check and redirect
-            async function handleSuccessfulLogin(user) {
-                const userDoc = await db.collection('users').doc(user.uid).get();
-                if (userDoc.exists) {
-                    const userData = userDoc.data();
-                    if (userData.role === 'admin' || userData.role === 'team') {
-                        window.location.href = 'ascent.html';
-                        return;
-                    }
-                    // Check for missing mandatory fields
-                    if (!userData.name || !userData.phone || !userData.year) {
-                        window.location.href = 'complete-profile.html';
-                    } else {
-                        window.location.href = 'index.html';
-                    }
-                } else {
-                    // No profile doc, force profile completion
-                    window.location.href = 'complete-profile.html';
-                }
-            }
+    <!-- Google -->
+    <button class="google-btn" id="google-login-btn">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+      Continue with Google
+    </button>
 
-            // Unified login (email or phone + password)
-            document.getElementById('login-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                errorMessageDiv.innerHTML = '';
-                const identifier = document.getElementById('login-identifier').value.trim();
-                const password = document.getElementById('login-password').value;
+    <div class="divider"><span>or sign in with email</span></div>
 
-                if (!identifier || !password) {
-                    errorMessageDiv.textContent = 'Please fill out all fields.';
-                    return;
-                }
+    <!-- Form -->
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label>Email Address <span class="req">*</span> <span style="color:var(--muted); font-size:0.75rem; margin-left:5px;">(Phone login disabled)</span></label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope field-icon"></i>
+          <input type="email" id="login-identifier" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password <span class="req">*</span></label>
+        <div class="input-wrap">
+          <i class="fas fa-lock field-icon"></i>
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+          <button type="button" class="pass-toggle" id="passToggle" title="Show/hide password">
+            <i class="fas fa-eye" id="passIcon"></i>
+          </button>
+        </div>
+        <div class="form-row-end">
+          <button type="button" class="forgot-link" id="forgotBtn">Forgot password?</button>
+        </div>
+      </div>
 
-                let emailForLogin;
-                if (isEmail(identifier)) {
-                    emailForLogin = identifier;
-                } else if (is10DigitIndianPhone(identifier)) {
-                    emailForLogin = toDummyEmail(identifier);
-                } else {
-                    errorMessageDiv.textContent = 'Please enter a valid email or 10-digit phone number.';
-                    return;
-                }
+      <div class="checkbox-row">
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe">Remember me on this device</label>
+      </div>
 
-                try {
-                    const userCredential = await auth.signInWithEmailAndPassword(emailForLogin, password);
-                    const user = userCredential.user;
-                    
-                    if (isEmail(identifier) && !user.emailVerified) {
-                        errorMessageDiv.textContent = 'Please verify your email before logging in. Check your inbox for a verification link.';
-                        await user.sendEmailVerification();
-                        return;
-                    }
-                    
-                    await handleSuccessfulLogin(user);
-                } catch (error) {
-                    if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
-                        errorMessageDiv.innerHTML = `Invalid credentials. Not registered? <a href="signup.html">Create an account.</a>`;
-                    } else {
-                        errorMessageDiv.textContent = 'An error occurred. Please try again.';
-                        console.error("Login Error:", error);
-                    }
-                }
-            });
+      <button type="submit" class="submit-btn" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
 
-            // Google login
-            document.getElementById('google-login-btn').addEventListener('click', async () => {
-                errorMessageDiv.textContent = '';
-                const provider = new firebase.auth.GoogleAuthProvider();
-                try {
-                    const result = await auth.signInWithPopup(provider);
-                    const user = result.user;
-                    const userDocRef = db.collection('users').doc(user.uid);
-                    const userDoc = await userDocRef.get();
+    <div class="form-msg" id="formMsg"></div>
 
-                    if (!userDoc.exists) {
-                        await userDocRef.set({
-                            name: user.displayName || "",
-                            email: user.email,
-                            phone: user.phoneNumber || '',
-                            role: 'user',
-                            points: 0,
-                            year: '',
-                            course: 'Not Specified',
-                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-                    }
-                    await handleSuccessfulLogin(user);
-                } catch (error) {
-                    errorMessageDiv.textContent = `Google Sign-in Error: ${error.message}`;
-                    console.error("Google Login Error:", error);
-                }
-            });
-        });
-    </script>
+    <div class="auth-switch">
+      Don't have an account? <a href="signup.html">Create one free</a>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+
+<script src="js/pwa-handler.js"></script>
+<script src="js/login.js"></script>
+
+<!-- AURA CHATBOT WIDGET -->
+<link rel="stylesheet" href="css/aura.css">
+<div class="aura-fab-container">
+  <div class="aura-fab-label">Chat with Aura ✨</div>
+  <button id="aura-fab">
+    <i class="fas fa-robot"></i>
+  </button>
+</div>
+
+<div id="aura-widget">
+  <div class="widget-header">
+    <div class="wh-left">
+      <div class="wh-avatar">A</div>
+      <div class="wh-name">Aura</div>
+    </div>
+    <div class="wh-actions">
+      <button class="wh-btn" id="widgetFullBtn" style="background:none;border:none;color:#fff;cursor:pointer;"><i class="fas fa-expand"></i></button>
+      <button class="wh-btn" id="widgetCloseBtn" style="background:none;border:none;color:#fff;cursor:pointer;margin-left:5px;"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+  <div class="widget-messages" id="widgetMessages"></div>
+  <div class="widget-input-area">
+    <textarea id="widgetInput" class="w-textarea" placeholder="Ask me anything..." rows="1"></textarea>
+    <button id="widgetSendBtn" class="w-send-btn"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script src="js/aura.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof AuraUI !== 'undefined') {
+      AuraUI.init({ mode: 'widget' });
+    }
+  });
+</script>
 </body>
+
 </html>

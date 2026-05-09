@@ -1,53 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Notes Library — The Ascent Circle</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
+     crossorigin="anonymous"></script>
+  <title>Notes Library | The Ascent Circle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <link rel="stylesheet" href="css/notes.css">
 </head>
 <body>
 
-<!-- AUTH GATE -->
+<!-- LOADER -->
+<div id="page-loader">
+  <div class="loader-inner">
+    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'"></div>
+    <div class="loader-text">The Ascent Circle</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  </div>
+</div>
+
+<!-- BACK TO TOP -->
+<button id="backTop" title="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ═══ AUTH GATE ═══ -->
 <div id="auth-gate">
   <div class="gate-box">
-    <div class="gate-icon"><i class="fas fa-book-lock"></i></div>
+    <div class="gate-icon">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+    </div>
     <h2 class="gate-title">Members Only</h2>
-    <p class="gate-sub">The Notes Library is exclusively for Ascent Circle members. Please log in to access curated notes, past papers, and study materials.</p>
+    <p class="gate-sub">The Notes Library is exclusively for Ascent Circle members. Log in to access curated notes, past papers, and study materials shared by your peers.</p>
     <a href="login.html" class="gate-btn"><i class="fas fa-sign-in-alt"></i> Login to Access</a>
   </div>
 </div>
 
-<!-- NAVBAR -->
+<!-- ═══ NAVBAR ═══ -->
 <nav class="navbar">
   <div class="nav-inner">
     <a href="index.html" class="nav-brand">
-      <img src="assets/images/ascentcirclelogo.png" alt="Logo">
+      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
       <span>The Ascent Circle</span>
     </a>
     <div class="nav-links" id="navLinks">
-      <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
-      <a href="dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-      <a href="notes.html" class="nav-link active"><i class="fas fa-book-open"></i> Notes</a>
-      <a href="forum.html" class="nav-link"><i class="fas fa-comments"></i> Forum</a>
+      <a href="index.html"      class="nav-link"><i class="fas fa-home"></i> Home</a>
+      <a href="dashboard.html"  class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="notes.html"      class="nav-link active"><i class="fas fa-book-open"></i> Notes</a>
+      <a href="forum.html"      class="nav-link"><i class="fas fa-comments"></i> Forum</a>
+      <a href="events.html"     class="nav-link"><i class="fas fa-calendar-alt"></i> Events</a>
       <button id="logout-nav" class="nav-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
     </div>
-    <button class="nav-toggle" id="navToggle">&#9776;</button>
+    <div style="display:flex;align-items:center;gap:.5rem">
+      <button class="nav-theme-toggle" id="themeToggle" title="Toggle theme">
+        <i class="fas fa-moon" id="themeIcon"></i>
+      </button>
+      <button class="nav-toggle" id="navToggle">&#9776;</button>
+    </div>
   </div>
 </nav>
 
-<!-- HERO -->
+<!-- ═══ HERO ═══ -->
 <header class="hero">
   <span class="hero-badge"><i class="fas fa-graduation-cap"></i> Community Resource Library</span>
   <h1 class="hero-title">Notes <em>Library</em></h1>
   <p class="hero-sub">Curated notes, past papers, lab manuals and study materials — contributed by your peers, reviewed by mentors.</p>
 </header>
 
-<!-- UPLOAD CARD — floated over hero -->
+<!-- ═══ UPLOAD CARD ═══ -->
 <div class="upload-float">
-  <div class="upload-card">
+  <div class="upload-card anim">
     <div class="upload-card-head" id="uploadHead">
       <div class="upload-head-left">
         <div class="upload-head-ic"><i class="fas fa-cloud-upload-alt"></i></div>
@@ -56,20 +81,23 @@
           <div class="upload-head-sub">Contribute resources — reviewed before going live</div>
         </div>
       </div>
-      <i class="fas fa-chevron-down upload-chevron" id="uploadChevron"></i>
+      <div class="upload-chevron-wrap">
+        <span class="upload-toggle-hint" id="uploadHint">Click to expand</span>
+        <div class="upload-chevron" id="uploadChevron"><i class="fas fa-chevron-down"></i></div>
+      </div>
     </div>
     <div class="upload-body" id="uploadBody">
-      <div class="upload-grid">
+      <div class="upload-grid" style="grid-template-columns:1fr 1fr 160px 160px">
         <div>
-          <label class="up-lbl">Title *</label>
-          <input class="up-inp" id="up-title" type="text" placeholder="e.g. OS Unit 3 Notes">
+          <label class="up-lbl">Title <span style="color:var(--red)">*</span></label>
+          <input class="up-inp" id="up-title" type="text" placeholder="e.g. OS Unit 3 Notes" maxlength="100">
         </div>
         <div>
-          <label class="up-lbl">Subject *</label>
-          <input class="up-inp" id="up-subject" type="text" placeholder="e.g. Operating Systems">
+          <label class="up-lbl">Subject <span style="color:var(--red)">*</span></label>
+          <input class="up-inp" id="up-subject" type="text" placeholder="e.g. Operating Systems" maxlength="80">
         </div>
         <div>
-          <label class="up-lbl">Year *</label>
+          <label class="up-lbl">Year <span style="color:var(--red)">*</span></label>
           <select class="up-sel" id="up-year">
             <option value="">Year</option>
             <option value="1">1st Year</option>
@@ -79,7 +107,7 @@
           </select>
         </div>
         <div>
-          <label class="up-lbl">Type *</label>
+          <label class="up-lbl">Type <span style="color:var(--red)">*</span></label>
           <select class="up-sel" id="up-type">
             <option value="">Type</option>
             <option value="Notes">Notes</option>
@@ -91,25 +119,39 @@
           </select>
         </div>
         <div class="upload-full">
-          <label class="up-lbl">Google Drive / Docs Link *</label>
+          <label class="up-lbl">Google Drive / Docs Link <span style="color:var(--red)">*</span></label>
           <input class="up-inp" id="up-link" type="url" placeholder="https://drive.google.com/…">
+        </div>
+        <div class="upload-full">
+          <label class="up-lbl">Description <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(optional)</span></label>
+          <textarea class="up-textarea" id="up-desc" placeholder="Brief description of what this resource covers…" maxlength="300"></textarea>
+        </div>
+        <div class="upload-full">
+          <label class="up-lbl">Tags <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(press Enter to add)</span></label>
+          <div class="tags-wrap" id="tagsWrap">
+            <input class="tag-inp" id="tagInp" placeholder="e.g. DBMS, SQL, Unit 5…" maxlength="30">
+          </div>
         </div>
       </div>
       <div class="upload-foot">
         <button class="up-submit" id="upSubmitBtn"><i class="fas fa-paper-plane"></i> Submit for Review</button>
         <span class="up-hint"><i class="fas fa-shield-alt"></i> Goes live after admin approval</span>
       </div>
+      <div class="up-progress" id="upProgress">
+        <div class="up-progress-bar"><div class="up-progress-fill" id="upProgressFill" style="width:0%"></div></div>
+        <div class="up-progress-label" id="upProgressLabel">Submitting…</div>
+      </div>
       <div class="up-ok" id="upOk"><i class="fas fa-check-circle"></i> Submitted! It will appear after admin approval. Thank you!</div>
     </div>
   </div>
 </div>
 
-<!-- FILTER BAR -->
+<!-- ═══ FILTER BAR ═══ -->
 <div class="filter-bar">
   <div class="filter-inner">
     <div class="search-wrap">
       <i class="fas fa-search"></i>
-      <input class="search-inp" id="searchInp" type="text" placeholder="Search title, subject, type…">
+      <input class="search-inp" id="searchInp" type="text" placeholder="Search title, subject, tags…">
     </div>
     <div class="vdiv"></div>
     <div class="filter-group">
@@ -128,6 +170,7 @@
       <button class="fb" data-ft="Past Paper">Papers</button>
       <button class="fb" data-ft="Lab Manual">Lab</button>
       <button class="fb" data-ft="Assignment">Assign.</button>
+      <button class="fb" data-ft="Project Report">Projects</button>
     </div>
     <div class="filter-right">
       <select class="sort-sel" id="sortSel">
@@ -136,63 +179,118 @@
         <option value="az">A → Z</option>
         <option value="za">Z → A</option>
         <option value="liked">Most Liked</option>
+        <option value="viewed">Most Viewed</option>
       </select>
       <span class="res-count" id="resCount"></span>
     </div>
   </div>
 </div>
 
-<!-- MAIN -->
+<!-- ═══ MAIN ═══ -->
 <div class="main">
 
   <!-- Stats -->
   <div class="stats-row">
-    <div class="stat-card"><div class="stat-ic ic-b"><i class="fas fa-file-alt"></i></div><div><div class="stat-num" id="st0">—</div><div class="stat-lbl">Total</div></div></div>
-    <div class="stat-card"><div class="stat-ic ic-g"><i class="fas fa-sticky-note"></i></div><div><div class="stat-num" id="st1">—</div><div class="stat-lbl">Notes</div></div></div>
-    <div class="stat-card"><div class="stat-ic ic-p"><i class="fas fa-file-archive"></i></div><div><div class="stat-num" id="st2">—</div><div class="stat-lbl">Papers</div></div></div>
-    <div class="stat-card"><div class="stat-ic ic-n"><i class="fas fa-flask"></i></div><div><div class="stat-num" id="st3">—</div><div class="stat-lbl">Lab Manuals</div></div></div>
-    <div class="stat-card"><div class="stat-ic ic-r"><i class="fas fa-tasks"></i></div><div><div class="stat-num" id="st4">—</div><div class="stat-lbl">Assignments</div></div></div>
+    <div class="stat-card anim d1">
+      <div class="stat-ic ic-b"><i class="fas fa-file-alt"></i></div>
+      <div><div class="stat-num" id="st0">—</div><div class="stat-lbl">Total</div></div>
+    </div>
+    <div class="stat-card anim d2">
+      <div class="stat-ic ic-g"><i class="fas fa-sticky-note"></i></div>
+      <div><div class="stat-num" id="st1">—</div><div class="stat-lbl">Notes</div></div>
+    </div>
+    <div class="stat-card anim d3">
+      <div class="stat-ic ic-p"><i class="fas fa-file-archive"></i></div>
+      <div><div class="stat-num" id="st2">—</div><div class="stat-lbl">Papers</div></div>
+    </div>
+    <div class="stat-card anim d4">
+      <div class="stat-ic ic-n"><i class="fas fa-flask"></i></div>
+      <div><div class="stat-num" id="st3">—</div><div class="stat-lbl">Lab Manuals</div></div>
+    </div>
+    <div class="stat-card anim d5">
+      <div class="stat-ic ic-r"><i class="fas fa-tasks"></i></div>
+      <div><div class="stat-num" id="st4">—</div><div class="stat-lbl">Assignments</div></div>
+    </div>
   </div>
 
   <!-- Saved Panel -->
-  <div class="saved-panel" id="savedPanel">
+  <div class="saved-panel anim" id="savedPanel">
     <div class="saved-head" id="savedHead">
-      <i class="fas fa-bookmark" style="color:var(--gold);font-size:1rem;"></i>
+      <i class="fas fa-bookmark" style="color:var(--gold);font-size:1rem"></i>
       <span class="saved-head-title">Saved Notes</span>
       <span class="saved-count" id="savedCount">0</span>
       <i class="fas fa-chevron-down saved-arrow" id="savedArrow"></i>
     </div>
     <div class="saved-body" id="savedBody">
-      <div id="savedContent"><p class="saved-empty">No saved notes yet — click <i class="fas fa-bookmark"></i> on any note to save it here.</p></div>
+      <div id="savedContent">
+        <p class="saved-empty">No saved notes yet — click <i class="fas fa-bookmark"></i> on any note to save it here.</p>
+      </div>
     </div>
   </div>
 
   <!-- Resources -->
   <div id="resourcesWrap">
-    <div class="loading-wrap"><i class="fas fa-spinner spin"></i><p style="margin-top:.7rem;color:var(--muted);">Loading resources…</p></div>
+    <div class="loading-wrap">
+      <i class="fas fa-spinner spin"></i>
+      <p style="margin-top:.7rem;color:var(--muted)">Loading resources…</p>
+    </div>
   </div>
 
-</div>
+</div><!-- /main -->
 
-<!-- TOAST -->
-<div id="toast"></div>
-
-<!-- FOOTER -->
+<!-- ═══ FOOTER ═══ -->
 <footer>
   <div class="fl">
     <a href="index.html">Home</a>
     <a href="dashboard.html">Dashboard</a>
-    <a href="team.html">Team</a>
+    <a href="forum.html">Forum</a>
     <a href="events.html">Events</a>
+    <a href="team.html">Team</a>
     <a href="contact.html">Contact</a>
   </div>
   <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
 </footer>
 
-<!-- FIREBASE -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<!-- ═══ FIREBASE ═══ -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/auth-guard.js"></script>
+
 <script src="js/notes.js"></script>
+
+<!-- AURA CHATBOT WIDGET -->
+<link rel="stylesheet" href="css/aura.css">
+<div class="aura-fab-container">
+  <div class="aura-fab-label">Chat with Aura ✨</div>
+  <button id="aura-fab">
+    <i class="fas fa-robot"></i>
+  </button>
+</div>
+<div id="aura-widget">
+  <div class="widget-header">
+    <div class="wh-left">
+      <div class="wh-avatar">A</div>
+      <div class="wh-name">Aura</div>
+    </div>
+    <div class="wh-actions">
+      <button class="wh-btn" id="widgetFullBtn" style="background:none;border:none;color:#fff;cursor:pointer;"><i class="fas fa-expand"></i></button>
+      <button class="wh-btn" id="widgetCloseBtn" style="background:none;border:none;color:#fff;cursor:pointer;margin-left:5px;"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+  <div class="widget-messages" id="widgetMessages"></div>
+  <div class="widget-input-area">
+    <textarea id="widgetInput" class="w-textarea" placeholder="Ask me anything..." rows="1"></textarea>
+    <button id="widgetSendBtn" class="w-send-btn"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+<script src="js/aura.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    AuraUI.init({ mode: 'widget' });
+  });
+</script>
 </body>
 </html>

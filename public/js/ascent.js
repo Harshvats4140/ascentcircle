@@ -1,0 +1,737 @@
+/* ═════════════════════════════════════════
+   FIREBASE
+═════════════════════════════════════════ */
+// firebase.initializeApp(...) removed
+// const auth = firebase.auth();
+// const db = firebase.firestore();
+ 
+/* ═════════════════════════════════════════
+   LOADER & THEME
+═════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('page-loader').classList.add('hide'), 900);
+  document.body.classList.add('loaded');
+});
+ 
+const htmlEl    = document.documentElement;
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon   = document.getElementById('themeIcon');
+function applyTheme(t) {
+  htmlEl.setAttribute('data-theme', t);
+  localStorage.setItem('ac-theme', t);
+  themeIcon.className = t === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+}
+applyTheme(localStorage.getItem('ac-theme') || 'light');
+themeToggle.addEventListener('click', () => applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+ 
+/* ═════════════════════════════════════════
+   SIDEBAR
+═════════════════════════════════════════ */
+const sidebar  = document.getElementById('sidebar');
+const overlay  = document.getElementById('sidebar-overlay');
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  const isOpen = sidebar.classList.toggle('open');
+  overlay.style.display = isOpen ? 'block' : 'none';
+});
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  overlay.style.display = 'none';
+}
+ 
+/* ═════════════════════════════════════════
+   TAB SWITCHING
+═════════════════════════════════════════ */
+const tabTitles = { overview:'Overview', queries:'Community Queries', forum:'Forum Posts', inquiries:'Contact Inquiries', qaboard:'Q&A Board', audit:'Audit Log', 'propose-event': 'Propose Event' };
+const loaded = {};
+ 
+function switchTab(name) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll(`[data-tab="${name}"]`).forEach(b => b.classList.add('active'));
+  document.getElementById('topbarTitle').textContent = tabTitles[name] || name;
+  closeSidebar();
+  if (!loaded[name]) { loadTab(name); loaded[name] = true; }
+}
+ 
+function loadTab(name) {
+  if (name === 'queries')   loadQueries();
+  if (name === 'forum')     loadForum();
+  if (name === 'inquiries') loadInquiries();
+  if (name === 'qaboard')   loadQABoard();
+  if (name === 'audit')     loadAuditFull();
+}
+ 
+/* ═════════════════════════════════════════
+   TOAST
+═════════════════════════════════════════ */
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  const i = document.getElementById('toast-icon');
+  const m = document.getElementById('toast-msg');
+  t.className = `show ${type}`;
+  i.className = type === 'success' ? 'fas fa-check-circle' : type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-info-circle';
+  m.textContent = msg;
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 4000);
+}
+ 
+/* ═════════════════════════════════════════
+   CONFIRM MODAL
+═════════════════════════════════════════ */
+function confirmModal(title, body, confirmLabel = 'Confirm', btnClass = 'btn-delete') {
+  return new Promise(resolve => {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').textContent = body;
+    const btn = document.getElementById('modalConfirmBtn');
+    btn.className = `btn ${btnClass}`;
+    btn.textContent = confirmLabel;
+    document.getElementById('confirmModal').classList.add('show');
+    const close = val => {
+      document.getElementById('confirmModal').classList.remove('show');
+      btn.onclick = null;
+      resolve(val);
+    };
+    btn.onclick = () => close(true);
+    document.getElementById('confirmModal').querySelector('.modal-close').onclick = () => close(false);
+  });
+}
+function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('show'); }
+document.getElementById('confirmModal').addEventListener('click', e => { if (e.target === document.getElementById('confirmModal')) closeConfirmModal(); });
+ 
+/* ═════════════════════════════════════════
+   HELPERS
+═════════════════════════════════════════ */
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function initials(n) { return (n || '?').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+function fmtDate(ts) {
+  if (!ts) return '—';
+  try {
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  } catch (e) {
+    return '—';
+  }
+}
+async function logActivity(uid, action, details) {
+  try {
+    const u = await db.collection('users').doc(uid).get();
+    const uname = u.exists ? (u.data().name || 'Unknown') : 'Unknown';
+    await db.collection('auditLogs').add({
+      userId: uid, userName: uname, actionType: action, details,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch(e) {}
+}
+ 
+/* ═════════════════════════════════════════
+   AUTH
+═════════════════════════════════════════ */
+let currentUser = null;
+auth.onAuthStateChanged(async user => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  const isPhoneAccount = user.email && user.email.endsWith('@phoneuser.ascentcircle');
+  if (!isPhoneAccount && !user.emailVerified) { auth.signOut().then(()=>window.location.href='login.html'); return; }
+  try {
+    const uDoc = await db.collection('users').doc(user.uid).get();
+    if (!uDoc.exists) { window.location.href = 'complete-profile.html'; return; }
+    const d = uDoc.data();
+    if (!d.name || !d.phone || !d.year || !d.gender) { window.location.href = 'complete-profile.html'; return; }
+  } catch(e) {}
+  currentUser = user;
+  try {
+    const doc = await db.collection('users').doc(user.uid).get();
+    if (!doc.exists) throw new Error('Profile not found');
+    const data = doc.data();
+    const role = (data.role || '').toLowerCase();
+    if (role !== 'team' && role !== 'admin') throw new Error('Access denied');
+ 
+    // Set sidebar user info
+    document.getElementById('sidebarName').textContent = data.name || user.email;
+    document.getElementById('sidebarRole').textContent = role;
+    document.getElementById('sidebarAvatar').textContent = initials(data.name || user.email);
+ 
+    if (role === 'admin') {
+      document.getElementById('admin-link').style.display = 'flex';
+      document.getElementById('adminSection').style.display = 'block';
+      const adminOpts = document.getElementById('admin-event-options');
+      if (adminOpts) adminOpts.style.display = 'flex';
+    }
+ 
+    // Load overview
+    loadOverview();
+    loaded['overview'] = true;
+    showToast('Dashboard loaded', 'success');
+  } catch(e) {
+    showToast(e.message, 'error');
+    setTimeout(() => window.location.href = 'index.html', 2000);
+  }
+});
+ 
+document.getElementById('logout-btn')?.addEventListener('click', () => auth.signOut().then(() => window.location.href = 'login.html'));
+ 
+/* ═════════════════════════════════════════
+   OVERVIEW
+═════════════════════════════════════════ */
+async function loadOverview() {
+  // Stats
+  try {
+    const [qSnap, pSnap, iSnap] = await Promise.all([
+      db.collection('communityQueries').get(),
+      db.collection('posts').get(),
+      db.collection('inquiries').get()
+    ]);
+    const answered = qSnap.docs.filter(d => d.data().answer).length;
+    document.getElementById('stat-queries').textContent   = qSnap.size;
+    document.getElementById('stat-answered').textContent  = answered;
+    document.getElementById('stat-posts').textContent     = pSnap.size;
+    document.getElementById('stat-inquiries').textContent = iSnap.size;
+ 
+    // Badges
+    const unanswered = qSnap.size - answered;
+    const newInq = iSnap.docs.filter(d => d.data().status === 'new').length;
+    if (unanswered > 0) { document.getElementById('badge-queries').style.display = 'inline'; document.getElementById('badge-queries').textContent = unanswered; }
+    if (newInq > 0)     { document.getElementById('badge-inquiries').style.display = 'inline'; document.getElementById('badge-inquiries').textContent = newInq; }
+  } catch(e) {}
+ 
+  // Pending queries
+  try {
+    const snap = await db.collection('communityQueries').orderBy('createdAt','desc').limit(20).get();
+    const pending = snap.docs.filter(d => !d.data().answer).slice(0, 5);
+    const el = document.getElementById('pending-queries-list');
+    if (!pending.length) { el.innerHTML = `<div class="empty-state"><i class="fas fa-check-circle"></i><p>All queries answered! 🎉</p></div>`; }
+    else {
+      el.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Query</th><th>Date</th></tr></thead><tbody>' +
+        pending.map(d => {
+          const q = d.data();
+          return `<tr><td><strong>${esc(q.name||'—')}</strong><div class="cell-muted">${esc(q.phone||'')}</div></td><td class="truncate">${esc(q.query||'—')}</td><td style="white-space:nowrap;font-size:.78rem;color:var(--muted)">${fmtDate(q.createdAt)}</td></tr>`;
+        }).join('') + '</tbody></table></div>';
+    }
+  } catch(e) { document.getElementById('pending-queries-list').innerHTML = `<div class="empty-state"><i class="fas fa-exclamation"></i><p>Error loading</p></div>`; }
+ 
+  // Recent audit
+  try {
+    const snap = await db.collection('auditLogs').orderBy('timestamp','desc').limit(6).get();
+    const el = document.getElementById('recent-audit-list');
+    if (!el) return;
+    if (snap.empty) { el.innerHTML = `<div class="empty-state"><i class="fas fa-history"></i><p>No activity yet</p></div>`; return; }
+    el.innerHTML = snap.docs.map(d => {
+      const a = d.data();
+      return `<div class="audit-item"><div class="audit-dot"></div><div style="flex:1"><div class="audit-action">${esc(a.actionType||'Action')}</div><div class="audit-detail">${esc(a.userName||'User')} — ${esc(a.details||'')}</div></div><div class="audit-time">${fmtDate(a.timestamp)}</div></div>`;
+    }).join('');
+  } catch(e) {
+    console.error("Error loading recent audit:", e);
+  }
+}
+ 
+/* ═════════════════════════════════════════
+   QUERIES
+═════════════════════════════════════════ */
+let allQueries = [];
+function loadQueries() {
+  db.collection('communityQueries').orderBy('createdAt','desc').onSnapshot(snap => {
+    allQueries = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    renderQueries(allQueries);
+  });
+}
+function renderQueries(list) {
+  const t = document.getElementById('queries-table');
+  if (!list.length) { t.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-question-circle"></i><p>No queries found</p></div></td></tr>`; return; }
+  t.innerHTML = list.map(q => {
+    const answered = !!(q.answer || q.question && false);
+    const isAns = !!q.answer;
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div class="user-row-avatar">${initials(q.name)}</div>
+          <div><div style="font-weight:600;font-size:.88rem">${esc(q.name||'—')}</div><div class="cell-muted">${esc(q.phone||'')}</div></div>
+        </div>
+      </td>
+      <td><span style="font-size:.82rem;color:var(--muted)">${esc(q.course||'—')}</span></td>
+      <td><div class="truncate" title="${esc(q.query||q.question||'')}">${esc(q.query||q.question||'—')}</div></td>
+      <td><span class="status-badge ${isAns ? 'status-answered' : 'status-pending'}">${isAns ? '✓ Answered' : '⏳ Pending'}</span></td>
+      <td>
+        <div class="answer-cell">
+          <input type="text" class="edit-answer" value="${esc(q.answer||'')}" placeholder="Type answer…" data-id="${q.id}">
+        </div>
+      </td>
+      <td>
+        <div class="btn-actions">
+          <button class="btn btn-save" data-id="${q.id}"><i class="fas fa-save"></i> Save</button>
+          <button class="btn btn-delete" data-id="${q.id}" data-action="del-query"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+document.getElementById('queries-table').addEventListener('click', async e => {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (btn.classList.contains('btn-save')) {
+    const row = btn.closest('tr');
+    const answer = row.querySelector('.edit-answer').value.trim();
+    try {
+      await db.collection('communityQueries').doc(id).update({ answer });
+      await logActivity(currentUser.uid, 'Save Query Answer', `Query ID: ${id}`);
+      showToast('Answer saved!', 'success');
+    } catch { showToast('Failed to save', 'error'); }
+  }
+  if (btn.dataset.action === 'del-query') {
+    const ok = await confirmModal('Delete Query', 'Delete this query and its answer permanently?', 'Delete');
+    if (ok) {
+      try { await db.collection('communityQueries').doc(id).delete(); await logActivity(currentUser.uid, 'Delete Query', `ID: ${id}`); showToast('Query deleted', 'success'); }
+      catch { showToast('Delete failed', 'error'); }
+    }
+  }
+});
+document.getElementById('querySearch').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  renderQueries(allQueries.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q))));
+});
+ 
+/* ═════════════════════════════════════════
+   FORUM
+═════════════════════════════════════════ */
+let allPosts = [];
+function loadForum() {
+  db.collection('posts').orderBy('createdAt','desc').onSnapshot(snap => {
+    allPosts = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    renderForum(allPosts);
+  });
+}
+function renderForum(list) {
+  const t = document.getElementById('forum-table');
+  if (!list.length) { t.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-comments"></i><p>No posts yet</p></div></td></tr>`; return; }
+  t.innerHTML = list.map(p => `<tr>
+    <td><div style="font-weight:600;font-size:.88rem">${esc(p.title||'Untitled')}</div></td>
+    <td><div style="font-size:.82rem">${esc(p.authorName||'Anonymous')}</div></td>
+    <td><div class="truncate-sm" style="font-size:.82rem;color:var(--muted)">${esc((p.content||'').slice(0,60))}…</div></td>
+    <td><span class="reply-count"><i class="fas fa-reply"></i> ${p.replyCount || 0}</span></td>
+    <td>
+      <div class="btn-actions">
+        <button class="btn btn-view" data-id="${p.id}" data-action="view-replies"><i class="fas fa-eye"></i> Replies</button>
+        <button class="btn btn-delete" data-id="${p.id}" data-action="del-post"><i class="fas fa-trash"></i></button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+document.getElementById('forum-table').addEventListener('click', async e => {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (btn.dataset.action === 'view-replies') {
+    const replies = await db.collection('posts').doc(id).collection('replies').get();
+    const msg = replies.empty ? 'No replies on this post.' : replies.docs.map(d => `• ${d.data().user||'User'}: ${d.data().text||''}`).join('\n');
+    const ok = await confirmModal('Manage Replies', msg + '\n\nDelete all replies for this post?', 'Delete All', 'btn-delete');
+    if (ok && !replies.empty) {
+      try {
+        const batch = db.batch(); replies.forEach(doc => batch.delete(doc.ref)); await batch.commit();
+        await logActivity(currentUser.uid, 'Delete Forum Replies', `Post ID: ${id}`);
+        showToast('Replies deleted', 'success');
+      } catch { showToast('Failed', 'error'); }
+    }
+  }
+  if (btn.dataset.action === 'del-post') {
+    const ok = await confirmModal('Delete Post', 'Delete this post and all its replies? This cannot be undone.', 'Delete');
+    if (ok) {
+      try {
+        const replies = await db.collection('posts').doc(id).collection('replies').get();
+        const batch = db.batch(); replies.forEach(doc => batch.delete(doc.ref)); await batch.commit();
+        await db.collection('posts').doc(id).delete();
+        await logActivity(currentUser.uid, 'Delete Forum Post', `Post ID: ${id}`);
+        showToast('Post deleted', 'success');
+      } catch { showToast('Failed', 'error'); }
+    }
+  }
+});
+document.getElementById('forumSearch').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  renderForum(allPosts.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(q))));
+});
+ 
+/* ═════════════════════════════════════════
+   INQUIRIES (Contact Page)
+═════════════════════════════════════════ */
+let allInquiries = [];
+function loadInquiries() {
+  db.collection('inquiries').orderBy('createdAt','desc').onSnapshot(snap => {
+    allInquiries = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    renderInquiries(allInquiries);
+  });
+}
+function renderInquiries(list) {
+  const el = document.getElementById('inquiries-grid');
+  if (!list.length) { el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-envelope"></i><p>No inquiries yet</p></div>`; return; }
+  el.innerHTML = list.map(inq => {
+    const typeClass = (inq.type||'').toLowerCase().replace(/\s+/g,'').replace('partnershipproposal','proposal').replace('bugreport','bug');
+    const msg = inq.message || inq.details || inq.description || '—';
+    return `<div class="inq-card">
+      <div class="inq-card-head">
+        <span class="inq-type ${typeClass}">${esc(inq.type||'General')}</span>
+        <span class="status-badge ${inq.status === 'resolved' ? 'status-answered' : 'status-pending'}">${inq.status === 'resolved' ? '✓ Resolved' : '⏳ Open'}</span>
+      </div>
+      <div class="inq-name">${esc(inq.name || inq.pocName || 'Anonymous')}</div>
+      <div class="inq-contact"><i class="fas fa-phone" style="font-size:.7rem;margin-right:.3rem"></i>${esc(inq.phone||'—')} &nbsp;·&nbsp; <i class="fas fa-envelope" style="font-size:.7rem;margin-right:.3rem"></i>${esc(inq.email||'—')}</div>
+      <div class="inq-msg">${esc(msg.slice(0,180))}${msg.length > 180 ? '…' : ''}</div>
+      <div class="inq-date"><i class="fas fa-clock" style="font-size:.7rem;margin-right:.25rem"></i>${fmtDate(inq.createdAt)}</div>
+      <div class="inq-actions">
+        <button class="btn btn-view" data-id="${inq.id}" data-action="view-inq" style="font-size:.75rem;padding:.35rem .75rem"><i class="fas fa-expand-alt"></i> View</button>
+        <button class="btn btn-amber" data-id="${inq.id}" data-action="resolve-inq" style="font-size:.75rem;padding:.35rem .75rem"><i class="fas fa-check"></i> Resolve</button>
+        <button class="btn btn-delete" data-id="${inq.id}" data-action="del-inq" style="font-size:.75rem;padding:.35rem .75rem"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+document.getElementById('inquiries-grid').addEventListener('click', async e => {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const inq = allInquiries.find(i => i.id === id);
+  if (!inq) return;
+  if (btn.dataset.action === 'view-inq') {
+    const msg = [
+      `Type: ${inq.type||'—'}`,
+      `From: ${inq.name || inq.pocName || '—'} (${inq.phone||'—'})`,
+      `Email: ${inq.email||'—'}`,
+      inq.course ? `Course: ${inq.course}` : '',
+      inq.category ? `Category: ${inq.category}` : '',
+      inq.organisation ? `Org: ${inq.organisation}` : '',
+      '',
+      inq.message || inq.details || inq.description || '—'
+    ].filter(Boolean).join('\n');
+    await confirmModal('Inquiry Details', msg, 'Close', 'btn-view');
+  }
+  if (btn.dataset.action === 'resolve-inq') {
+    try { await db.collection('inquiries').doc(id).update({ status: 'resolved' }); await logActivity(currentUser.uid, 'Resolve Inquiry', `ID: ${id}`); showToast('Marked resolved', 'success'); }
+    catch { showToast('Failed', 'error'); }
+  }
+  if (btn.dataset.action === 'del-inq') {
+    const ok = await confirmModal('Delete Inquiry', 'Delete this inquiry permanently?', 'Delete');
+    if (ok) {
+      try { await db.collection('inquiries').doc(id).delete(); await logActivity(currentUser.uid, 'Delete Inquiry', `ID: ${id}`); showToast('Deleted', 'success'); }
+      catch { showToast('Failed', 'error'); }
+    }
+  }
+});
+['inqSearch','inqFilter'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    const q = document.getElementById('inqSearch').value.toLowerCase();
+    const f = document.getElementById('inqFilter').value;
+    renderInquiries(allInquiries.filter(i => {
+      const matchFilter = !f || i.type === f;
+      const matchSearch = !q || Object.values(i).some(v => String(v).toLowerCase().includes(q));
+      return matchFilter && matchSearch;
+    }));
+  });
+});
+ 
+/* ═════════════════════════════════════════
+   Q&A BOARD — reads from 'qna' collection
+   Fields: question, answer, user, userId, createdAt, likes
+   Subcollection: replies { user, userId, text, createdAt }
+═════════════════════════════════════════ */
+let allQA = [];
+let qaUnsubscribe = null;
+ 
+function loadQABoard() {
+  const listEl = document.getElementById('qaboard-list');
+  listEl.innerHTML = '<div class="loading-wrap"><i class="fas fa-spinner spin"></i></div>';
+ 
+  qaUnsubscribe = db.collection('qna')
+    .orderBy('createdAt', 'desc')
+    .onSnapshot(snap => {
+      allQA = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      applyQAFilters();
+    }, () => {
+      listEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading Q&A board</p></div>`;
+    });
+}
+ 
+function applyQAFilters() {
+  const q      = document.getElementById('qaSearch').value.toLowerCase();
+  const filter = document.getElementById('qaFilter').value;
+  let list = [...allQA];
+  if (filter === 'answered')   list = list.filter(r => !!r.answer);
+  if (filter === 'unanswered') list = list.filter(r => !r.answer);
+  if (q) list = list.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q)));
+  renderQABoard(list);
+}
+ 
+function renderQABoard(list) {
+  const el     = document.getElementById('qaboard-list');
+  const countEl= document.getElementById('qa-count');
+  const unanswered = allQA.filter(r => !r.answer).length;
+ 
+  const badge = document.getElementById('badge-qaboard');
+  if (unanswered > 0) { badge.style.display = 'inline'; badge.textContent = unanswered; }
+  else { badge.style.display = 'none'; }
+ 
+  countEl.textContent = list.length;
+ 
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><i class="fas fa-chalkboard-teacher"></i><p>No questions found</p></div>`;
+    return;
+  }
+ 
+  el.innerHTML = list.map(q => {
+    const isAnswered = !!q.answer;
+    // qna collection uses 'question' field and 'user' field (displayName)
+    const qText  = q.question || '—';
+    const qUser  = q.user || 'Anonymous';
+    return `
+      <div class="qa-card sec-card" data-id="${q.id}" style="margin-bottom:1rem;">
+        <div class="sec-card-body" style="padding:1.3rem 1.5rem;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div class="user-row-avatar" style="width:38px;height:38px;font-size:.85rem;">${initials(qUser)}</div>
+              <div>
+                <div style="font-weight:700;font-size:.9rem;color:var(--navy)">${esc(qUser)}</div>
+                <div style="font-size:.75rem;color:var(--muted)">${fmtDate(q.createdAt)}</div>
+              </div>
+            </div>
+            <span class="status-badge ${isAnswered ? 'status-answered' : 'status-pending'}">${isAnswered ? '✓ Answered' : '⏳ Pending'}</span>
+          </div>
+ 
+          <div style="background:var(--sky);border-left:3px solid var(--blue-light);border-radius:0 10px 10px 0;padding:0.85rem 1rem;margin-bottom:1rem;font-size:.9rem;line-height:1.6;color:var(--text);">
+            <i class="fas fa-question-circle" style="color:var(--blue-light);margin-right:.4rem;font-size:.85rem;"></i>${esc(qText)}
+          </div>
+ 
+          <div style="display:flex;gap:0.75rem;align-items:flex-start;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <textarea class="edit-answer qa-answer-input" data-id="${q.id}" rows="2"
+                style="width:100%;resize:vertical;border-radius:10px;padding:0.65rem 0.9rem;font-size:.85rem;min-height:60px;"
+                placeholder="${isAnswered ? 'Edit answer…' : 'Write your answer…'}">${esc(q.answer||'')}</textarea>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.4rem;flex-shrink:0;">
+              <button class="btn btn-save qa-save-btn" data-id="${q.id}"><i class="fas fa-save"></i> Save</button>
+              <button class="btn btn-delete qa-del-btn" data-id="${q.id}" style="font-size:.75rem;padding:.4rem .8rem;"><i class="fas fa-trash"></i> Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+ 
+// Q&A board event delegation
+document.getElementById('qaboard-list').addEventListener('click', async e => {
+  const saveBtn = e.target.closest('.qa-save-btn');
+  const delBtn  = e.target.closest('.qa-del-btn');
+ 
+  if (saveBtn) {
+    const id     = saveBtn.dataset.id;
+    const card   = saveBtn.closest('.qa-card');
+    const answer = card.querySelector('.qa-answer-input').value.trim();
+    if (!answer) { showToast('Please write an answer first', 'error'); return; }
+    try {
+      await db.collection('qna').doc(id).update({ answer });
+      await logActivity(currentUser.uid, 'Save Q&A Answer', `QnA ID: ${id}`);
+      showToast('Answer saved!', 'success');
+    } catch { showToast('Failed to save', 'error'); }
+  }
+ 
+  if (delBtn) {
+    const id = delBtn.dataset.id;
+    const ok = await confirmModal('Delete Question', 'Delete this question and all its replies permanently?', 'Delete');
+    if (ok) {
+      try {
+        // Delete replies subcollection first
+        const replies = await db.collection('qna').doc(id).collection('replies').get();
+        const batch = db.batch();
+        replies.forEach(r => batch.delete(r.ref));
+        await batch.commit();
+        await db.collection('qna').doc(id).delete();
+        await logActivity(currentUser.uid, 'Delete Q&A Question', `ID: ${id}`);
+        showToast('Question deleted', 'success');
+      } catch { showToast('Failed to delete', 'error'); }
+    }
+  }
+});
+ 
+// Q&A search + filter listeners
+document.getElementById('qaSearch').addEventListener('input', applyQAFilters);
+document.getElementById('qaFilter').addEventListener('change', applyQAFilters);
+ 
+/* ═════════════════════════════════════════
+   AUDIT LOG
+═════════════════════════════════════════ */
+async function loadAuditFull() {
+  const el = document.getElementById('audit-log-container');
+  if (!el) return;
+  try {
+    const snap = await db.collection('auditLogs').orderBy('timestamp','desc').limit(50).get();
+    if (snap.empty) { el.innerHTML = `<div class="empty-state"><i class="fas fa-history"></i><p>No activity logged yet</p></div>`; return; }
+    el.innerHTML = snap.docs.map(d => {
+      const a = d.data();
+      return `<div class="audit-item"><div class="audit-dot"></div><div style="flex:1"><div class="audit-action">${esc(a.actionType||'Action')}</div><div class="audit-detail"><strong>${esc(a.userName||'User')}</strong> — ${esc(a.details||'')}</div></div><div class="audit-time">${fmtDate(a.timestamp)}</div></div>`;
+    }).join('');
+  } catch(e) { 
+    console.error("Audit log error:", e);
+    if (el) el.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading audit log. ${e.code === 'permission-denied' ? 'Access Denied.' : ''}</p></div>`; 
+  }
+}
+
+/* ═════════════════════════════════════════
+   PROPOSE EVENT
+═════════════════════════════════════════ */
+document.getElementById('event-proposal-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!currentUser) return;
+
+  const btn = e.target.querySelector('button[type="submit"]');
+  const status = document.getElementById('event-status');
+  
+  const title    = document.getElementById('ev-title').value.trim();
+  const category = document.getElementById('ev-category').value;
+  const date     = document.getElementById('ev-date').value;
+  const venue    = document.getElementById('ev-venue').value.trim();
+  const image    = document.getElementById('ev-image').value.trim();
+  const dateMode = document.getElementById('ev-datemode').value;
+  const evMonth  = document.getElementById('ev-month').value;
+  const evYear   = document.getElementById('ev-year').value;
+  const customDt = document.getElementById('ev-custom-date').value.trim();
+  const partner  = document.getElementById('ev-partner').value.trim();
+  const regLink  = document.getElementById('ev-reglink').value.trim();
+  const prize    = document.getElementById('ev-prize').value.trim();
+  const maxPart  = document.getElementById('ev-maxpart').value;
+  const tags     = document.getElementById('ev-tags').value.trim();
+  const desc     = document.getElementById('ev-desc').value.trim();
+  const featured = document.getElementById('ev-featured') ? document.getElementById('ev-featured').checked : false;
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner spin"></i> Submitting…';
+  
+  try {
+    const proposalData = {
+      title, category, date, venue, image, desc,
+      dateMode, evMonth, evYear, customDt,
+      partner, regLink, prize, maxPart, tags, featured,
+      status: 'pending',
+      proposedBy: document.getElementById('sidebarName').textContent || 'Member',
+      proposedById: currentUser.uid,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    await db.collection('event-proposals').add(proposalData);
+
+    // Notify admins
+    await db.collection('notifications').add({
+      to: 'all',
+      message: `New event proposal: "${title}" by ${proposalData.proposedBy}`,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await logActivity(currentUser.uid, 'Propose Event', `Proposed: ${title}`);
+    
+    status.style.display = 'block';
+    status.style.background = 'rgba(22, 169, 107, 0.15)';
+    status.style.color = '#16a96b';
+    status.innerHTML = '<i class="fas fa-check-circle"></i> Proposal submitted successfully! Awaiting admin approval.';
+    
+    e.target.reset(); if(typeof updateEventPreview === 'function') updateEventPreview();
+    showToast('Proposal submitted!', 'success');
+  } catch (err) {
+    status.style.display = 'block';
+    status.style.background = 'rgba(255, 107, 107, 0.15)';
+    status.style.color = '#ff6b6b';
+    status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + err.message;
+    showToast('Submission failed', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Proposal';
+  }
+});
+// Live preview logic
+const previewInputs = ['ev-title', 'ev-category', 'ev-datemode', 'ev-date', 'ev-month', 'ev-year', 'ev-custom-date', 'ev-venue', 'ev-image', 'ev-desc'];
+previewInputs.forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateEventPreview);
+});
+
+function updateEventPreview() {
+  const title = document.getElementById('ev-title')?.value || 'Event Title';
+  const category = document.getElementById('ev-category')?.value || 'Category';
+  const dateMode = document.getElementById('ev-datemode')?.value || 'exact';
+  const date = document.getElementById('ev-date')?.value || '';
+  const evMonth = document.getElementById('ev-month')?.value || '1';
+  const evYear = document.getElementById('ev-year')?.value || '2025';
+  const customDt = document.getElementById('ev-custom-date')?.value || '';
+  const venue = document.getElementById('ev-venue')?.value || 'Venue';
+  const image = document.getElementById('ev-image')?.value.trim();
+  const desc = document.getElementById('ev-desc')?.value || 'Event description will appear here...';
+
+
+  const titleEl = document.getElementById('prev-title');
+  const catEl = document.getElementById('prev-cat');
+  const dateEl = document.getElementById('prev-date');
+  const venueEl = document.getElementById('prev-venue');
+  const descEl = document.getElementById('prev-desc');
+
+  if(titleEl) titleEl.textContent = title;
+  if(catEl) catEl.textContent = category;
+  
+  if(dateEl) {
+    if (dateMode === 'exact') {
+      const d = new Date(date);
+      dateEl.textContent = date ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Date';
+    } else if (dateMode === 'month') {
+      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      dateEl.textContent = months[evMonth - 1] + ' ' + evYear;
+    } else if (dateMode === 'year') {
+      dateEl.textContent = evYear;
+    } else {
+      dateEl.textContent = customDt || 'TBD';
+    }
+  }
+
+  if(venueEl) venueEl.textContent = venue;
+  if(descEl) descEl.textContent = desc;
+
+  const imgEl = document.getElementById('prev-img');
+  const placeholder = document.getElementById('prev-placeholder');
+  if (imgEl && placeholder) {
+    if (image) {
+      imgEl.src = image;
+      imgEl.style.display = 'block';
+      placeholder.style.display = 'none';
+      imgEl.onerror = () => {
+        imgEl.style.display = 'none';
+        placeholder.style.display = 'block';
+      };
+    } else {
+      imgEl.style.display = 'none';
+      placeholder.style.display = 'block';
+    }
+  }
+}
+
+function syncDateModeAscent() {
+  const mode = document.getElementById('ev-datemode').value;
+  const exact = document.querySelectorAll('.date-field-exact');
+  const month = document.querySelectorAll('.date-field-month');
+  const year = document.querySelectorAll('.date-field-year');
+  const custom = document.querySelectorAll('.date-field-custom');
+
+  exact.forEach(el => el.style.display = (mode === 'exact' ? 'block' : 'none'));
+  month.forEach(el => el.style.display = (mode === 'month' ? 'block' : 'none'));
+  year.forEach(el => el.style.display = (mode === 'month' || mode === 'year' ? 'block' : 'none'));
+  custom.forEach(el => el.style.display = (mode === 'custom' ? 'block' : 'none'));
+  
+  // Update required attributes
+  document.getElementById('ev-date').required = (mode === 'exact');
+  const customInput = document.getElementById('ev-custom-date');
+  if (customInput) customInput.required = (mode === 'custom');
+  const yearInput = document.getElementById('ev-year');
+  if (yearInput) yearInput.required = (mode === 'month' || mode === 'year');
+}
+
+function resetProposalForm() {
+  const form = document.getElementById('event-proposal-form');
+  if(form) {
+    form.reset();
+    syncDateModeAscent(); // Reset fields visibility
+    updateEventPreview();
+    const status = document.getElementById('event-status');
+    if(status) status.style.display = 'none';
+  }
+}
