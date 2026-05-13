@@ -107,6 +107,82 @@ function toast(msg, type = '') {
 }
 function typeCls(t) { return { Notes:'tb-notes','Past Paper':'tb-paper','Lab Manual':'tb-lab',Assignment:'tb-assign','Project Report':'tb-project' }[t] || 'tb-other'; }
 function typeIc(t)  { return { Notes:'fas fa-sticky-note','Past Paper':'fas fa-file-archive','Lab Manual':'fas fa-flask',Assignment:'fas fa-tasks','Project Report':'fas fa-project-diagram' }[t] || 'fas fa-file'; }
+
+/* ── Note Viewer ── */
+const viewerModal = document.getElementById('noteViewerModal');
+const viewerFrame = document.getElementById('viewerFrame');
+const viewerTitle = document.getElementById('viewerTitle');
+const viewerExternal = document.getElementById('viewerExternal');
+const viewerDownload = document.getElementById('viewerDownload');
+const viewerLoading = document.getElementById('viewerLoading');
+
+function transformToDownload(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('drive.google.com')) {
+      let id = '';
+      if (u.pathname.includes('/file/d/')) {
+        id = u.pathname.split('/file/d/')[1].split('/')[0];
+      } else if (u.searchParams.has('id')) {
+        id = u.searchParams.get('id');
+      }
+      if (id) return `https://drive.google.com/uc?export=download&id=${id}`;
+    }
+  } catch(e) {}
+  return url;
+}
+
+function transformToEmbed(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('drive.google.com')) {
+      let id = '';
+      if (u.pathname.includes('/file/d/')) {
+        id = u.pathname.split('/file/d/')[1].split('/')[0];
+      } else if (u.searchParams.has('id')) {
+        id = u.searchParams.get('id');
+      }
+      if (id) return `https://drive.google.com/file/d/${id}/preview`;
+    }
+    if (u.hostname.includes('docs.google.com')) {
+      if (u.pathname.includes('/d/')) {
+        const parts = u.pathname.split('/');
+        const dIdx = parts.indexOf('d');
+        if (dIdx !== -1 && parts[dIdx+1]) {
+          const id = parts[dIdx+1];
+          const type = parts[dIdx-1];
+          return `https://docs.google.com/presentation/d/${id}/preview`.replace('presentation', type);
+        }
+      }
+    }
+  } catch(e) {}
+  return url;
+}
+
+function openViewer(title, link) {
+  viewerTitle.textContent = title;
+  viewerExternal.href = link;
+  viewerDownload.href = transformToDownload(link);
+  const embedLink = transformToEmbed(link);
+  viewerFrame.src = embedLink;
+  viewerModal.classList.add('show');
+  viewerLoading.style.display = 'flex';
+  viewerFrame.onload = () => { viewerLoading.style.display = 'none'; };
+}
+
+document.getElementById('closeViewer').addEventListener('click', () => {
+  viewerModal.classList.remove('show');
+  viewerFrame.src = '';
+});
+
+viewerModal.addEventListener('click', e => {
+  if (e.target === viewerModal) {
+    viewerModal.classList.remove('show');
+    viewerFrame.src = '';
+  }
+});
  
 /* ── Auth ── */
 auth.onAuthStateChanged(async user => {
@@ -334,7 +410,7 @@ function buildCard(r) {
           <i class="${isSaved?'fas':'far'} fa-bookmark"></i>
         </button>
       </div>
-      <a href="${r.link||'#'}" target="_blank" rel="noopener" class="view-btn"><i class="fas fa-external-link-alt"></i> View</a>
+      <button class="view-btn viewer-open-btn" data-link="${r.link||'#'}" data-title="${(r.title||'').replace(/"/g,'&quot;')}"><i class="fas fa-book-reader"></i> Study</button>
     </div>`;
   return card;
 }
@@ -352,6 +428,10 @@ function handleCardActions(e) {
   }
   if (saveBtn) {
     toggleSave(saveBtn.dataset.id, saveBtn.dataset.title, saveBtn.dataset.link, saveBtn);
+  }
+  const viewBtn = e.target.closest('.viewer-open-btn');
+  if (viewBtn) {
+    openViewer(viewBtn.dataset.title, viewBtn.dataset.link);
   }
 }
  
@@ -410,7 +490,7 @@ function renderSaved() {
     chip.addEventListener('click', e => {
       if (e.target.closest('.chip-x')) return;
       const id = chip.querySelector('.chip-x').dataset.id;
-      const m  = savedMeta[id]; if (m) window.open(m.link, '_blank');
+      const m  = savedMeta[id]; if (m) openViewer(m.title, m.link);
     });
   });
   content.querySelectorAll('.chip-x').forEach(btn => {

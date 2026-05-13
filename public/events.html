@@ -1,269 +1,382 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
-     crossorigin="anonymous"></script>
+    crossorigin="anonymous"></script>
   <title>Events — The Ascent Circle</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
- <link rel="stylesheet" href="css/event.css">
+  <link rel="stylesheet" href="css/event.css">
   <link rel="stylesheet" href="css/pwa.css">
   <link rel="manifest" href="manifest.json">
 </head>
+
 <body>
 
-<!-- LOADER -->
-<div id="page-loader">
-  <div class="loader-inner">
-    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'"></div>
-    <div class="loader-text">The Ascent Circle</div>
-    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  <!-- LOADER -->
+  <div id="page-loader">
+    <div class="loader-inner">
+      <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo"
+          onerror="this.style.background='#1a5fa8'"></div>
+      <div class="loader-text">The Ascent Circle</div>
+      <div class="loader-bar">
+        <div class="loader-bar-fill"></div>
+      </div>
+    </div>
   </div>
-</div>
 
-<!-- TOAST -->
-<div id="toast"></div>
+  <!-- TOAST -->
+  <div id="toast"></div>
 
-<!-- NAVBAR -->
-<nav class="navbar">
-  <div class="nav-inner">
-    <a href="index.html" class="nav-brand">
-      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
-      <span>The Ascent Circle</span>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+        <span>The Ascent Circle</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="team.html"><i class="fas fa-users"></i> Team</a></li>
+        <li><a href="walloffame.html"><i class="fas fa-trophy"></i> Wall of Fame</a></li>
+        <li><a href="events.html" class="active"><i class="fas fa-calendar-alt"></i> Events</a></li>
+        <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+        <li class="nav-cta" id="nav-auth-btn"></li>
+      </ul>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <button class="nav-theme-toggle" id="themeToggle" title="Toggle theme">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+        <button class="nav-toggle" id="navToggle">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="hero-badge"><i class="fas fa-calendar-star"></i> Events & Partnerships</span>
+    <h1 class="hero-title">Events & <em>Collaborations</em></h1>
+    <p class="hero-sub">Hackathons, workshops, webinars and partnerships powering the next generation of innovators.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num" id="hs-total">—</div>
+        <div class="hero-stat-lbl">Total Events</div>
+      </div>
+      <div>
+        <div class="hero-stat-num" id="hs-upcoming">—</div>
+        <div class="hero-stat-lbl">Upcoming</div>
+      </div>
+      <div>
+        <div class="hero-stat-num" id="hs-completed">—</div>
+        <div class="hero-stat-lbl">Completed</div>
+      </div>
+    </div>
+    <button class="btn-suggest" id="openSuggestModal">
+      <i class="fas fa-lightbulb"></i> Suggest an Event
+    </button>
+  </header>
+
+  <!-- TRUST BAR (Partners & Sponsors) -->
+  <section class="partners-section">
+    <div class="partners-inner">
+      <div class="partners-tagline">
+        <span class="tag-badge"><i class="fas fa-handshake"></i> Our Community Partners & Sponsors</span>
+      </div>
+      <div class="partners-marquee-container">
+        <div class="partners-marquee">
+          <!-- Group 1 -->
+          <div class="partner-item"><img src="assets/images/partner/compilecafe.jpg" alt="Compile Cafe"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/dna.jpeg" alt="DNA Coders"></div>
+          <div class="partner-item"><img src="assets/images/partner/eventdevx.png" alt="EventDevx"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/ignitex.png" alt="IgniteX"></div>
+          <div class="partner-item"><img src="assets/images/partner/kailashian.JPG" alt="Kailashians"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/nova.png" alt="Nova Sphere"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techtofun.png" alt="Tech To Fun"></div>
+          <div class="partner-item"><img src="assets/images/partner/truescholar.jpg" alt="TruScholar"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/apexcircle.jpg" alt="Apex Circle"></div>
+          <div class="partner-item"><img src="assets/images/partner/d4.webp" alt="D4"></div>
+          <div class="partner-item"><img src="assets/images/partner/doradao.jpg" alt="DoraDAO"></div>
+          <div class="partner-item"><img src="assets/images/partner/gdgjalandhar.jpg" alt="GDG Jalandhar"></div>
+          <div class="partner-item"><img src="assets/images/partner/genesis.jpg" alt="Genesis"></div>
+          <div class="partner-item"><img src="assets/images/partner/innovxus.png" alt="InnovXus"></div>
+          <div class="partner-item"><img src="assets/images/partner/mlchandigarh.jpg" alt="ML Chandigarh"></div>
+          <div class="partner-item"><img src="assets/images/partner/namespace.jpg" alt="Namespace"></div>
+          <div class="partner-item"><img src="assets/images/partner/nerdsroom.jpg" alt="Nerds Room"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/resourcio.jpg" alt="Resourcio"></div>
+          <div class="partner-item"><img src="assets/images/partner/tamboobaba.jpg" alt="Tamboo Baba"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techhelp4u.jpg" alt="TechHelp4U"></div>
+          <div class="partner-item"><img src="assets/images/partner/techmaster.jpg" alt="TechMaster"></div>
+          <div class="partner-item"><img src="assets/images/partner/technicalcommunityuniverse.jpg"
+              alt="Technical Community Universe"></div>
+          <div class="partner-item"><img src="assets/images/partner/techtatva.svg" alt="TechTatva"></div>
+          <div class="partner-item"><img src="assets/images/partner/techxninjas.jpg" alt="TechX Ninjas"></div>
+          <div class="partner-item"><img src="assets/images/partner/uniques" alt="Uniques"></div>
+          <div class="partner-item"><img src="assets/images/partner/venturenest.jpg" alt="VentureNest"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/xair.png" alt="XAir"></div>
+          <!-- Duplicated for seamless loop -->
+          <div class="partner-item"><img src="assets/images/partner/compilecafe.jpg" alt="Compile Cafe"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/dna.jpeg" alt="DNA Coders"></div>
+          <div class="partner-item"><img src="assets/images/partner/eventdevx.png" alt="EventDevx"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/ignitex.png" alt="IgniteX"></div>
+          <div class="partner-item"><img src="assets/images/partner/kailashian.JPG" alt="Kailashians"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/nova.png" alt="Nova Sphere"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techtofun.png" alt="Tech To Fun"></div>
+          <div class="partner-item"><img src="assets/images/partner/truescholar.jpg" alt="TruScholar"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/apexcircle.jpg" alt="Apex Circle"></div>
+          <div class="partner-item"><img src="assets/images/partner/d4.webp" alt="D4"></div>
+          <div class="partner-item"><img src="assets/images/partner/doradao.jpg" alt="DoraDAO"></div>
+          <div class="partner-item"><img src="assets/images/partner/gdgjalandhar.jpg" alt="GDG Jalandhar"></div>
+          <div class="partner-item"><img src="assets/images/partner/genesis.jpg" alt="Genesis"></div>
+          <div class="partner-item"><img src="assets/images/partner/innovxus.png" alt="InnovXus"></div>
+          <div class="partner-item"><img src="assets/images/partner/mlchandigarh.jpg" alt="ML Chandigarh"></div>
+          <div class="partner-item"><img src="assets/images/partner/namespace.jpg" alt="Namespace"></div>
+          <div class="partner-item"><img src="assets/images/partner/nerdsroom.jpg" alt="Nerds Room"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/resourcio.jpg" alt="Resourcio"></div>
+          <div class="partner-item"><img src="assets/images/partner/tamboobaba.jpg" alt="Tamboo Baba"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techhelp4u.jpg" alt="TechHelp4U"></div>
+          <div class="partner-item"><img src="assets/images/partner/techmaster.jpg" alt="TechMaster"></div>
+          <div class="partner-item"><img src="assets/images/partner/technicalcommunityuniverse.jpg"
+              alt="Technical Community Universe"></div>
+          <div class="partner-item"><img src="assets/images/partner/techtatva.svg" alt="TechTatva"></div>
+          <div class="partner-item"><img src="assets/images/partner/techxninjas.jpg" alt="TechX Ninjas"></div>
+          <div class="partner-item"><img src="assets/images/partner/uniques.jpg" alt="Uniques"></div>
+          <div class="partner-item"><img src="assets/images/partner/venturenest.jpg" alt="VentureNest"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/xair.png" alt="XAir"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SUGGEST EVENT MODAL -->
+  <div class="sug-overlay" id="suggestModal">
+    <div class="sug-box">
+      <div class="sug-header">
+        <h2><i class="fas fa-lightbulb" style="margin-right:.5rem;opacity:.8;"></i> Suggest an Event</h2>
+        <button class="sug-close" id="closeSuggestModal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="sug-body" id="sugBody">
+        <div style="text-align:center;padding:2rem;color:var(--muted);"><i class="fas fa-spinner"></i> Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT DETAIL MODAL (PREVIEW) -->
+  <div class="detail-overlay" id="eventDetailModal">
+    <div class="detail-box">
+      <button class="detail-close" id="closeDetailModal"><i class="fas fa-times"></i></button>
+      <div class="detail-img-wrap" id="dt-img-wrap">
+        <img id="dt-img" src="" alt="Event Banner">
+        <div id="dt-fallback" style="display:none; padding: 4rem; text-align: center;">
+          <i class="fas fa-calendar-alt" style="font-size: 4rem; color: var(--muted); opacity: 0.3;"></i>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-badges" id="dt-badges"></div>
+        <h2 class="detail-title" id="dt-title">Event Title</h2>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <i class="fas fa-calendar-day"></i>
+            <div class="detail-item-content">
+              <strong>Date</strong>
+              <span id="dt-date">TBD</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div class="detail-item-content">
+              <strong>Location</strong>
+              <span id="dt-location">Online / TBD</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-building"></i>
+            <div class="detail-item-content">
+              <strong>Organiser</strong>
+              <span id="dt-partner">—</span>
+            </div>
+          </div>
+          <div class="detail-item" id="dt-prize-wrap">
+            <i class="fas fa-trophy"></i>
+            <div class="detail-item-content">
+              <strong>Prize / Highlights</strong>
+              <span id="dt-prize">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-desc" id="dt-desc"></div>
+
+        <div class="detail-footer">
+          <div style="color:var(--muted); font-size:0.85rem;">
+            <i class="fas fa-users"></i> <span id="dt-capacity">Unlimited capacity</span>
+          </div>
+          <a href="#" target="_blank" class="detail-reg-btn" id="dt-reg-btn">Register Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURED STRIP -->
+  <div class="featured-strip" id="featuredStrip" style="display:none;">
+    <div class="featured-strip-inner">
+      <span class="strip-badge"><i class="fas fa-star"></i> Spotlight</span>
+      <div class="featured-grid" id="featuredGrid"></div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="filter-inner">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input class="search-inp" id="searchInp" type="text" placeholder="Search events…">
+      </div>
+      <div class="vdiv"></div>
+      <div class="filter-group">
+        <span class="filter-lbl">Status</span>
+        <button class="fb active" data-fs="all">All</button>
+        <button class="fb" data-fs="upcoming">Upcoming</button>
+        <button class="fb" data-fs="completed">Completed</button>
+      </div>
+      <div class="vdiv"></div>
+      <div class="filter-group" id="catChips">
+        <span class="filter-lbl">Category</span>
+        <button class="fb active" data-fc="all">All</button>
+      </div>
+      <div class="filter-right">
+        <select class="sort-sel" id="sortSel">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="az">A → Z</option>
+        </select>
+        <span class="res-count" id="resCount"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div id="eventsWrap">
+      <div class="skel-grid">
+        <div class="skel">
+          <div class="skel-img"></div>
+          <div class="skel-body">
+            <div class="skel-line"></div>
+            <div class="skel-line sm"></div>
+            <div class="skel-line"></div>
+          </div>
+        </div>
+        <div class="skel">
+          <div class="skel-img"></div>
+          <div class="skel-body">
+            <div class="skel-line"></div>
+            <div class="skel-line sm"></div>
+            <div class="skel-line"></div>
+          </div>
+        </div>
+        <div class="skel">
+          <div class="skel-img"></div>
+          <div class="skel-body">
+            <div class="skel-line"></div>
+            <div class="skel-line sm"></div>
+            <div class="skel-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="team.html">Team</a>
+      <a href="walloffame.html">Wall of Fame</a>
+      <a href="contact.html">Contact</a>
+      <a href="faq.html">FAQs</a>
+    </div>
+    <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
+  </footer>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <div class="mobile-bottom-nav">
+    <a href="index.html">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
     </a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
-      <li><a href="team.html"><i class="fas fa-users"></i> Team</a></li>
-      <li><a href="walloffame.html"><i class="fas fa-trophy"></i> Wall of Fame</a></li>
-      <li><a href="events.html" class="active"><i class="fas fa-calendar-alt"></i> Events</a></li>
-      <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
-      <li class="nav-cta" id="nav-auth-btn"></li>
-    </ul>
-    <div style="display:flex;align-items:center;gap:.5rem">
-      <button class="nav-theme-toggle" id="themeToggle" title="Toggle theme">
-        <i class="fas fa-moon" id="themeIcon"></i>
-      </button>
-      <button class="nav-toggle" id="navToggle">&#9776;</button>
-    </div>
+    <a href="events.html">
+      <i class="fas fa-calendar-alt"></i>
+      <span>Events</span>
+    </a>
+    <a href="chatbot.html">
+      <i class="fas fa-robot"></i>
+      <span>Aura</span>
+    </a>
+    <a href="team.html">
+      <i class="fas fa-users"></i>
+      <span>Team</span>
+    </a>
+    <a href="dashboard.html" id="mobile-dash-link">
+      <i class="fas fa-user-circle"></i>
+      <span>Account</span>
+    </a>
   </div>
-</nav>
 
-<!-- HERO -->
-<header class="hero">
-  <span class="hero-badge"><i class="fas fa-calendar-star"></i> Events & Partnerships</span>
-  <h1 class="hero-title">Events & <em>Collaborations</em></h1>
-  <p class="hero-sub">Hackathons, workshops, webinars and partnerships powering the next generation of innovators.</p>
-  <div class="hero-stats">
-    <div><div class="hero-stat-num" id="hs-total">—</div><div class="hero-stat-lbl">Total Events</div></div>
-    <div><div class="hero-stat-num" id="hs-upcoming">—</div><div class="hero-stat-lbl">Upcoming</div></div>
-    <div><div class="hero-stat-num" id="hs-completed">—</div><div class="hero-stat-lbl">Completed</div></div>
+
+
+  <!-- FIREBASE -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth-guard.js"></script>
+  <script src="js/pwa-handler.js"></script>
+  <script src="js/event.js"></script>
+
+
+  <!-- AURA CHATBOT WIDGET -->
+  <link rel="stylesheet" href="css/aura.css">
+  <div class="aura-fab-container">
+    <div class="aura-fab-label">Chat with Aura ✨</div>
+    <button id="aura-fab">
+      <i class="fas fa-robot"></i>
+    </button>
   </div>
-  <button class="btn-suggest" id="openSuggestModal">
-    <i class="fas fa-lightbulb"></i> Suggest an Event
-  </button>
-</header>
-
-<!-- SUGGEST EVENT MODAL -->
-<div class="sug-overlay" id="suggestModal">
-  <div class="sug-box">
-    <div class="sug-header">
-      <h2><i class="fas fa-lightbulb" style="margin-right:.5rem;opacity:.8;"></i> Suggest an Event</h2>
-      <button class="sug-close" id="closeSuggestModal"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="sug-body" id="sugBody">
-      <div style="text-align:center;padding:2rem;color:var(--muted);"><i class="fas fa-spinner"></i> Loading…</div>
-    </div>
-  </div>
-</div>
-
-<!-- EVENT DETAIL MODAL (PREVIEW) -->
-<div class="detail-overlay" id="eventDetailModal">
-  <div class="detail-box">
-    <button class="detail-close" id="closeDetailModal"><i class="fas fa-times"></i></button>
-    <div class="detail-img-wrap" id="dt-img-wrap">
-      <img id="dt-img" src="" alt="Event Banner">
-      <div id="dt-fallback" style="display:none; padding: 4rem; text-align: center;">
-         <i class="fas fa-calendar-alt" style="font-size: 4rem; color: var(--muted); opacity: 0.3;"></i>
+  <div id="aura-widget">
+    <div class="widget-header">
+      <div class="wh-left">
+        <div class="wh-avatar">A</div>
+        <div class="wh-name">Aura</div>
+      </div>
+      <div class="wh-actions">
+        <button class="wh-btn" id="widgetFullBtn" style="background:none;border:none;color:#fff;cursor:pointer;"><i
+            class="fas fa-expand"></i></button>
+        <button class="wh-btn" id="widgetCloseBtn"
+          style="background:none;border:none;color:#fff;cursor:pointer;margin-left:5px;"><i
+            class="fas fa-times"></i></button>
       </div>
     </div>
-    <div class="detail-body">
-      <div class="detail-badges" id="dt-badges"></div>
-      <h2 class="detail-title" id="dt-title">Event Title</h2>
-      
-      <div class="detail-grid">
-        <div class="detail-item">
-          <i class="fas fa-calendar-day"></i>
-          <div class="detail-item-content">
-            <strong>Date</strong>
-            <span id="dt-date">TBD</span>
-          </div>
-        </div>
-        <div class="detail-item">
-          <i class="fas fa-map-marker-alt"></i>
-          <div class="detail-item-content">
-            <strong>Location</strong>
-            <span id="dt-location">Online / TBD</span>
-          </div>
-        </div>
-        <div class="detail-item">
-          <i class="fas fa-building"></i>
-          <div class="detail-item-content">
-            <strong>Organiser</strong>
-            <span id="dt-partner">—</span>
-          </div>
-        </div>
-        <div class="detail-item" id="dt-prize-wrap">
-          <i class="fas fa-trophy"></i>
-          <div class="detail-item-content">
-            <strong>Prize / Highlights</strong>
-            <span id="dt-prize">—</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="detail-desc" id="dt-desc"></div>
-
-      <div class="detail-footer">
-        <div style="color:var(--muted); font-size:0.85rem;">
-          <i class="fas fa-users"></i> <span id="dt-capacity">Unlimited capacity</span>
-        </div>
-        <a href="#" target="_blank" class="detail-reg-btn" id="dt-reg-btn">Register Now</a>
-      </div>
+    <div class="widget-messages" id="widgetMessages"></div>
+    <div class="widget-input-area">
+      <textarea id="widgetInput" class="w-textarea" placeholder="Ask me anything..." rows="1"></textarea>
+      <button id="widgetSendBtn" class="w-send-btn"><i class="fas fa-paper-plane"></i></button>
     </div>
   </div>
-</div>
-
-<!-- FEATURED STRIP -->
-<div class="featured-strip" id="featuredStrip" style="display:none;">
-  <div class="featured-strip-inner">
-    <span class="strip-badge"><i class="fas fa-star"></i> Spotlight</span>
-    <div class="featured-grid" id="featuredGrid"></div>
-  </div>
-</div>
-
-<!-- FILTER BAR -->
-<div class="filter-bar">
-  <div class="filter-inner">
-    <div class="search-wrap">
-      <i class="fas fa-search"></i>
-      <input class="search-inp" id="searchInp" type="text" placeholder="Search events…">
-    </div>
-    <div class="vdiv"></div>
-    <div class="filter-group">
-      <span class="filter-lbl">Status</span>
-      <button class="fb active" data-fs="all">All</button>
-      <button class="fb" data-fs="upcoming">Upcoming</button>
-      <button class="fb" data-fs="completed">Completed</button>
-    </div>
-    <div class="vdiv"></div>
-    <div class="filter-group" id="catChips">
-      <span class="filter-lbl">Category</span>
-      <button class="fb active" data-fc="all">All</button>
-    </div>
-    <div class="filter-right">
-      <select class="sort-sel" id="sortSel">
-        <option value="newest">Newest First</option>
-        <option value="oldest">Oldest First</option>
-        <option value="az">A → Z</option>
-      </select>
-      <span class="res-count" id="resCount"></span>
-    </div>
-  </div>
-</div>
-
-<!-- MAIN -->
-<div class="main">
-  <div id="eventsWrap">
-    <div class="skel-grid">
-      <div class="skel"><div class="skel-img"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line sm"></div><div class="skel-line"></div></div></div>
-      <div class="skel"><div class="skel-img"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line sm"></div><div class="skel-line"></div></div></div>
-      <div class="skel"><div class="skel-img"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line sm"></div><div class="skel-line"></div></div></div>
-    </div>
-  </div>
-</div>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-links">
-    <a href="index.html">Home</a>
-    <a href="team.html">Team</a>
-    <a href="walloffame.html">Wall of Fame</a>
-    <a href="contact.html">Contact</a>
-    <a href="faq.html">FAQs</a>
-  </div>
-  <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
-</footer>
-
-<!-- MOBILE BOTTOM NAV -->
-<div class="mobile-bottom-nav">
-  <a href="index.html">
-    <i class="fas fa-home"></i>
-    <span>Home</span>
-  </a>
-  <a href="events.html">
-    <i class="fas fa-calendar-alt"></i>
-    <span>Events</span>
-  </a>
-  <a href="chatbot.html">
-    <i class="fas fa-robot"></i>
-    <span>Aura</span>
-  </a>
-  <a href="team.html">
-    <i class="fas fa-users"></i>
-    <span>Team</span>
-  </a>
-  <a href="dashboard.html" id="mobile-dash-link">
-    <i class="fas fa-user-circle"></i>
-    <span>Account</span>
-  </a>
-</div>
-
-
-
-<!-- FIREBASE -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-<script src="js/firebase-config.js"></script>
-<script src="js/auth-guard.js"></script>
-<script src="js/pwa-handler.js"></script>
-<script src="js/event.js"></script>
-
-
-<!-- AURA CHATBOT WIDGET -->
-<link rel="stylesheet" href="css/aura.css">
-<div class="aura-fab-container">
-  <div class="aura-fab-label">Chat with Aura ✨</div>
-  <button id="aura-fab">
-    <i class="fas fa-robot"></i>
-  </button>
-</div>
-<div id="aura-widget">
-  <div class="widget-header">
-    <div class="wh-left">
-      <div class="wh-avatar">A</div>
-      <div class="wh-name">Aura</div>
-    </div>
-    <div class="wh-actions">
-      <button class="wh-btn" id="widgetFullBtn" style="background:none;border:none;color:#fff;cursor:pointer;"><i class="fas fa-expand"></i></button>
-      <button class="wh-btn" id="widgetCloseBtn" style="background:none;border:none;color:#fff;cursor:pointer;margin-left:5px;"><i class="fas fa-times"></i></button>
-    </div>
-  </div>
-  <div class="widget-messages" id="widgetMessages"></div>
-  <div class="widget-input-area">
-    <textarea id="widgetInput" class="w-textarea" placeholder="Ask me anything..." rows="1"></textarea>
-    <button id="widgetSendBtn" class="w-send-btn"><i class="fas fa-paper-plane"></i></button>
-  </div>
-</div>
-<script src="js/aura.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    AuraUI.init({ mode: 'widget' });
-  });
-</script>
+  <script src="js/aura.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      AuraUI.init({ mode: 'widget' });
+    });
+  </script>
 </body>
+
 </html>

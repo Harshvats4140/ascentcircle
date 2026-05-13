@@ -1,28 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
-     crossorigin="anonymous"></script>
+    crossorigin="anonymous"></script>
   <title>Aura — Your Website Guide | The Ascent Circle</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="css/chatbot.css">
   <link rel="stylesheet" href="css/pwa.css">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
   <script>
     // Immediate Theme Initialization to prevent flash
-    (function() {
+    (function () {
       const savedTheme = localStorage.getItem('ac-theme') || 'dark';
       document.documentElement.setAttribute('data-theme', savedTheme);
       if (savedTheme === 'dark') document.documentElement.classList.add('dark-mode');
     })();
   </script>
 </head>
+
 <body class="chat-page">
   <!-- PAGE LOADER -->
-  <div id="page-loader"><div class="loader-spinner"></div></div>
+  <div id="page-loader">
+    <div class="loader-spinner"></div>
+  </div>
   <div id="toast"></div>
 
   <!-- SIDEBAR -->
@@ -58,10 +63,13 @@
 
     <div class="cs-stats">
       <div class="cs-section-label" style="margin-bottom:15px;">Community Stats</div>
-      <div class="cs-stat-row"><span class="cs-stat-label">Active Members</span> <span class="cs-stat-val">5000+</span></div>
-      <div class="cs-stat-row"><span class="cs-stat-label">Live Projects</span> <span class="cs-stat-val">100+</span></div>
+      <div class="cs-stat-row"><span class="cs-stat-label">Active Members</span> <span class="cs-stat-val">5000+</span>
+      </div>
+      <div class="cs-stat-row"><span class="cs-stat-label">Live Projects</span> <span class="cs-stat-val">100+</span>
+      </div>
       <div class="cs-stat-row"><span class="cs-stat-label">Resources</span> <span class="cs-stat-val">150+</span></div>
-      <div class="cs-stat-row"><span class="cs-stat-label">Total Events</span> <span class="cs-stat-val">50+</span></div>
+      <div class="cs-stat-row"><span class="cs-stat-label">Total Events</span> <span class="cs-stat-val">50+</span>
+      </div>
     </div>
 
     <div class="cs-footer">
@@ -69,29 +77,29 @@
     </div>
   </aside>
 
-<!-- MOBILE BOTTOM NAV -->
-<div class="mobile-bottom-nav">
-  <a href="index.html">
-    <i class="fas fa-home"></i>
-    <span>Home</span>
-  </a>
-  <a href="events.html">
-    <i class="fas fa-calendar-alt"></i>
-    <span>Events</span>
-  </a>
-  <a href="chatbot.html" class="active">
-    <i class="fas fa-robot"></i>
-    <span>Aura</span>
-  </a>
-  <a href="team.html">
-    <i class="fas fa-users"></i>
-    <span>Team</span>
-  </a>
-  <a href="dashboard.html" id="mobile-dash-link">
-    <i class="fas fa-user-circle"></i>
-    <span>Account</span>
-  </a>
-</div>
+  <!-- MOBILE BOTTOM NAV -->
+  <div class="mobile-bottom-nav">
+    <a href="index.html">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="events.html">
+      <i class="fas fa-calendar-alt"></i>
+      <span>Events</span>
+    </a>
+    <a href="chatbot.html" class="active">
+      <i class="fas fa-robot"></i>
+      <span>Aura</span>
+    </a>
+    <a href="team.html">
+      <i class="fas fa-users"></i>
+      <span>Team</span>
+    </a>
+    <a href="dashboard.html" id="mobile-dash-link">
+      <i class="fas fa-user-circle"></i>
+      <span>Account</span>
+    </a>
+  </div>
 
 
 
@@ -100,33 +108,43 @@
     <!-- Header -->
     <header class="chat-header">
       <div class="chat-header-left">
-        <div class="chat-header-avatar">A</div>
+        <div class="aura-avatar" style="width: 36px; height: 36px; font-size: 0.9rem;">A</div>
         <div class="wh-info">
-          <div class="chat-header-name">Aura — Your Digital Guide</div>
-          <div class="chat-header-status">Online now</div>
+          <div class="chat-header-name">Aura <span style="opacity: 0.5; font-weight: 400; margin: 0 5px;">|</span>
+            Ascent Circle</div>
+          <div class="chat-header-status">
+            <div class="status-dot" style="width:6px; height:6px;"></div> Online now
+          </div>
         </div>
       </div>
       <div class="chat-header-actions">
-        <a href="index.html" class="hdr-btn" title="Home"><i class="fas fa-home"></i></a>
+        <a href="index.html" class="back-link" title="Back to Site"><i class="fas fa-arrow-left"></i>
+          <span>Back</span></a>
         <button class="hdr-btn" id="themeToggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
-        <button class="hdr-btn" id="fullHelpBtn" title="Help"><i class="fas fa-info-circle"></i></button>
       </div>
     </header>
 
     <div class="chat-messages" id="fullChatMessages">
       <!-- Welcome Banner -->
-      <div class="welcome-banner" style="padding: 30px 40px; margin-bottom: 25px;">
-        <div style="display: inline-block; padding: 6px 12px; background: rgba(255,180,0,0.1); color: #ffb400; border-radius: 50px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 15px; text-transform: uppercase;">
-          <i class="fas fa-sparkles"></i> Welcome to The Ascent Circle
+      <div class="welcome-banner"
+        style="padding: 40px; margin-bottom: 30px; background: rgba(var(--aura-accent-rgb), 0.03); border-radius: 24px; border: 1px solid var(--border);">
+        <div
+          style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; background: rgba(255,180,0,0.1); color: var(--gold); border-radius: 50px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 20px; text-transform: uppercase;">
+          <i class="fas fa-sparkles"></i> The Ascent Circle Official Guide
         </div>
-        <h1 style="font-size: 2.2rem; margin: 0 0 10px; font-weight: 800; letter-spacing: -0.01em;">Hi! I'm <span style="color: var(--aura-accent);">Aura</span> ✨</h1>
-        <p style="font-size: 1rem; opacity: 0.7; max-width: 650px; line-height: 1.5; margin-bottom: 25px;">
-          Your intelligent digital companion for everything on this platform. Whether you're looking for study notes or project partners — <b>I've got you covered!</b> 😊
+        <h1 style="font-size: 2.5rem; margin: 0 0 12px; font-weight: 800; letter-spacing: -0.02em; color: var(--text);">
+          Meet <span
+            style="background: linear-gradient(135deg, var(--gold), #ff8c00); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;">Aura</span>
+          ✨
+        </h1>
+        <p style="font-size: 1.1rem; color: var(--muted); max-width: 600px; line-height: 1.6; margin-bottom: 30px;">
+          Your intelligent digital companion. Whether you need study resources, project partners, or site navigation —
+          <b>I'm here to help.</b>
         </p>
-        <div class="suggestions-row" style="gap: 10px;">
-          <button class="suggestion-chip" style="border-color: rgba(255,75,43,0.3); background: rgba(255,75,43,0.05);"><i class="fas fa-rocket" style="margin-right:6px; color:#ff4b2b;"></i> Getting Started</button>
-          <button class="suggestion-chip" style="border-color: rgba(255,180,0,0.3); background: rgba(255,180,0,0.05);"><i class="fas fa-lightbulb" style="margin-right:8px; color:#ffb400;"></i> Features</button>
-          <button class="suggestion-chip" style="border-color: rgba(0,210,255,0.3); background: rgba(0,210,255,0.05);"><i class="fas fa-book-reader" style="margin-right:8px; color:#00d2ff;"></i> Study Notes</button>
+        <div class="suggestions">
+          <button class="suggestion-chip"><i class="fas fa-rocket"></i> Getting Started</button>
+          <button class="suggestion-chip"><i class="fas fa-lightbulb"></i> Key Features</button>
+          <button class="suggestion-chip"><i class="fas fa-book-reader"></i> Study Notes</button>
         </div>
       </div>
     </div>
@@ -134,11 +152,14 @@
     <!-- Input -->
     <div class="chat-input-area">
       <div class="input-row">
-        <textarea class="chat-textarea" id="fullChatInput" placeholder="Ask Aura anything about The Ascent Circle..." rows="1"></textarea>
+        <textarea class="chat-textarea" id="fullChatInput" placeholder="Ask Aura anything about The Ascent Circle..."
+          rows="1"></textarea>
         <button class="send-btn" id="fullChatSendBtn"><i class="fas fa-paper-plane"></i></button>
       </div>
       <div style="text-align: center; margin-top: 15px; font-size: 0.8rem; opacity: 0.4;">
-        Press <span style="padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 4px;">Enter</span> to send • <span style="padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 4px;">Shift + Enter</span> for new line
+        Press <span style="padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 4px;">Enter</span> to
+        send • <span style="padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 4px;">Shift +
+          Enter</span> for new line
       </div>
     </div>
   </main>
@@ -165,7 +186,7 @@
       // Theme Toggle Logic
       const themeToggle = document.getElementById('themeToggle');
       const themeToggleTop = document.getElementById('themeToggleTop');
-      
+
       const updateThemeUI = (theme) => {
         const icon = theme === 'dark' ? 'fa-sun' : 'fa-moon';
         if (themeToggle) themeToggle.innerHTML = `<i class="fas ${icon}"></i>`;
@@ -175,8 +196,9 @@
       const toggleTheme = () => {
         const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        
+
         document.documentElement.setAttribute('data-theme', newTheme);
+        document.documentElement.classList.toggle('dark-mode', newTheme === 'dark');
         localStorage.setItem('ac-theme', newTheme);
         updateThemeUI(newTheme);
       };
@@ -191,4 +213,5 @@
     });
   </script>
 </body>
+
 </html>

@@ -3,69 +3,69 @@
 /* Images: all girls → tanyaimg.jpg, all males → bhuvanimg.jpg */
 const DEPT_MEMBERS = {
   graphics: [
-    { name:'Atishay Jain',       img:'bhuvanimg', role:'Graphics Lead',    female:false, li:'https://www.linkedin.com' },
-    { name:'Gyan Kaur', img:'tanyaimg',  role:'Graphic Designer', female:true,  li:'https://www.linkedin.com' },
-    { name:'Arshmeet', img:'bhuvanimg',  role:'Graphic Designer', female:true,  li:'https://www.linkedin.com' },
-    { name:'Mahima Mallah',      img:'tanyaimg',  role:'Graphic Designer', female:true,  li:'https://www.linkedin.com' },
-    { name:'Naina Chaudhary',    img:'tanyaimg',  role:'Graphic Designer', female:true,  li:'https://www.linkedin.com' },
-    { name:'Ansh',               img:'bhuvanimg', role:'Graphic Designer', female:false, li:'https://www.linkedin.com' },
-    { name:'Sehaj Mahajan',      img:'bhuvanimg', role:'Graphic Designer', female:false, li:'https://www.linkedin.com' },
-    { name:'Suman',              img:'tanyaimg',  role:'Graphic Designer', female:true,  li:'https://www.linkedin.com' },
-    { name:'Tanureet',           img:'tanyaimg',  role:'Graphic Designer', female:true,  li:'https://www.linkedin.com' },
+    { name: 'Atishay Jain', img: 'bhuvanimg', role: 'Graphics Lead', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Gyan Kaur', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Arshmeet', img: 'bhuvanimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Mahima Mallah', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Naina Chaudhary', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Ansh', img: 'bhuvanimg', role: 'Graphic Designer', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Sehaj Mahajan', img: 'bhuvanimg', role: 'Graphic Designer', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Suman', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Tanureet', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
   ],
   social: [
-    { name:'Ravisha Gulati',     img:'tanyaimg',  role:'Social Media',     female:true,  li:'https://www.linkedin.com' },
-    { name:'Tosh',               img:'tanyaimg', role:'Social Media',     female:false, li:'https://www.linkedin.com' },
-    { name:'Janhavi',            img:'tanyaimg',  role:'Content Creator',  female:true,  li:'https://www.linkedin.com' },
-    { name:'Krrish',             img:'bhuvanimg', role:'Content Creator',  female:false, li:'https://www.linkedin.com' },
-    { name:'Manan Jain',         img:'bhuvanimg', role:'Social Media',     female:false, li:'https://www.linkedin.com' },
-    { name:'Priyanshu',          img:'bhuvanimg', role:'Social Media',     female:false, li:'https://www.linkedin.com' },
-    { name:'Kashish',            img:'tanyaimg',  role:'Social Media',     female:true,  li:'https://www.linkedin.com' },
+    { name: 'Ravisha Gulati', img: 'tanyaimg', role: 'Social Media', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Tosh', img: 'tanyaimg', role: 'Social Media', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Janhavi', img: 'tanyaimg', role: 'Content Creator', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Krrish', img: 'bhuvanimg', role: 'Content Creator', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Manan Jain', img: 'bhuvanimg', role: 'Social Media', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Priyanshu', img: 'bhuvanimg', role: 'Social Media', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Kashish', img: 'tanyaimg', role: 'Social Media', female: true, li: 'https://www.linkedin.com' },
   ],
   dev: [
-    { name:'Ashita',             img:'tanyaimg',  role:'Web Dev Lead',     female:true,  li:'https://www.linkedin.com' },
-    { name:'Debashish',          img:'bhuvanimg', role:'Web Dev Lead',     female:false, li:'https://www.linkedin.com' },
+    { name: 'Ashita', img: 'tanyaimg', role: 'Web Dev Lead', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Debashish', img: 'bhuvanimg', role: 'Web Dev Lead', female: false, li: 'https://www.linkedin.com' },
   ],
   hr: [
-    { name:'Geet',               img:'tanyaimg',  role:'HR Member',        female:true,  li:'https://www.linkedin.com' },
-    { name:'Yanhavi',            img:'tanyaimg',  role:'HR Member',        female:true,  li:'https://www.linkedin.com' },
-    { name:'Aritra',             img:'bhuvanimg', role:'HR Member',        female:false, li:'https://www.linkedin.com' },
-    { name:'Rohit',              img:'bhuvanimg', role:'HR Lead',          female:false, li:'https://www.linkedin.com/in/rohit-kumar-85264a266' },
+    { name: 'Geet', img: 'tanyaimg', role: 'HR Member', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Yahnavi', img: 'tanyaimg', role: 'HR Member', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Aritra', img: 'bhuvanimg', role: 'HR Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Rohit', img: 'bhuvanimg', role: 'HR Lead', female: false, li: 'https://www.linkedin.com/in/rohit-kumar-85264a266' },
   ],
   resource: [
-    { name:'Bhuvan Mehta',       img:'bhuvanimg', role:'Resource Member',  female:false, li:'https://www.linkedin.com/in/bhuvan-mehta-0602a5335' },
-    { name:'Mahi Jain',          img:'tanyaimg',  role:'Resource Member',  female:true,  li:'https://www.linkedin.com' },
-    { name:'Saihajpreet Kaur',   img:'tanyaimg',  role:'Resource Member',  female:true,  li:'https://www.linkedin.com' },
-    { name:'Anil',               img:'bhuvanimg', role:'Resource Member',  female:false, li:'https://www.linkedin.com' },
-    { name:'Akshay Kumar',       img:'bhuvanimg', role:'Resource Member',  female:false, li:'https://www.linkedin.com' },
-    { name:'Mayank Agarwal',     img:'bhuvanimg', role:'Resource Member',  female:false, li:'https://www.linkedin.com/in/mayank-agarwal-077490327/' },
+    { name: 'Bhuvan Mehta', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com/in/bhuvan-mehta-0602a5335' },
+    { name: 'Mahi Jain', img: 'tanyaimg', role: 'Resource Member', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Saihajpreet Kaur', img: 'tanyaimg', role: 'Resource Member', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Anil', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Akshay Kumar', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Mayank Agarwal', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com/in/mayank-agarwal-077490327/' },
   ],
   partner: [
-    { name:'Anil',               img:'bhuvanimg', role:'Discipline Lead',    female:false, li:'https://www.linkedin.com' },
-    { name:'Shounak Pal',        img:'bhuvanimg', role:'Partnership Member', female:false, li:'https://www.linkedin.com' },
-    { name:'Aarav',              img:'bhuvanimg', role:'Events Member',      female:false, li:'https://www.linkedin.com' },
+    { name: 'Anil', img: 'bhuvanimg', role: 'Discipline Lead', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Shounak Pal', img: 'bhuvanimg', role: 'Partnership Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Aarav', img: 'bhuvanimg', role: 'Events Member', female: false, li: 'https://www.linkedin.com' },
   ],
   anchoring: [
-    { name:'Geet',               img:'tanyaimg',  role:'Anchor',           female:true,  li:'https://www.linkedin.com' },
-    { name:'Bhavneet',           img:'tanyaimg',  role:'Anchor',           female:true,  li:'https://www.linkedin.com' },
-    { name:'Juhi',                img:'tanyaimg',  role:'Anchor',           female:true,  li:'https://www.linkedin.com' },
-    { name:'Mehak',              img:'tanyaimg',  role:'Anchor',           female:true,  li:'https://www.linkedin.com' },
-    { name:'Ravisha Gulati',     img:'tanyaimg',  role:'Anchor',           female:true,  li:'https://www.linkedin.com' },
-    { name:'Supreet Kaur',     img:'tanyaimg',  role:'Anchor',           female:true,  li:'https://www.linkedin.com' },
+    { name: 'Geet', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Bhavneet', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Juhi', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Mehak', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Ravisha Gulati', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Supreet Kaur', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
   ],
   marketing: [
-    { name:'Heman',              img:'bhuvanimg', role:'Marketing Member',   female:false, li:'https://www.linkedin.com' },
-    { name:'Lakshay',            img:'bhuvanimg', role:'Marketing Member',   female:false, li:'https://www.linkedin.com' },
-    { name:'Kritika',            img:'tanyaimg',  role:'Marketing Member',   female:true,  li:'https://www.linkedin.com' },
-    { name:'Mahi Jain',          img:'tanyaimg',  role:'Marketing Member',   female:true,  li:'https://www.linkedin.com' },
-    { name:'Saihajpreet Kaur',   img:'tanyaimg',  role:'Marketing Member',   female:true,  li:'https://www.linkedin.com' },
-    { name:'Kshitij',            img:'bhuvanimg', role:'Marketing Member',   female:false, li:'https://www.linkedin.com' },
-    { name:'Yatin',              img:'bhuvanimg', role:'Marketing Member',   female:false, li:'https://www.linkedin.com' },
-    { name:'Atharv Sharma',      img:'bhuvanimg', role:'Marketing Member',   female:false, li:'https://www.linkedin.com' },
+    { name: 'Heman', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Lakshay', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Kritika', img: 'tanyaimg', role: 'Marketing Member', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Mahi Jain', img: 'tanyaimg', role: 'Marketing Member', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Saihajpreet Kaur', img: 'tanyaimg', role: 'Marketing Member', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Kshitij', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Yatin', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Atharv Sharma', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
   ],
   secretary: [
-    { name:'Bhuvan Mehta',       img:'bhuvanimg', role:'Joint Secretary',    female:false, li:'https://www.linkedin.com/in/bhuvan-mehta-0602a5335' },
-    { name:'Yashika',            img:'tanyaimg',  role:'Joint Secretary',    female:true,  li:'https://www.linkedin.com' },
+    { name: 'Bhuvan Mehta', img: 'bhuvanimg', role: 'Joint Secretary', female: false, li: 'https://www.linkedin.com/in/bhuvan-mehta-0602a5335' },
+    { name: 'Yashika', img: 'tanyaimg', role: 'Joint Secretary', female: true, li: 'https://www.linkedin.com' },
   ],
 };
 
@@ -77,9 +77,9 @@ function renderDeptMembers(deptKey) {
   if (container.children.length > 0) return; // already rendered
   container.innerHTML = members.map((m, i) => {
     const avatarName = encodeURIComponent(m.name);
-    const avatarBg   = m.female ? 'e8295e' : '1a5fa8';
-    const fallback   = `https://ui-avatars.com/api/?name=${avatarName}&background=${avatarBg}&color=fff&size=72`;
-    const liHref     = m.li || 'https://www.linkedin.com';
+    const avatarBg = m.female ? 'e8295e' : '1a5fa8';
+    const fallback = `https://ui-avatars.com/api/?name=${avatarName}&background=${avatarBg}&color=fff&size=72`;
+    const liHref = m.li || 'https://www.linkedin.com';
     return `<div class="mini-card" style="animation-delay:${i * 0.06}s">
       <img class="mini-photo" src="assets/images/${m.img}.jpg" alt="${m.name}"
            onerror="this.src='${fallback}'">
@@ -122,7 +122,7 @@ document.querySelectorAll('.lead-card').forEach(card => {
       panel.classList.add('open');
       activeDept = dept;
       // Scroll panel into view
-      setTimeout(() => panel.scrollIntoView({ behavior:'smooth', block:'start' }), 80);
+      setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     }
   });
 });
@@ -147,7 +147,7 @@ window.addEventListener('load', () => {
 
 /* ═══ NAVBAR ═══ */
 const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60), { passive:true });
+window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60), { passive: true });
 document.getElementById('navToggle').addEventListener('click', () => document.getElementById('navLinks').classList.toggle('open'));
 document.querySelectorAll('#navLinks a').forEach(a => a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open')));
 
@@ -166,7 +166,7 @@ document.getElementById('themeToggle').addEventListener('click', () =>
 /* ═══ SCROLL REVEAL ═══ */
 const ro = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
-}, { threshold:0.07, rootMargin:'0px 0px -40px 0px' });
+}, { threshold: 0.07, rootMargin: '0px 0px -40px 0px' });
 document.querySelectorAll('.anim').forEach(el => ro.observe(el));
 
 /* ═══ AUTH NAV ═══ */
@@ -176,7 +176,7 @@ firebase.auth().onAuthStateChanged(async user => {
   btn.innerHTML = user
     ? '<a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>'
     : '<a href="login.html"><i class="fas fa-sign-in-alt"></i> Login</a>';
-    
+
   if (user) {
     const isPhoneAccount = !!user.phoneNumber;
     if (!isPhoneAccount && !user.emailVerified) {

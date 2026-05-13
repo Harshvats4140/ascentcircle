@@ -2144,6 +2144,11 @@
         width: 100%;
       }
 
+      /* Show hamburger button on mobile */
+      .menu-toggle {
+        display: flex;
+      }
+
       .topbar {
         padding: 0 1rem;
         gap: 0.5rem;

@@ -259,6 +259,28 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/auth-guard.js"></script>
 
+
+<!-- ═══ NOTE VIEWER MODAL ═══ -->
+<div id="noteViewerModal" class="viewer-modal">
+  <div class="viewer-content">
+    <div class="viewer-header">
+      <div class="viewer-title" id="viewerTitle">Note Title</div>
+      <div class="viewer-actions">
+        <a id="viewerDownload" href="#" target="_blank" class="viewer-btn-icon" title="Download"><i class="fas fa-download"></i></a>
+        <a id="viewerExternal" href="#" target="_blank" class="viewer-btn-icon" title="Open in New Tab"><i class="fas fa-external-link-alt"></i></a>
+        <button id="closeViewer" class="viewer-btn-icon" title="Close"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="viewer-frame-container">
+      <div id="viewerLoading" class="viewer-loading">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Opening document...</span>
+      </div>
+      <iframe id="viewerFrame" src="" frameborder="0" allow="autoplay"></iframe>
+    </div>
+  </div>
+</div>
+
 <script src="js/notes.js"></script>
 
 <!-- AURA CHATBOT WIDGET -->

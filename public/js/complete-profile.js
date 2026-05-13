@@ -230,7 +230,7 @@ document.getElementById('profile-form').addEventListener('submit', async functio
       interests: [...selectedInterests],
       linkedin:  linkedin  || '',
       github:    github    || '',
-      instagram: igNormalized || '',
+      instagram: instagram || '',
       profileComplete: true,
       updatedAt:  firebase.firestore.FieldValue.serverTimestamp(),
     };

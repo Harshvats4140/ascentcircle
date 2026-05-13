@@ -109,8 +109,9 @@
       height: 72px;
     }
     .nav-brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
-    .nav-brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.25); transition: border-color 0.3s; }
-    .navbar.scrolled .nav-brand img { border-color: var(--sky-mid); }
+    .nav-brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: contain; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px rgba(245,166,35,0.18), 0 4px 14px rgba(245,166,35,0.25); transition: box-shadow 0.25s, transform 0.25s; }
+    .nav-brand:hover img { transform: scale(1.08); box-shadow: 0 0 0 2px var(--gold), 0 0 0 6px rgba(245,166,35,0.28), 0 6px 22px rgba(245,166,35,0.35); }
+    .navbar.scrolled .nav-brand img { box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px rgba(245,166,35,0.18), 0 4px 14px rgba(245,166,35,0.25); }
     .brand-name { font-family: var(--f-display); font-size: 1.12rem; color: #fff; transition: color 0.3s; white-space: nowrap; }
     .navbar.scrolled .brand-name { color: var(--navy); }
     .nav-links { display: flex; align-items: center; gap: 0.15rem; list-style: none; }

@@ -276,7 +276,6 @@ const AuraUI = {
 
     if (isWidget) {
       addThemeToggle('.widget-header');
-      // ... rest of widget logic ...
     } else {
       addThemeToggle('.chat-header'); // For full mode
     }
@@ -284,7 +283,7 @@ const AuraUI = {
     // ── GLOBAL DELEGATION ──
     document.addEventListener('click', (e) => {
       // 1. Suggestion Chips (Dynamic & Static)
-      const chip = e.target.closest('.suggestion-chip');
+      const chip = e.target.closest('.suggestion-chip, .w-chip');
       if (chip) {
         const text = chip.innerText.replace(/^[^a-zA-Z0-9]+/, '').trim();
         this.handleUserAction(text);
@@ -292,12 +291,10 @@ const AuraUI = {
       }
 
       // 2. Sidebar Buttons (Full Page)
-      const sideBtn = e.target.closest('.sidebar-btn');
-      if (sideBtn && !sideBtn.closest('.wh-actions')) {
-        // Skip links (Back to Home)
-        if (sideBtn.tagName === 'A') return;
-        
+      const sideBtn = e.target.closest('.quick-topic');
+      if (sideBtn) {
         const text = sideBtn.innerText.trim();
+        console.log('[Aura] Sidebar topic clicked:', text);
         this.handleUserAction(text);
         return;
       }
@@ -453,22 +450,53 @@ const AuraUI = {
   handleUserAction(text) {
     const isWidget = this.config.mode === 'widget';
     const input = document.getElementById(isWidget ? 'widgetInput' : 'fullChatInput');
-    const msg = text || input.value;
-    if (!msg.trim() || this.isTyping) return;
+    const msg = text || (input ? input.value : '');
+    
+    if (!msg.trim()) return;
+    if (this.isTyping) {
+      console.log('[Aura] Blocked: AI is currently typing...');
+      return;
+    }
 
-    if (!text) input.value = '';
+    if (!text && input) input.value = '';
     this.addUserMessage(msg);
     this.showTyping(true);
 
     setTimeout(() => {
       const result = auraBrain(msg);
       this.showTyping(false);
-      this.addBotMessage(result.response, result.suggestions);
+      if (result) {
+        this.addBotMessage(result.response, result.suggestions);
+      } else {
+        this.addBotMessage(FALLBACK_AURA, ['What is Ascent Circle?', 'Show all features']);
+      }
     }, 800);
   },
 
   addUserMessage(text) { this.renderMessage('user', text); },
   addBotMessage(text, suggestions = []) { this.renderMessage('bot', text, suggestions); },
+
+  getChipIcon(text) {
+    const icons = {
+      'start': 'fa-rocket',
+      'features': 'fa-lightbulb',
+      'notes': 'fa-book-reader',
+      'sign up': 'fa-user-plus',
+      'dashboard': 'fa-chart-pie',
+      'project': 'fa-code-branch',
+      'points': 'fa-coins',
+      'team': 'fa-users',
+      'whatsapp': 'fa-whatsapp',
+      'bug': 'fa-bug',
+      'gpa': 'fa-calculator',
+      'event': 'fa-calendar-alt'
+    };
+    const t = text.toLowerCase();
+    for (const [key, icon] of Object.entries(icons)) {
+      if (t.includes(key)) return `<i class="fas ${icon}"></i> `;
+    }
+    return '';
+  },
 
   renderMessage(sender, text, suggestions = []) {
     const isWidget = this.config.mode === 'widget';
@@ -476,24 +504,53 @@ const AuraUI = {
     if (!container) return;
 
     const formattedText = this.formatMarkdown(text);
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     
-    // Message Bubble
-    const msgDiv = document.createElement('div');
-    msgDiv.className = `msg ${sender}`;
-    msgDiv.innerHTML = formattedText;
-    container.appendChild(msgDiv);
+    if (isWidget) {
+      // Widget Style Rendering
+      const msgRow = document.createElement('div');
+      msgRow.className = `w-msg-row ${sender}`;
+      msgRow.innerHTML = `
+        <div class="w-msg-av ${sender}-av">${sender === 'bot' ? 'A' : 'U'}</div>
+        <div class="w-bubble">${formattedText}</div>
+      `;
+      container.appendChild(msgRow);
 
-    // Suggestions Row
-    if (suggestions.length > 0) {
-      const sugCont = document.createElement('div');
-      sugCont.className = 'suggestions-row';
-      suggestions.forEach(s => {
-        const chip = document.createElement('button');
-        chip.className = 'suggestion-chip';
-        chip.innerText = s;
-        sugCont.appendChild(chip);
-      });
-      container.appendChild(sugCont);
+      if (suggestions.length > 0) {
+        const sugCont = document.createElement('div');
+        sugCont.className = 'suggestions-row';
+        suggestions.forEach(s => {
+          const chip = document.createElement('button');
+          chip.className = 'suggestion-chip';
+          chip.innerHTML = `${this.getChipIcon(s)}${s}`;
+          sugCont.appendChild(chip);
+        });
+        container.appendChild(sugCont);
+      }
+    } else {
+      // Full Mode Rendering (Matches chatbot.css premium styles)
+      const msgRow = document.createElement('div');
+      msgRow.className = `msg-row ${sender}`;
+      msgRow.innerHTML = `
+        <div class="msg-avatar ${sender}-av">${sender === 'bot' ? 'A' : 'U'}</div>
+        <div class="msg-content">
+          <div class="msg-bubble">${formattedText}</div>
+          <div class="msg-time">${time}</div>
+        </div>
+      `;
+      container.appendChild(msgRow);
+
+      if (suggestions.length > 0) {
+        const sugCont = document.createElement('div');
+        sugCont.className = 'suggestions-row'; 
+        suggestions.forEach(s => {
+          const chip = document.createElement('button');
+          chip.className = 'suggestion-chip';
+          chip.innerHTML = `${this.getChipIcon(s)}${s}`;
+          sugCont.appendChild(chip);
+        });
+        container.appendChild(sugCont);
+      }
     }
 
     container.scrollTop = container.scrollHeight;
@@ -505,11 +562,16 @@ const AuraUI = {
     const container = document.getElementById(isWidget ? 'widgetMessages' : 'fullChatMessages');
     if (!container) return;
 
-    const existing = container.querySelector('.typing-indicator');
+    const existing = container.querySelector(isWidget ? '.w-typing' : '.typing-indicator');
     if (show && !existing) {
       const indicator = document.createElement('div');
-      indicator.className = 'msg bot typing-indicator';
-      indicator.innerHTML = `<span></span><span></span><span></span>`;
+      if (isWidget) {
+        indicator.className = 'w-typing';
+        indicator.innerHTML = `<span class="w-typing-dot"></span><span class="w-typing-dot"></span><span class="w-typing-dot"></span>`;
+      } else {
+        indicator.className = 'typing-indicator';
+        indicator.innerHTML = `<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>`;
+      }
       container.appendChild(indicator);
       container.scrollTop = container.scrollHeight;
     } else if (!show && existing) { existing.remove(); }

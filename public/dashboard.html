@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="css/dashboard.css?v=1.2">
+  <link rel="stylesheet" href="css/dashboard.css?v=1.3">
   <link rel="stylesheet" href="css/pwa.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b2240">
@@ -77,6 +77,10 @@
       <a href="project.html" class="sidebar-link"><i class="fas fa-project-diagram"></i><span>Project
           Incubator</span></a>
       <a href="walloffame.html" class="sidebar-link"><i class="fas fa-trophy"></i><span>Wall of Fame</span></a>
+
+      <hr class="sidebar-divider">
+      <div class="nav-section-label">Ecosystem</div>
+      <button class="sidebar-link" data-target="other-services"><i class="fas fa-th-large"></i><span>Other Services</span></button>
     </nav>
 
     <div class="sidebar-footer">
@@ -478,6 +482,62 @@
               <div class="account-info-row"><span class="account-info-label">Gender</span><span class="account-info-val" id="info-gender">—</span></div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ── OTHER SERVICES ── -->
+      <div class="dash-pane" id="pane-other-services">
+        <div class="card-header" style="margin-bottom:1.6rem;">
+          <div>
+            <div class="card-title">Other Services</div>
+            <div class="card-sub">Explore other platforms and tools built by The Ascent Circle ecosystem</div>
+          </div>
+          <i class="fas fa-th-large" style="color:var(--blue);font-size:1.3rem;"></i>
+        </div>
+
+        <div class="services-grid">
+
+         <!-- ── SERVICE CARD — YANTRAKART ── -->
+<a href="https://yantrakartira.web.app" target="_blank" rel="noopener" class="service-card">
+  <div class="service-icon-wrap sc-blue">
+    <i class="fas fa-microchip"></i>
+  </div>
+  <div class="service-body">
+    <div class="service-name">YantraKart</div>
+    <div class="service-desc">
+      An advanced E-commerce platform for purchasing electronic components, software tools, robotics kits, IoT modules, and project essentials for students and developers.
+    </div>
+    <div class="service-meta">
+      <span class="service-creator">
+        <i class="fas fa-user"></i> Harshvardhan
+      </span>
+      <span class="service-visit">
+        Visit <i class="fas fa-arrow-right"></i>
+      </span>
+    </div>
+  </div>
+</a>
+
+<!-- ── SERVICE CARD — CYBERSHIELDX ── -->
+<a href="https://example-cybershieldx.com" target="_blank" rel="noopener" class="service-card">
+  <div class="service-icon-wrap sc-red">
+    <i class="fas fa-shield-alt"></i>
+  </div>
+  <div class="service-body">
+    <div class="service-name">CyberShieldX</div>
+    <div class="service-desc">
+      A cybersecurity platform that detects phishing websites, suspicious URLs, and online threats to help users browse safely and stay protected from cyber attacks.
+    </div>
+    <div class="service-meta">
+      <span class="service-creator">
+        <i class="fas fa-user"></i> Anil Kumar
+      </span>
+      <span class="service-visit">
+        Visit <i class="fas fa-arrow-right"></i>
+      </span>
+    </div>
+  </div>
+</a>
         </div>
       </div>
 

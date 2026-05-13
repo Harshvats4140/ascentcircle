@@ -44,7 +44,8 @@ const paneMap = {
   contribution: 'pane-contribution',
   'queries-history': 'pane-queries-history',
   'gpa-calculator': 'pane-gpa-calculator',
-  settings: 'pane-settings'
+  settings: 'pane-settings',
+  'other-services': 'pane-other-services'
 };
 const titleMap = {
   overview: 'Overview',
@@ -53,7 +54,8 @@ const titleMap = {
   contribution: 'My Contribution',
   'queries-history': 'Queries History',
   'gpa-calculator': 'GPA Calculator',
-  settings: 'Account Settings'
+  settings: 'Account Settings',
+  'other-services': 'Other Services'
 };
 
 function switchPane(target) {

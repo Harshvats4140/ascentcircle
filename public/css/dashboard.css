@@ -285,8 +285,8 @@
     .si-gold   { background: var(--gold-light); color: #8a5e00; }
     .si-green  { background: var(--green-light); color: var(--green); }
     .si-navy   { background: var(--sky-mid); color: var(--blue); }
-    .stat-num { font-family: var(--f-display); font-size: 1.75rem; color: var(--navy); line-height: 1; }
-    .stat-lbl { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-top: 0.2rem; }
+    .stat-num { font-family: var(--f-display); font-size: clamp(1.4rem, 4vw, 1.75rem); color: var(--navy); line-height: 1; font-weight: 700; }
+    .stat-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-top: 0.2rem; }
 
     /* CARD */
     .card {
@@ -508,11 +508,11 @@
       .wa-card { flex-direction: column; text-align: center; }
       
       /* Mobile Topbar Fixes */
-      .topbar { padding: 0 1rem; height: 60px; }
-      .topbar-left { gap: 0.75rem; overflow: hidden; }
-      .topbar-title { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
-      .topbar-sub { font-size: 0.7rem; }
-      .icon-btn { width: 34px; height: 34px; font-size: 0.85rem; }
+      .topbar { padding: 0 1rem; height: 64px; }
+      .topbar-left { gap: 0.7rem; overflow: hidden; }
+      .topbar-title { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; font-weight: 700; }
+      .topbar-sub { font-size: 0.68rem; opacity: 0.8; }
+      .icon-btn { width: 36px; height: 36px; font-size: 0.9rem; }
     }
     @media (max-width: 520px) { .stats-row { grid-template-columns: 1fr 1fr; } .form-row { grid-template-columns: 1fr; } .analytics-grid { grid-template-columns: 1fr 1fr; } }
 
@@ -539,8 +539,8 @@
 
     .gpa-table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
     .gpa-table { width: 100%; border-collapse: collapse; min-width: 500px; }
-    .gpa-table th { text-align: left; padding: 1rem; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); }
-    .gpa-table td { padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--border); }
+    .gpa-table th { text-align: left; padding: 1rem 0.5rem; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); }
+    .gpa-table td { padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--border); }
     
     .gpa-input {
       width: 100%; padding: 0.65rem 0.9rem; border: 1.5px solid var(--border2);
@@ -577,3 +577,115 @@
 
     .sem-label { font-weight: 700; color: var(--navy); font-size: 0.9rem; padding-left: 0.5rem; }
     [data-theme="dark"] .sem-label { color: var(--blue-light); }
+
+    /* ══════════════════════════════════════
+       OTHER SERVICES
+    ══════════════════════════════════════ */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.3rem;
+    }
+    @media (max-width: 1100px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px)  { .services-grid { grid-template-columns: 1fr; } }
+
+    .service-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.4rem 1.3rem;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s cubic-bezier(.2,.8,.3,1),
+                  box-shadow 0.22s cubic-bezier(.2,.8,.3,1),
+                  border-color 0.22s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      opacity: 0;
+      transition: opacity 0.22s;
+      background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .service-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border2);
+    }
+    .service-card:hover::after { opacity: 1; }
+
+    .service-icon-wrap {
+      width: 50px; height: 50px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+      transition: transform 0.22s;
+    }
+    .service-card:hover .service-icon-wrap { transform: scale(1.1) rotate(-4deg); }
+
+    /* Icon colour variants */
+    .sc-blue   { background: var(--sky);         color: var(--blue); }
+    .sc-gold   { background: var(--gold-light);   color: #8a5e00; }
+    .sc-green  { background: var(--green-light);  color: var(--green); }
+    .sc-purple { background: rgba(120,60,220,.1); color: #8b5cf6; }
+    .sc-red    { background: var(--red-light);    color: var(--red); }
+    .sc-teal   { background: rgba(20,180,170,.12);color: #0d9488; }
+
+    [data-theme="dark"] .sc-gold { color: var(--gold); }
+
+    .service-body { flex: 1; min-width: 0; }
+
+    .service-name {
+      font-family: var(--f-display);
+      font-size: 1.05rem;
+      color: var(--navy);
+      margin-bottom: 0.3rem;
+      line-height: 1.2;
+    }
+    [data-theme="dark"] .service-name { color: #dce8f8; }
+
+    .service-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 0.9rem;
+    }
+
+    .service-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .service-creator {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.74rem; font-weight: 600;
+      color: var(--muted);
+    }
+    .service-creator i { font-size: 0.68rem; }
+
+    .service-visit {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.78rem; font-weight: 700;
+      color: var(--blue);
+      background: var(--sky);
+      padding: 0.28rem 0.75rem;
+      border-radius: 50px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .service-card:hover .service-visit {
+      background: var(--blue);
+      color: #fff;
+    }
+    .service-visit i { font-size: 0.65rem; transition: transform 0.2s; }
+    .service-card:hover .service-visit i { transform: translateX(3px); }
