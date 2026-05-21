@@ -368,8 +368,8 @@
                   <input type="text" id="ev-tags" class="search-input" style="width:100%;" placeholder="Hackathon, Workshop, Webinar">
                 </div>
                 <div class="form-group" style="grid-column: 1 / -1;">
-                  <label class="form-label">Description <span style="color:var(--red);">*</span></label>
-                  <textarea id="ev-desc" class="search-input" style="width:100%; min-height:100px; resize:vertical; padding:0.8rem;" placeholder="Describe the event details…" required></textarea>
+                  <label class="form-label">Description</label>
+                  <textarea id="ev-desc" class="search-input" style="width:100%; min-height:100px; resize:vertical; padding:0.8rem;" placeholder="Describe the event details…"></textarea>
                 </div>
                 
                 <div id="admin-event-options" class="form-group" style="grid-column: 1 / -1; display:none; align-items:center; gap:0.6rem; padding:0.8rem; background:rgba(245,166,35,0.08); border-radius:10px; border:1px dashed var(--gold);">
@@ -402,6 +402,9 @@
               </div>
               <div class="prev-content">
                 <h3 class="prev-title" id="prev-title">Event Title</h3>
+                <div id="prev-partner-wrap" style="display:none; font-size:0.75rem; color:var(--gold); font-weight:700; margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em;">
+                  <i class="fas fa-handshake"></i> <span id="prev-partner">Partner</span>
+                </div>
                 <div class="prev-info-row">
                   <span><i class="fas fa-calendar-day" style="color:var(--gold);"></i> <span id="prev-date">Date</span></span>
                   <span><i class="fas fa-map-marker-alt" style="color:var(--red);"></i> <span id="prev-venue">Venue</span></span>

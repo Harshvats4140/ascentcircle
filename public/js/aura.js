@@ -200,7 +200,7 @@ const AuraUI = {
       if (header) {
         header.innerHTML = `
         <div class="wh-left">
-          <div class="wh-avatar"><img src="assets/images/ascentcirclelogo.png" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div>
+          <div class="wh-avatar"><img src="assets/images/male-avatar.png" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div>
           <div class="wh-info">
             <div class="wh-name">Aura</div>
             <div class="wh-status">Online • AI Website Guide</div>
@@ -306,12 +306,23 @@ const AuraUI = {
         if (widget && fab) {
           widget.classList.remove('open');
           fab.classList.remove('active');
-          fab.innerHTML = `<i class="fas fa-robot"></i>`;
+          fab.innerHTML = `<img src="assets/images/male-avatar.png" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
           document.body.style.overflow = ''; // Unlock scroll
         }
       }
       if (e.target.closest('#widgetFullBtn')) {
         window.location.href = 'chatbot.html';
+      }
+
+      // 4. Mobile Nav Integration
+      if (e.target.closest('#mobileAuraLink')) {
+        e.preventDefault();
+        const fab = document.getElementById('aura-fab');
+        if (fab) {
+          fab.click();
+          // On mobile, also scroll to top to ensure visibility
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
     });
 
@@ -321,8 +332,8 @@ const AuraUI = {
       const widget = document.getElementById('aura-widget');
       
       if (fabContainer && fab && widget) {
-        // Use Robot Icon by default
-        fab.innerHTML = `<i class="fas fa-robot"></i>`;
+        // Use Avatar by default
+        fab.innerHTML = `<img src="assets/images/male-avatar.png" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
         
         // DRAGGABLE LOGIC - Apply to container
         let isDragging = false;
@@ -419,7 +430,7 @@ const AuraUI = {
               }, 600);
             }
           } else {
-            fab.innerHTML = `<i class="fas fa-robot"></i>`;
+            fab.innerHTML = `<img src="assets/images/male-avatar.png" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
           }
         };
       }
@@ -511,7 +522,9 @@ const AuraUI = {
       const msgRow = document.createElement('div');
       msgRow.className = `w-msg-row ${sender}`;
       msgRow.innerHTML = `
-        <div class="w-msg-av ${sender}-av">${sender === 'bot' ? 'A' : 'U'}</div>
+        <div class="w-msg-av ${sender}-av">
+          <img src="${sender === 'bot' ? 'assets/images/male-avatar.png' : 'assets/images/male-avatar.png'}" alt="${sender}">
+        </div>
         <div class="w-bubble">${formattedText}</div>
       `;
       container.appendChild(msgRow);
@@ -532,7 +545,9 @@ const AuraUI = {
       const msgRow = document.createElement('div');
       msgRow.className = `msg-row ${sender}`;
       msgRow.innerHTML = `
-        <div class="msg-avatar ${sender}-av">${sender === 'bot' ? 'A' : 'U'}</div>
+        <div class="msg-avatar ${sender}-av">
+          <img src="${sender === 'bot' ? 'assets/images/male-avatar.png' : 'assets/images/male-avatar.png'}" alt="${sender}">
+        </div>
         <div class="msg-content">
           <div class="msg-bubble">${formattedText}</div>
           <div class="msg-time">${time}</div>
@@ -552,8 +567,16 @@ const AuraUI = {
         container.appendChild(sugCont);
       }
     }
-
-    container.scrollTop = container.scrollHeight;
+    
+    // Ensure scroll to bottom with micro-delay for rendering
+    setTimeout(() => {
+      const suggestionsRow = container.querySelector('.suggestions-row:last-child');
+      if (suggestionsRow) {
+        suggestionsRow.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      } else {
+        container.scrollTop = container.scrollHeight;
+      }
+    }, 150);
   },
 
   showTyping(show) {
@@ -573,7 +596,9 @@ const AuraUI = {
         indicator.innerHTML = `<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>`;
       }
       container.appendChild(indicator);
-      container.scrollTop = container.scrollHeight;
+      setTimeout(() => {
+        container.scrollTop = container.scrollHeight;
+      }, 50);
     } else if (!show && existing) { existing.remove(); }
   },
 

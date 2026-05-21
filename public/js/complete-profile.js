@@ -124,10 +124,7 @@ function showMsg(type, html) {
 auth.onAuthStateChanged(async user => {
   if (!user) { window.location.href = 'login.html'; return; }
   
-  if (user.email && !user.emailVerified) {
-     window.location.href = 'verify-email.html';
-     return;
-  } else if (!user.email && !user.phoneNumber) {
+  if (!user.email && !user.phoneNumber) {
     window.location.href = 'login.html';
     return;
   }

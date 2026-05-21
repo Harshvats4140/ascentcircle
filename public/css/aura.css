@@ -404,7 +404,7 @@
 /* Messages Area */
 .widget-messages {
   flex: 1;
-  padding: 20px;
+  padding: 20px 20px 60px; /* Increased bottom padding for suggestions visibility */
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -430,6 +430,60 @@
 @keyframes msgPopUp {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.w-msg-row {
+  display: flex;
+  gap: 12px;
+  max-width: 90%;
+  animation: msgPopUp 0.3s ease-out;
+}
+
+.w-msg-row.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.w-msg-row.bot {
+  align-self: flex-start;
+}
+
+.w-msg-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,0.1);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.w-msg-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.w-msg-av.bot-av { border-color: #ffb400; }
+.w-msg-av.user-av { border-color: #1a5fa8; }
+
+.w-bubble {
+  padding: 10px 15px;
+  border-radius: 15px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  background: var(--aura-bot-msg);
+  color: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.w-msg-row.user .w-bubble {
+  background: var(--aura-user-msg);
+  border-bottom-right-radius: 4px;
+}
+
+.w-msg-row.bot .w-bubble {
+  border-bottom-left-radius: 4px;
 }
 
 .msg.bot {
@@ -470,7 +524,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
+  margin-bottom: 20px;
+  width: 100%;
+  justify-content: flex-start;
+  animation: fadeIn 0.4s ease-out;
 }
 
 .suggestion-chip {
@@ -489,6 +547,8 @@
   box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
   margin: 4px 2px !important;
   outline: none !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
 }
 
 .suggestion-chip:hover {
@@ -900,3 +960,142 @@
         height: 36px !important;
       }
     }
+/* ── WIDGET MOBILE OPTIMIZATION ── */
+@media screen and (max-width: 480px) {
+  /* GLOBAL SCROLLBAR HIDE FOR MOBILE */
+  #aura-widget.open,
+  .widget-messages,
+  .suggestions-row,
+  .chat-messages,
+  .chat-container {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  #aura-widget.open::-webkit-scrollbar,
+  .widget-messages::-webkit-scrollbar,
+  .suggestions-row::-webkit-scrollbar,
+  .chat-messages::-webkit-scrollbar,
+  .chat-container::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* FULL-SCREEN MOBILE IMMERSIVE MODE */
+  #aura-widget.open {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    z-index: 20000 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .widget-messages {
+    padding: 15px 15px 120px !important; /* Spacious room for wrapped chips */
+    overflow-y: auto !important;
+  }
+
+  .widget-header {
+    border-radius: 0 !important;
+    padding: 20px 15px !important;
+    height: 75px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Hide FAB container entirely when full-screen is open */
+  .aura-fab-container:has(#aura-fab.active),
+  .aura-fab-container.active-mode {
+    display: none !important;
+  }
+
+  #aura-fab.active {
+    display: none !important;
+  }
+
+  .w-bubble {
+    font-size: 0.95rem !important;
+    padding: 14px 20px !important;
+    max-width: 90% !important;
+    margin-bottom: 15px !important;
+    line-height: 1.6 !important;
+    border-radius: 20px !important;
+  }
+
+  /* VERTICAL STACKING - REMOVE SCROLL */
+  /* FIXED BOTTOM NAVIGATION - FILL VACANT SPACE */
+  /* INLINE FLOW - MOVE AS PER CURSOR */
+  /* FIXED PREMIUM NAVIGATION - ELIMINATE SCROLLING */
+  .suggestions-row {
+    display: none !important; /* Hide old suggestions to prevent clutter */
+  }
+
+  .suggestions-row:last-of-type {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 15px 20px 25px !important;
+    position: fixed !important;
+    bottom: 105px !important; /* Pinned above "Ask me anything" */
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    background: linear-gradient(to top, #081a30 95%, transparent) !important;
+    z-index: 10000 !important;
+    border: none !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .widget-messages {
+    padding: 15px 15px 320px !important; /* Heavy padding to clear fixed menu */
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    scrollbar-width: none !important;
+  }
+
+  .widget-messages::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Large Accessible Full-Width Buttons */
+  .suggestion-chip {
+    width: 100% !important;
+    padding: 14px 20px !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important; /* More modern menu look */
+    background: linear-gradient(135deg, var(--aura-primary), #1a5fa8) !important;
+    color: white !important;
+    border: 1px solid var(--gold) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important;
+    justify-content: flex-start !important;
+    white-space: normal !important; /* Allow text wrap if very long */
+    margin: 0 !important;
+  }
+
+  .suggestion-chip i {
+    font-size: 1.1rem !important;
+    margin-right: 12px !important;
+    color: var(--gold) !important;
+  }
+
+  .suggestion-chip i {
+    font-size: 1rem !important;
+    margin-right: 8px !important;
+  }
+
+  /* Optimized Header Buttons for Full Screen */
+  .wh-btn {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 1.3rem !important;
+    opacity: 1 !important;
+  }
+}

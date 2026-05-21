@@ -35,8 +35,7 @@ firebase.auth().onAuthStateChanged(async u => {
     : '<a href="login.html"><i class="fas fa-sign-in-alt"></i> Login</a>';
     
   if (u) {
-    const isPhoneAccount = !!u.phoneNumber;
-    if (!isPhoneAccount && !u.emailVerified) {
+    if (!u.emailVerified) {
       await firebase.auth().signOut();
       window.location.href = 'login.html';
     }

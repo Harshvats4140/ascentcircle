@@ -241,7 +241,19 @@
     auth.onAuthStateChanged(user => {
       if (!user) { window.location.href = 'login.html'; return; }
       if (user.emailVerified) { window.location.href = 'index.html'; return; }
-      emailEl.textContent = user.email;
+      
+      if (!user.email) {
+        emailEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> No email added yet';
+        document.querySelector('p').textContent = "Your account is currently linked via phone. To access the platform, you must add and verify an email address.";
+        resendBtn.style.display = 'none';
+        const addBtn = document.createElement('button');
+        addBtn.className = 'btn btn-primary';
+        addBtn.innerHTML = '<i class="fas fa-user-edit"></i> Add Email in Profile';
+        addBtn.onclick = () => window.location.href = 'complete-profile.html';
+        resendBtn.parentNode.insertBefore(addBtn, resendBtn);
+      } else {
+        emailEl.textContent = user.email;
+      }
     });
 
     // AUTOMATION: Poll for verification status every 4 seconds

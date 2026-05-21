@@ -262,8 +262,10 @@ $('annPreviewModal').addEventListener('click', e => { if (e.target === $('annPre
 ═══════════════════════════════════════════ */
 auth.onAuthStateChanged(async user => {
   if (!user) { window.location.href = 'login.html'; return; }
-  const isPhoneAccount = user.email && user.email.endsWith('@phoneuser.ascentcircle');
-  if (!isPhoneAccount && !user.emailVerified) { window.location.href = 'verify-email.html'; return; }
+  if (!user.emailVerified) { window.location.href = 'verify-email.html'; return; }
+  
+  // 🛡️ Force token refresh to ensure Firestore rules see the latest claims (like emailVerified)
+  try { await user.getIdToken(true); } catch (e) { console.error("Token refresh failed:", e); }
   try {
     const uDoc = await db.collection('users').doc(user.uid).get();
     if (!uDoc.exists) { window.location.href = 'complete-profile.html'; return; }
@@ -768,6 +770,7 @@ function loadPendingEvents() {
                 Proposed by <strong>${esc(ev.proposedBy || 'Team Member')}</strong> · 
                 <i class="fas fa-calendar-alt"></i> ${esc(dateTxt)} · 
                 <i class="fas fa-map-marker-alt"></i> ${esc(ev.venue || 'TBD')}
+                ${ev.partner ? ` · <i class="fas fa-handshake"></i> ${esc(ev.partner)}` : ''}
               </div>
               <div class="meta" style="margin-top: 0.5rem; opacity: 0.8; line-height:1.5;">
                 ${esc((ev.desc || '').substring(0, 140))}${ev.desc?.length > 140 ? '...' : ''}
@@ -849,8 +852,8 @@ function loadEvents() {
 function renderEventsGrid() {
   const grid = $('eventsAdminGrid'); if (!grid) return;
   if (!allEventsCache.length) { grid.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem 0;">No events yet.</p>'; return; }
-  const sColor = { upcoming: 'var(--green)', live: 'var(--red)', completed: 'var(--muted)' };
-  const sLabel = { upcoming: '● Upcoming', live: '🔴 Live', completed: '✓ Completed' };
+  const sColor = { upcoming: '#16a96b', live: '#e84040', completed: 'var(--muted)' };
+  const sLabel = { upcoming: 'Upcoming', live: 'Live Now', completed: 'Completed' };
   grid.innerHTML = allEventsCache.map(ev => {
     const s = deriveStatus(ev);
     const tags = (ev.tags || []).map(t => `<span class="badge badge-blue" style="font-size:.65rem;">${esc(t)}</span>`).join(' ');
@@ -861,18 +864,21 @@ function renderEventsGrid() {
     return `<div class="event-admin-card">
       <div class="event-admin-img-wrap">${imgHTML}</div>
       <div class="event-admin-body">
+        <div style="margin-bottom: 0.8rem;">
+          <span class="badge" style="background:${sColor[s] || 'var(--muted)'}; color:#fff; font-size:0.65rem; padding: 0.2rem 0.8rem;">${sLabel[s] || s}</span>
+          ${ev.featured ? '<span class="badge badge-gold" style="font-size:.65rem;margin-left:.3rem;">★ Featured</span>' : ''}
+        </div>
         <div class="event-admin-title">${esc(ev.title || '—')}</div>
-        <div class="event-admin-meta"><span style="color:${sColor[s] || 'var(--muted)'};font-weight:700;">${sLabel[s] || s}</span>${ev.featured ? '<span class="badge badge-gold" style="font-size:.62rem;margin-left:.3rem;">★ Featured</span>' : ''}</div>
-        <div class="event-admin-meta"><i class="fas fa-calendar" style="color:var(--blue-light);font-size:.7rem;margin-right:.3rem;"></i>${esc(ev.dateText || ev.startDate || 'No date')}</div>
-        ${ev.location ? `<div class="event-admin-meta"><i class="fas fa-map-marker-alt" style="color:var(--blue-light);font-size:.7rem;margin-right:.3rem;"></i>${esc(ev.location)}</div>` : ''}
-        ${ev.partner ? `<div class="event-admin-meta"><i class="fas fa-handshake" style="color:var(--blue-light);font-size:.7rem;margin-right:.3rem;"></i>${esc(ev.partner)}</div>` : ''}
-        ${ev.prize ? `<div class="event-admin-meta"><i class="fas fa-trophy" style="color:var(--gold);font-size:.7rem;margin-right:.3rem;"></i>${esc(ev.prize)}</div>` : ''}
-        ${tags ? `<div style="margin-top:.45rem;">${tags}</div>` : ''}
-        <div class="event-admin-meta" style="margin-top:.4rem;font-size:.68rem;opacity:.6;">ID: ${esc(ev.id)}</div>
+        <div class="event-admin-meta"><i class="fas fa-calendar-alt"></i> ${esc(ev.dateText || ev.startDate || 'No date')}</div>
+        ${ev.location ? `<div class="event-admin-meta"><i class="fas fa-map-marker-alt"></i> ${esc(ev.location)}</div>` : ''}
+        ${ev.partner ? `<div class="event-admin-meta"><i class="fas fa-handshake"></i> ${esc(ev.partner)}</div>` : ''}
+        ${ev.prize ? `<div class="event-admin-meta" style="color:var(--gold)"><i class="fas fa-trophy"></i> ${esc(ev.prize)}</div>` : ''}
+        ${tags ? `<div style="margin-top:1rem; display:flex; flex-wrap:wrap; gap:0.4rem;">${tags}</div>` : ''}
+        <div class="event-admin-meta" style="margin-top:auto; padding-top:1rem; font-size:.65rem; opacity:.5; font-family:monospace;">ID: ${esc(ev.id)}</div>
       </div>
-      <div class="event-admin-actions" style="padding: 1rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 0.6rem; justify-content: flex-end;">
-        <button class="action-btn view edit-event-btn" data-id="${ev.id}" title="Edit Event"><i class="fas fa-edit"></i></button>
-        <button class="action-btn delete del-event-btn" data-id="${ev.id}" title="Delete Event"><i class="fas fa-trash"></i></button>
+      <div class="event-admin-actions">
+        <button class="action-btn view edit-event-btn" data-id="${ev.id}" title="Edit Event"><i class="fas fa-edit"></i> Edit</button>
+        <button class="action-btn delete del-event-btn" data-id="${ev.id}" title="Delete Event"><i class="fas fa-trash"></i> Delete</button>
       </div>
     </div>`;
   }).join('');
@@ -1350,14 +1356,7 @@ document.getElementById('mainContent').addEventListener('click', async e => {
       await db.collection('events').add(eventData);
       await db.collection('event-proposals').doc(id).delete();
 
-      // Notify proposer
-      if (p.proposedById) {
-        await db.collection('notifications').add({
-          to: p.proposedById,
-          message: `Your event proposal "${p.title}" has been approved!`,
-          timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }
+      await db.collection('event-proposals').doc(id).delete();
 
       toast('Event published!', 'ok');
       await audit('Approve Event Proposal', p.title);
@@ -1376,14 +1375,6 @@ document.getElementById('mainContent').addEventListener('click', async e => {
       const snap = await db.collection('event-proposals').doc(id).get();
       const p = snap.data();
       await db.collection('event-proposals').doc(id).delete();
-
-      if (p && p.proposedById) {
-        await db.collection('notifications').add({
-          to: p.proposedById,
-          message: `Your event proposal "${p.title}" was not approved at this time.`,
-          timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }
 
       toast('Proposal rejected', 'ok');
       await audit('Reject Event Proposal', p ? p.title : id);

@@ -1406,11 +1406,11 @@
       overflow: hidden;
     }
 
-    .detail-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .detail-img-wrap img { 
+      width: 100%; 
+      height: 100%; 
+      object-fit: contain; 
+      display: block; 
     }
 
     .detail-fallback {
@@ -1700,33 +1700,43 @@
 
     .event-admin-card {
       background: var(--card);
-      border-radius: 16px;
+      border-radius: 24px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform .2s, box-shadow .2s;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      position: relative;
     }
 
     .event-admin-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--blue-light);
     }
 
     /* Event card image */
     .event-admin-img-wrap {
       width: 100%;
-      height: 148px;
+      aspect-ratio: 4 / 3;
       position: relative;
       overflow: hidden;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .event-admin-img-wrap img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .event-admin-card:hover .event-admin-img-wrap img {
+      transform: scale(1.15);
     }
 
     .event-admin-img-placeholder {
@@ -1766,42 +1776,29 @@
       padding: 0 .75rem;
     }
 
-    /* Fallback color variants by category */
-    .fallback-hackathon::before {
-      background: linear-gradient(135deg, #0b2240, #7c3aed) !important;
-    }
-
-    .fallback-workshop::before {
-      background: linear-gradient(135deg, #0b2240, #16a96b) !important;
-    }
-
-    .fallback-webinar::before {
-      background: linear-gradient(135deg, #123460, #2d8dd9) !important;
-    }
-
-    .fallback-competition::before {
-      background: linear-gradient(135deg, #0b2240, #f5a623 160%) !important;
-    }
-
-    .fallback-seminar::before {
-      background: linear-gradient(135deg, #0b2240, #f59623) !important;
-    }
-
-    .fallback-collab::before {
-      background: linear-gradient(135deg, #0b2240, #e84040) !important;
-    }
+    /* Fallback color variants by category with premium gradients */
+    .fallback-hackathon::before  { background: radial-gradient(circle at top left, #4f46e5, #0b2240) !important; }
+    .fallback-workshop::before   { background: radial-gradient(circle at top left, #059669, #0b2240) !important; }
+    .fallback-webinar::before    { background: radial-gradient(circle at top left, #2563eb, #123460) !important; }
+    .fallback-competition::before{ background: radial-gradient(circle at top left, #ca8a04, #0b2240) !important; }
+    .fallback-seminar::before    { background: radial-gradient(circle at top left, #d97706, #123460) !important; }
+    .fallback-collab::before     { background: radial-gradient(circle at top left, #dc2626, #0b2240) !important; }
 
     .event-admin-body {
-      padding: .95rem 1.05rem;
+      padding: 1.5rem;
       flex: 1;
+      display: flex;
+      flex-direction: column;
     }
 
     .event-admin-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: .95rem;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 1.15rem;
       color: var(--navy);
-      margin-bottom: .3rem;
+      margin-bottom: 0.8rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
     }
 
     [data-theme="dark"] .event-admin-title {
@@ -1809,21 +1806,29 @@
     }
 
     .event-admin-meta {
-      font-size: .75rem;
+      font-size: 0.85rem;
       color: var(--muted);
-      margin-top: .2rem;
+      margin-top: 0.4rem;
       display: flex;
       align-items: center;
-      gap: .4rem;
+      gap: 0.6rem;
+      font-weight: 500;
+    }
+
+    .event-admin-meta i {
+      width: 16px;
+      color: var(--blue-light);
+      font-size: 0.9rem;
+      opacity: 0.8;
     }
 
     .event-admin-actions {
-      padding: .7rem 1.05rem;
+      padding: 1.2rem 1.5rem;
       border-top: 1px solid var(--border);
       background: var(--bg2);
       display: flex;
-      gap: .4rem;
-      flex-wrap: wrap;
+      gap: 0.8rem;
+      justify-content: flex-end;
     }
 
     /* Image map info box */
@@ -2228,22 +2233,22 @@
     /* ─── MODALS ─── */
     .modal {
       position: fixed; inset: 0; z-index: 9999;
-      background: rgba(7, 22, 42, 0.7);
+      background: rgba(7, 22, 42, 0.4);
       backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center;
-      padding: 1.5rem; animation: fadeIn 0.3s ease;
+      display: none; align-items: center; justify-content: flex-end;
+      padding: 0; animation: fadeIn 0.3s ease;
     }
     .modal.open { display: flex; }
     .modal-box {
-      background: #0f1e30;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 20px;
+      background: var(--card);
+      border-left: 1px solid var(--border);
       width: 100%; max-width: 600px;
-      max-height: 90vh; overflow-y: auto;
-      box-shadow: 0 25px 70px rgba(0,0,0,0.5);
-      animation: modalSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      height: 100%; overflow-y: auto;
+      box-shadow: -20px 0 60px rgba(0,0,0,0.3);
+      animation: adminDrawerIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes modalSlide { from{transform:translateY(30px); opacity:0} to{transform:translateY(0); opacity:1} }
+    @keyframes adminDrawerIn { from{transform:translateX(100%)} to{transform:translateX(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
     
     .modal-header { padding: 1.5rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between; }
     .modal-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--gold); }

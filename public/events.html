@@ -59,6 +59,9 @@
 
   <!-- HERO -->
   <header class="hero">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-orb orb-3"></div>
     <span class="hero-badge"><i class="fas fa-calendar-star"></i> Events & Partnerships</span>
     <h1 class="hero-title">Events & <em>Collaborations</em></h1>
     <p class="hero-sub">Hackathons, workshops, webinars and partnerships powering the next generation of innovators.</p>
@@ -76,9 +79,6 @@
         <div class="hero-stat-lbl">Completed</div>
       </div>
     </div>
-    <button class="btn-suggest" id="openSuggestModal">
-      <i class="fas fa-lightbulb"></i> Suggest an Event
-    </button>
   </header>
 
   <!-- TRUST BAR (Partners & Sponsors) -->
@@ -90,81 +90,122 @@
       <div class="partners-marquee-container">
         <div class="partners-marquee">
           <!-- Group 1 -->
-          <div class="partner-item"><img src="assets/images/partner/compilecafe.jpg" alt="Compile Cafe"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/dna.jpeg" alt="DNA Coders"></div>
-          <div class="partner-item"><img src="assets/images/partner/eventdevx.png" alt="EventDevx"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/ignitex.png" alt="IgniteX"></div>
-          <div class="partner-item"><img src="assets/images/partner/kailashian.JPG" alt="Kailashians"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/nova.png" alt="Nova Sphere"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/techtofun.png" alt="Tech To Fun"></div>
-          <div class="partner-item"><img src="assets/images/partner/truescholar.jpg" alt="TruScholar"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/apexcircle.jpg" alt="Apex Circle"></div>
-          <div class="partner-item"><img src="assets/images/partner/d4.webp" alt="D4"></div>
-          <div class="partner-item"><img src="assets/images/partner/doradao.jpg" alt="DoraDAO"></div>
-          <div class="partner-item"><img src="assets/images/partner/gdgjalandhar.jpg" alt="GDG Jalandhar"></div>
-          <div class="partner-item"><img src="assets/images/partner/genesis.jpg" alt="Genesis"></div>
-          <div class="partner-item"><img src="assets/images/partner/innovxus.png" alt="InnovXus"></div>
-          <div class="partner-item"><img src="assets/images/partner/mlchandigarh.jpg" alt="ML Chandigarh"></div>
-          <div class="partner-item"><img src="assets/images/partner/namespace.jpg" alt="Namespace"></div>
-          <div class="partner-item"><img src="assets/images/partner/nerdsroom.jpg" alt="Nerds Room"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/resourcio.jpg" alt="Resourcio"></div>
-          <div class="partner-item"><img src="assets/images/partner/tamboobaba.jpg" alt="Tamboo Baba"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/techhelp4u.jpg" alt="TechHelp4U"></div>
-          <div class="partner-item"><img src="assets/images/partner/techmaster.jpg" alt="TechMaster"></div>
+          <div class="partner-item"><img src="assets/images/partner/compilecafe.jpg" alt="Compile Cafe"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/dna.jpeg" alt="DNA Coders"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/eventdevx.png" alt="EventDevx"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/ignitex.png" alt="IgniteX"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/kailashian.JPG" alt="Kailashians"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/nova.png" alt="Nova Sphere"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techtofun.png" alt="Tech To Fun"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/truescholar.jpg" alt="TruScholar"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/apexcircle.jpg" alt="Apex Circle"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/d4.webp" alt="D4"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/doradao.jpg" alt="DoraDAO"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/gdgjalandhar.jpg" alt="GDG Jalandhar"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/genesis.jpg" alt="Genesis"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/innovxus.png" alt="InnovXus"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/mlchandigarh.jpg" alt="ML Chandigarh"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/namespace.jpg" alt="Namespace"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/nerdsroom.jpg" alt="Nerds Room"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/resourcio.jpg" alt="Resourcio"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/tamboobaba.jpg" alt="Tamboo Baba"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techhelp4u.jpg" alt="TechHelp4U"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/techmaster.jpg" alt="TechMaster"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
           <div class="partner-item"><img src="assets/images/partner/technicalcommunityuniverse.jpg"
-              alt="Technical Community Universe"></div>
-          <div class="partner-item"><img src="assets/images/partner/techtatva.svg" alt="TechTatva"></div>
-          <div class="partner-item"><img src="assets/images/partner/techxninjas.jpg" alt="TechX Ninjas"></div>
-          <div class="partner-item"><img src="assets/images/partner/uniques" alt="Uniques"></div>
-          <div class="partner-item"><img src="assets/images/partner/venturenest.jpg" alt="VentureNest"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/xair.png" alt="XAir"></div>
+              alt="Technical Community Universe" onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/techtatva.svg" alt="TechTatva"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/techxninjas.jpg" alt="TechX Ninjas"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/uniques.png" alt="Uniques"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/venturenest.png" alt="VentureNest"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/xair.png" alt="XAir"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
           <!-- Duplicated for seamless loop -->
-          <div class="partner-item"><img src="assets/images/partner/compilecafe.jpg" alt="Compile Cafe"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/dna.jpeg" alt="DNA Coders"></div>
-          <div class="partner-item"><img src="assets/images/partner/eventdevx.png" alt="EventDevx"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/ignitex.png" alt="IgniteX"></div>
-          <div class="partner-item"><img src="assets/images/partner/kailashian.JPG" alt="Kailashians"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/nova.png" alt="Nova Sphere"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/techtofun.png" alt="Tech To Fun"></div>
-          <div class="partner-item"><img src="assets/images/partner/truescholar.jpg" alt="TruScholar"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/apexcircle.jpg" alt="Apex Circle"></div>
-          <div class="partner-item"><img src="assets/images/partner/d4.webp" alt="D4"></div>
-          <div class="partner-item"><img src="assets/images/partner/doradao.jpg" alt="DoraDAO"></div>
-          <div class="partner-item"><img src="assets/images/partner/gdgjalandhar.jpg" alt="GDG Jalandhar"></div>
-          <div class="partner-item"><img src="assets/images/partner/genesis.jpg" alt="Genesis"></div>
-          <div class="partner-item"><img src="assets/images/partner/innovxus.png" alt="InnovXus"></div>
-          <div class="partner-item"><img src="assets/images/partner/mlchandigarh.jpg" alt="ML Chandigarh"></div>
-          <div class="partner-item"><img src="assets/images/partner/namespace.jpg" alt="Namespace"></div>
-          <div class="partner-item"><img src="assets/images/partner/nerdsroom.jpg" alt="Nerds Room"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/resourcio.jpg" alt="Resourcio"></div>
-          <div class="partner-item"><img src="assets/images/partner/tamboobaba.jpg" alt="Tamboo Baba"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/techhelp4u.jpg" alt="TechHelp4U"></div>
-          <div class="partner-item"><img src="assets/images/partner/techmaster.jpg" alt="TechMaster"></div>
+          <div class="partner-item"><img src="assets/images/partner/compilecafe.jpg" alt="Compile Cafe"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/dna.jpeg" alt="DNA Coders"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/eventdevx.png" alt="EventDevx"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/ignitex.png" alt="IgniteX"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/kailashian.JPG" alt="Kailashians"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/nova.png" alt="Nova Sphere"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techtofun.png" alt="Tech To Fun"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/truescholar.jpg" alt="TruScholar"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/apexcircle.jpg" alt="Apex Circle"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/d4.webp" alt="D4"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/doradao.jpg" alt="DoraDAO"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/gdgjalandhar.jpg" alt="GDG Jalandhar"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/genesis.jpg" alt="Genesis"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/innovxus.png" alt="InnovXus"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/mlchandigarh.jpg" alt="ML Chandigarh"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/namespace.jpg" alt="Namespace"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/nerdsroom.jpg" alt="Nerds Room"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/resourcio.jpg" alt="Resourcio"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/tamboobaba.jpg" alt="Tamboo Baba"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/techhelp4u.jpg" alt="TechHelp4U"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/techmaster.jpg" alt="TechMaster"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
           <div class="partner-item"><img src="assets/images/partner/technicalcommunityuniverse.jpg"
-              alt="Technical Community Universe"></div>
-          <div class="partner-item"><img src="assets/images/partner/techtatva.svg" alt="TechTatva"></div>
-          <div class="partner-item"><img src="assets/images/partner/techxninjas.jpg" alt="TechX Ninjas"></div>
-          <div class="partner-item"><img src="assets/images/partner/uniques.jpg" alt="Uniques"></div>
-          <div class="partner-item"><img src="assets/images/partner/venturenest.jpg" alt="VentureNest"></div>
-          <div class="partner-item dark-logo"><img src="assets/images/partner/xair.png" alt="XAir"></div>
+              alt="Technical Community Universe" onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/techtatva.svg" alt="TechTatva"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/techxninjas.jpg" alt="TechX Ninjas"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/uniques.png" alt="Uniques"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item"><img src="assets/images/partner/venturenest.png" alt="VentureNest"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
+          <div class="partner-item dark-logo"><img src="assets/images/partner/xair.png" alt="XAir"
+              onerror="this.src='assets/images/ascentcirclelogo.png'"></div>
         </div>
 
       </div>
     </div>
   </section>
 
-  <!-- SUGGEST EVENT MODAL -->
-  <div class="sug-overlay" id="suggestModal">
-    <div class="sug-box">
-      <div class="sug-header">
-        <h2><i class="fas fa-lightbulb" style="margin-right:.5rem;opacity:.8;"></i> Suggest an Event</h2>
-        <button class="sug-close" id="closeSuggestModal"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="sug-body" id="sugBody">
-        <div style="text-align:center;padding:2rem;color:var(--muted);"><i class="fas fa-spinner"></i> Loading…</div>
-      </div>
-    </div>
-  </div>
+
 
   <!-- EVENT DETAIL MODAL (PREVIEW) -->
   <div class="detail-overlay" id="eventDetailModal">
@@ -315,8 +356,9 @@
       <i class="fas fa-calendar-alt"></i>
       <span>Events</span>
     </a>
-    <a href="chatbot.html">
-      <i class="fas fa-robot"></i>
+    <a href="chatbot.html" id="mobileAuraLink">
+      <img src="assets/images/male-avatar.png" alt="Aura"
+        style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; margin-bottom: 3px; display: inline-block; border: 1.5px solid var(--gold);">
       <span>Aura</span>
     </a>
     <a href="team.html">

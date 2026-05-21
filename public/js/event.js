@@ -31,7 +31,8 @@ const EVENT_IMAGES = {
   // Example:
   //   'google cloud study jam': 'assets/images/events/cloud-jam.jpg',
   //   'placement bootcamp':     'assets/images/events/placement.jpg',
- 'gvhh':  'assets/images/events/adobe.jpg'
+ 'Hidden Leaf Hackathon':  'assets/images/events/Hiddenleaf.jpg'
+ 
 };
 
 /* ════════════════════════════════════════════════════════
@@ -195,6 +196,7 @@ function buildCard(ev, idx = 0) {
 
   return `
     <div class="event-card${ev.featured?' is-featured':''}" style="animation:fadeUp .4s ease ${idx*.05}s both;" onclick="openDetail('${ev.id}')">
+      <div class="card-glare"></div>
       ${ev.featured ? '<div class="featured-pin"><i class="fas fa-star"></i> Featured</div>' : ''}
       <div class="event-img-wrap">
         ${buildImageHTML(ev)}
@@ -258,13 +260,26 @@ function updateStats() {
 
 /* ── Build category chips ── */
 function buildCatChips() {
-  const cats = new Set();
-  allEvents.forEach(e => (e.tags||(e.category?[e.category]:[])).forEach(t => t && cats.add(t)));
+  const cats = new Map();
+  allEvents.forEach(e => {
+    const tags = e.tags || (e.category ? [e.category] : []);
+    tags.forEach(t => {
+      if (!t) return;
+      const clean = t.trim();
+      if (!clean) return;
+      const lower = clean.toLowerCase();
+      // Capitalize first letter of each word beautifully
+      const formatted = clean.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+      cats.set(lower, formatted);
+    });
+  });
   if (!cats.size) return;
   const wrap = document.getElementById('catChips');
+  // Sort category chips alphabetically by display name
+  const sortedChips = [...cats.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   wrap.innerHTML = `<span class="filter-lbl">Category</span>
     <button class="fb active" data-fc="all">All</button>
-    ${[...cats].sort().map(c => `<button class="fb" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}`;
+    ${sortedChips.map(([lower, name]) => `<button class="fb" data-fc="${esc(lower)}">${esc(name)}</button>`).join('')}`;
   wrap.querySelectorAll('[data-fc]').forEach(btn => {
     btn.addEventListener('click', () => {
       wrap.querySelectorAll('[data-fc]').forEach(b => b.classList.remove('active'));
@@ -381,20 +396,71 @@ loadEvents();
 let currentSugUser = null;
 auth.onAuthStateChanged(u => { currentSugUser = u; });
 
-document.getElementById('openSuggestModal').addEventListener('click', () => {
-  renderSuggestForm();
-  document.getElementById('suggestModal').classList.add('open');
+const openSuggestBtn = document.getElementById('openSuggestModal');
+if (openSuggestBtn) {
+  openSuggestBtn.addEventListener('click', () => {
+    renderSuggestForm();
+    const sugModal = document.getElementById('suggestModal');
+    if (sugModal) sugModal.classList.add('open');
+  });
+}
+const closeSuggestBtn = document.getElementById('closeSuggestModal');
+if (closeSuggestBtn) {
+  closeSuggestBtn.addEventListener('click', () => {
+    const sugModal = document.getElementById('suggestModal');
+    if (sugModal) sugModal.classList.remove('open');
+  });
+}
+const sugModalEl = document.getElementById('suggestModal');
+if (sugModalEl) {
+  sugModalEl.addEventListener('click', e => {
+    if (e.target === sugModalEl)
+      sugModalEl.classList.remove('open');
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// 3D PARALLAX & TILT INTERACTION (PREMIUM CARD & PREVIEW)
+// ════════════════════════════════════════════════════════
+document.addEventListener('mousemove', e => {
+  const card = e.target.closest('.event-card');
+  if (!card) return;
+  
+  const rect = card.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const xc = rect.width / 2;
+  const yc = rect.height / 2;
+  const dx = x - xc;
+  const dy = y - yc;
+  
+  // Rotate max 8 degrees for a premium elegant tactile 3D movement
+  const rx = -(dy / yc) * 8;
+  const ry = (dx / xc) * 8;
+  
+  card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-8px) scale3d(1.02, 1.02, 1.02)`;
+  card.style.boxShadow = '0 25px 55px rgba(0, 0, 0, 0.45), 0 0 25px rgba(91, 168, 245, 0.25)';
+  
+  const glare = card.querySelector('.card-glare');
+  if (glare) {
+    const px = (x / rect.width) * 100;
+    const py = (y / rect.height) * 100;
+    glare.style.background = `radial-gradient(circle at ${px}% ${py}%, rgba(255, 255, 255, 0.16) 0%, transparent 65%)`;
+  }
 });
-document.getElementById('closeSuggestModal').addEventListener('click', () => {
-  document.getElementById('suggestModal').classList.remove('open');
-});
-document.getElementById('suggestModal').addEventListener('click', e => {
-  if (e.target === document.getElementById('suggestModal'))
-    document.getElementById('suggestModal').classList.remove('open');
-});
+
+document.addEventListener('mouseleave', e => {
+  const card = e.target.closest('.event-card');
+  if (!card) return;
+  card.style.transform = '';
+  card.style.boxShadow = '';
+  const glare = card.querySelector('.card-glare');
+  if (glare) glare.style.background = '';
+}, true);
 
 function renderSuggestForm() {
   const body = document.getElementById('sugBody');
+  if (!body) return;
   if (!currentSugUser) {
     body.innerHTML = `
       <div class="sug-login-note">

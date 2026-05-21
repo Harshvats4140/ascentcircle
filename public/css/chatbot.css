@@ -512,28 +512,31 @@
     }
 
     .msg-avatar {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
+      overflow: hidden;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.85rem;
-      font-weight: 800;
       box-shadow: var(--shadow-sm);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+    }
+
+    .msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .msg-avatar.bot-av {
-      background: linear-gradient(135deg, var(--gold), #ff8c00);
-      color: #fff;
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-color: var(--gold);
     }
 
     .msg-avatar.user-av {
-      background: linear-gradient(135deg, var(--blue), var(--navy-mid));
-      color: #fff;
-      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-color: var(--blue);
     }
 
     .msg-content {
@@ -1370,5 +1373,48 @@
         width: 34px;
         height: 34px;
         font-size: 0.8rem;
+      }
+    }
+
+
+    /* PREMIUM MOBILE CHATBOT UI - NO SCROLL, NO COMPACT LOOK */
+    @media (max-width: 480px) {
+      .suggestions-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 12px !important;
+        padding: 15px 5px !important;
+        width: 100% !important;
+        margin: 10px 0 20px !important;
+        border: none !important;
+      }
+
+      .suggestion-chip {
+        padding: 12px 22px !important;
+        font-size: 0.9rem !important;
+        font-weight: 700 !important;
+        border-radius: 50px !important;
+        background: linear-gradient(135deg, var(--blue), var(--navy)) !important;
+        color: white !important;
+        border: 1.5px solid var(--gold) !important;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3) !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        height: auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 4px !important;
+      }
+
+      .suggestion-chip i {
+        font-size: 1.1rem !important;
+        margin-right: 8px !important;
+        color: var(--gold) !important;
+      }
+
+      .chat-messages {
+        padding-bottom: 50px !important;
       }
     }

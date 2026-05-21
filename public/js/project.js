@@ -324,8 +324,7 @@ document.getElementById('logout-btn').addEventListener('click', e => {
 ════════════════════════════════════════ */
 auth.onAuthStateChanged(async user => {
   if (!user) { window.location.href = 'login.html'; return; }
-  const isPhoneAccount = user.email && user.email.endsWith('@phoneuser.ascentcircle');
-  if (!isPhoneAccount && !user.emailVerified) { auth.signOut().then(()=>window.location.href='login.html'); return; }
+  if (!user.emailVerified) { auth.signOut().then(()=>window.location.href='login.html'); return; }
   try {
     const uDoc = await db.collection('users').doc(user.uid).get();
     if (!uDoc.exists) { window.location.href = 'complete-profile.html'; return; }

@@ -32,7 +32,6 @@
             // 2. Verification Gate & Fresh State Check
             let currentUser = auth.currentUser;
             const isGoogleUser = currentUser.providerData.some(p => p.providerId === 'google.com');
-            const isPhoneAccount = currentUser.email && currentUser.email.endsWith('@phoneuser.ascentcircle');
             
             // For Google users, always reload once to ensure we have the latest verified status
             if (isGoogleUser && !currentUser.emailVerified) {
@@ -41,9 +40,9 @@
             }
 
             // Sync verification status to Firestore immediately if verified in Auth but not in DB
-            if (currentUser.emailVerified || isPhoneAccount || isGoogleUser) {
+            if (currentUser.emailVerified || isGoogleUser) {
                 // We treat Google users as verified for UX if Firebase is being slow
-                const verifiedStatus = (currentUser.emailVerified || isPhoneAccount || isGoogleUser);
+                const verifiedStatus = (currentUser.emailVerified || isGoogleUser);
                 
                 db.collection('users').doc(currentUser.uid).get().then(doc => {
                     if (doc.exists && doc.data().emailVerified !== true && verifiedStatus) {
@@ -61,7 +60,7 @@
                 }
             } else {
                 // Truly unverified and not a Google/Phone user
-                if (currentPage !== 'verify-email.html' && !publicPages.includes(currentPage)) {
+                if (currentPage !== 'verify-email.html' && currentPage !== 'complete-profile.html' && !publicPages.includes(currentPage)) {
                     window.location.href = 'verify-email.html';
                     return;
                 }

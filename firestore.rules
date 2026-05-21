@@ -37,14 +37,14 @@ service cloud.firestore {
     function isAdmin() {
       return hasRequiredProfile() && (
         isPlatformOwner() || 
-        getUserData().role in ['admin', 'Admin']
+        getUserData().role in ['admin', 'Admin', 'ADMIN']
       );
     }
 
     function isTeam() {
       return hasRequiredProfile() && (
         isPlatformOwner() || 
-        getUserData().role in ['admin', 'Admin', 'team', 'Team']
+        getUserData().role in ['admin', 'Admin', 'ADMIN', 'team', 'Team', 'TEAM']
       );
     }
 
@@ -97,7 +97,7 @@ service cloud.firestore {
     
     match /event-proposals/{id} {
       allow read: if isAdmin() || isTeam();
-      allow create: if isTeam() && isAppCheckVerified();
+      allow create: if isTeam();
       allow update, delete: if isAdmin() && isAppCheckVerified();
     }
 
@@ -165,7 +165,7 @@ service cloud.firestore {
     // 📜 AUDIT LOGS (Immutability)
     match /auditLogs/{id} {
       allow read: if isTeam();
-      allow create: if isSignedIn() && isAppCheckVerified();
+      allow create: if isSignedIn();
       allow update: if false; // Logs are immutable
       // Only Owners can delete audit logs
       allow delete: if isPlatformOwner() && isAppCheckVerified();
@@ -194,7 +194,8 @@ service cloud.firestore {
     // 🔔 NOTIFICATIONS
     match /notifications/{id} {
       allow read: if isSignedIn() && (resource.data.to == 'all' || resource.data.to == request.auth.uid);
-      allow write: if isAdmin() && isAppCheckVerified();
+      allow create: if isTeam();
+      allow update, delete: if isAdmin() && isAppCheckVerified();
     }
 
     // 📈 ANALYTICS
