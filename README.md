@@ -105,21 +105,21 @@ Local secrets are fully isolated from version control. Configure your variables 
 Create a `.env` file in the root workspace directory:
 ```env
 # --- Firebase Client Configuration ---
-FIREBASE_API_KEY="AIzaSyAiPw..."
-FIREBASE_AUTH_DOMAIN="ascentcircle.firebaseapp.com"
-FIREBASE_PROJECT_ID="ascentcircle"
-FIREBASE_STORAGE_BUCKET="ascentcircle.appspot.com"
-FIREBASE_MESSAGING_SENDER_ID="245447766367"
-FIREBASE_APP_ID="1:245447766367:web:230ff25e32df85e3..."
-FIREBASE_MEASUREMENT_ID="G-7PP9BYWZT3"
-GROQ_API_KEY="gsk_..."
+FIREBASE_API_KEY="YOUR_FIREBASE_API_KEY"
+FIREBASE_AUTH_DOMAIN="YOUR_PROJECT_ID.firebaseapp.com"
+FIREBASE_PROJECT_ID="YOUR_PROJECT_ID"
+FIREBASE_STORAGE_BUCKET="YOUR_PROJECT_ID.appspot.com"
+FIREBASE_MESSAGING_SENDER_ID="YOUR_MESSAGING_SENDER_ID"
+FIREBASE_APP_ID="YOUR_APP_ID"
+FIREBASE_MEASUREMENT_ID="YOUR_MEASUREMENT_ID"
+GROQ_API_KEY="YOUR_GROQ_API_KEY"
 ```
 
 #### Cloud Functions `.env` Configuration
 Create a `.env` file in the `functions/` directory:
 ```env
-PERSPECTIVE_API_KEY="AIzaSy..."
-OPENAI_API_KEY="sk-proj-..."
+PERSPECTIVE_API_KEY="YOUR_PERSPECTIVE_API_KEY"
+OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
 ```
 
 ### 4. Running the Development Servers
