@@ -67,7 +67,7 @@ graph TD
     A -->|Firebase Client SDK| C[Cloud Firestore]
     A -->|Firebase Client SDK| D[Cloud Storage]
     A -->|App Check: reCAPTCHA v3| E[Firebase App Check Security Layer]
-    C -->|Trigger: posts/{postId}| F[Firebase Cloud Functions]
+    C -->|"Trigger: posts/{postId}"| F[Firebase Cloud Functions]
     F -->|Moderate Content| C
     F -->|Admin SDK Actions| B
 ```
