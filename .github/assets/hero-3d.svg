@@ -1,0 +1,414 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 430" width="1200" height="430" role="img" aria-label="The Ascent Circle 3D Animated Hero Banner">
+  <defs>
+    <!-- Deep Space Cosmic Background -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06101f"/>
+      <stop offset="45%" stop-color="#0b2240"/>
+      <stop offset="100%" stop-color="#0d1b33"/>
+    </linearGradient>
+
+    <!-- Radial Nebula Glows -->
+    <radialGradient id="nebulaCenter" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#2d8dd9" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#1a5fa8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#06101f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebulaGold" cx="50%" cy="44%" r="22%">
+      <stop offset="0%" stop-color="#f5a623" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f5a623" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebulaViolet" cx="85%" cy="22%" r="32%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebulaEmerald" cx="15%" cy="78%" r="30%">
+      <stop offset="0%" stop-color="#2fd98a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#2fd98a" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 3D Isometric Crystal Gradients -->
+    <linearGradient id="crystalLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dbfff"/>
+      <stop offset="55%" stop-color="#2d8dd9"/>
+      <stop offset="100%" stop-color="#123460"/>
+    </linearGradient>
+    <linearGradient id="crystalRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd27d"/>
+      <stop offset="45%" stop-color="#f5a623"/>
+      <stop offset="100%" stop-color="#b4690e"/>
+    </linearGradient>
+    <linearGradient id="crystalBottomLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a5fa8"/>
+      <stop offset="100%" stop-color="#081a33"/>
+    </linearGradient>
+    <linearGradient id="crystalBottomRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#3b1d7a"/>
+    </linearGradient>
+
+    <!-- 3D Pedestal Gradients -->
+    <linearGradient id="pedestalTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#204a7d" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0e2647" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="pedestalLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#123460"/>
+      <stop offset="100%" stop-color="#07162b"/>
+    </linearGradient>
+    <linearGradient id="pedestalRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1b467a"/>
+      <stop offset="100%" stop-color="#091d38"/>
+    </linearGradient>
+
+    <!-- Glassmorphic Floating 3D Card -->
+    <linearGradient id="glassCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c3b66" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0c1c34" stop-opacity="0.86"/>
+    </linearGradient>
+    <linearGradient id="glassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dbfff" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#f5a623" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.55"/>
+    </linearGradient>
+
+    <!-- Title Gradient -->
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#bfe2ff"/>
+      <stop offset="68%" stop-color="#ffd580"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+
+    <!-- Orbit Ring Gradients -->
+    <linearGradient id="ringBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5ba8f5" stop-opacity="0.1"/>
+      <stop offset="45%" stop-color="#7dbfff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#2fd98a" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="ringGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f5a623" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#ffd580" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Floor Grid Fade -->
+    <linearGradient id="gridFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5ba8f5" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#5ba8f5" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#5ba8f5" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <!-- Glow Filters -->
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="strongGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="frameClip">
+      <rect x="0" y="0" width="1200" height="430" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .float-slow { animation: floatSlow 5.6s ease-in-out infinite; }
+    .float-med { animation: floatMed 4.4s ease-in-out infinite; }
+    .float-fast { animation: floatFast 3.8s ease-in-out infinite; }
+    .float-card-1 { animation: floatCard1 5.2s ease-in-out infinite; }
+    .float-card-2 { animation: floatCard2 6.0s ease-in-out infinite; }
+    .float-card-3 { animation: floatCard3 5.5s ease-in-out infinite; }
+    .float-card-4 { animation: floatCard4 6.4s ease-in-out infinite; }
+    .pulse-ring { animation: pulseRing 3.6s ease-in-out infinite; transform-origin: 600px 218px; }
+    .pulse-dot { animation: pulseDot 2.2s ease-in-out infinite; }
+    .twinkle-1 { animation: twinkle 3.2s ease-in-out infinite; }
+    .twinkle-2 { animation: twinkle 4.5s ease-in-out 1.1s infinite; }
+    .twinkle-3 { animation: twinkle 2.8s ease-in-out 0.6s infinite; }
+    .dash-flow { stroke-dasharray: 8 10; animation: dashFlow 2.6s linear infinite; }
+    .dash-flow-rev { stroke-dasharray: 6 12; animation: dashFlowRev 3.2s linear infinite; }
+    .grid-scroll { animation: gridScroll 7s linear infinite; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-13px); }
+    }
+    @keyframes floatMed {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes floatFast {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes floatCard1 {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(0px, -10px); }
+    }
+    @keyframes floatCard2 {
+      0%, 100% { transform: translate(0px, -4px); }
+      50% { transform: translate(0px, 8px); }
+    }
+    @keyframes floatCard3 {
+      0%, 100% { transform: translate(0px, 4px); }
+      50% { transform: translate(0px, -9px); }
+    }
+    @keyframes floatCard4 {
+      0%, 100% { transform: translate(0px, -2px); }
+      50% { transform: translate(0px, 9px); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.35; transform: scale(0.96); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.95; }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+    @keyframes dashFlowRev {
+      to { stroke-dashoffset: 36; }
+    }
+    @keyframes gridScroll {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(24px); }
+    }
+  </style>
+
+  <g clip-path="url(#frameClip)">
+    <!-- Base Cosmic Stage -->
+    <rect x="0" y="0" width="1200" height="430" fill="url(#bgGrad)"/>
+    <rect x="0" y="0" width="1200" height="430" fill="url(#nebulaCenter)"/>
+    <rect x="0" y="0" width="1200" height="430" fill="url(#nebulaGold)"/>
+    <rect x="0" y="0" width="1200" height="430" fill="url(#nebulaViolet)"/>
+    <rect x="0" y="0" width="1200" height="430" fill="url(#nebulaEmerald)"/>
+
+    <!-- 3D Perspective Floor Grid -->
+    <g stroke="url(#gridFade)" stroke-width="1" fill="none" opacity="0.65">
+      <!-- Radial perspective lines -->
+      <line x1="600" y1="225" x2="0" y2="430"/>
+      <line x1="600" y1="225" x2="140" y2="430"/>
+      <line x1="600" y1="225" x2="290" y2="430"/>
+      <line x1="600" y1="225" x2="445" y2="430"/>
+      <line x1="600" y1="225" x2="600" y2="430"/>
+      <line x1="600" y1="225" x2="755" y2="430"/>
+      <line x1="600" y1="225" x2="910" y2="430"/>
+      <line x1="600" y1="225" x2="1060" y2="430"/>
+      <line x1="600" y1="225" x2="1200" y2="430"/>
+      <!-- Horizontal receding depth lines -->
+      <g class="grid-scroll">
+        <line x1="60" y1="265" x2="1140" y2="265"/>
+        <line x1="30" y1="292" x2="1170" y2="292"/>
+        <line x1="0" y1="324" x2="1200" y2="324"/>
+        <line x1="0" y1="362" x2="1200" y2="362"/>
+        <line x1="0" y1="406" x2="1200" y2="406"/>
+      </g>
+    </g>
+
+    <!-- Twinkling Starfield -->
+    <g fill="#ffffff">
+      <circle cx="92" cy="54" r="1.6" class="twinkle-1"/>
+      <circle cx="176" cy="96" r="1.2" class="twinkle-2"/>
+      <circle cx="268" cy="40" r="1.8" class="twinkle-3"/>
+      <circle cx="385" cy="72" r="1.3" class="twinkle-1"/>
+      <circle cx="822" cy="58" r="1.7" class="twinkle-2"/>
+      <circle cx="932" cy="90" r="1.2" class="twinkle-3"/>
+      <circle cx="1048" cy="48" r="1.8" class="twinkle-1"/>
+      <circle cx="1128" cy="112" r="1.4" class="twinkle-2"/>
+      <circle cx="70" cy="212" r="1.3" class="twinkle-3"/>
+      <circle cx="1138" cy="240" r="1.6" class="twinkle-1"/>
+      <circle cx="482" cy="36" r="1.4" class="twinkle-2" fill="#ffd580"/>
+      <circle cx="728" cy="42" r="1.5" class="twinkle-3" fill="#7dbfff"/>
+    </g>
+
+    <!-- Energy Conduit Lines Connecting Side 3D Cards to Center Core -->
+    <g fill="none" stroke-width="1.6" opacity="0.55">
+      <path d="M 278 140 C 375 140, 420 190, 505 198" stroke="#5ba8f5" class="dash-flow"/>
+      <path d="M 288 278 C 385 278, 430 238, 505 225" stroke="#2fd98a" class="dash-flow-rev"/>
+      <path d="M 922 140 C 825 140, 780 190, 695 198" stroke="#f5a623" class="dash-flow"/>
+      <path d="M 912 278 C 815 278, 770 238, 695 225" stroke="#a78bfa" class="dash-flow-rev"/>
+    </g>
+
+    <!-- ═══ CENTERPIECE: 3D ISOMETRIC ASCENT ORBITAL CORE ═══ -->
+    <!-- Holographic Base Projection Shadow -->
+    <ellipse cx="600" cy="252" rx="132" ry="34" fill="#040b16" opacity="0.65"/>
+    <ellipse cx="600" cy="248" rx="110" ry="26" fill="none" stroke="#5ba8f5" stroke-width="1.5" opacity="0.55" class="pulse-ring"/>
+
+    <!-- 3D Isometric Hexagonal Pedestal -->
+    <g transform="translate(600, 232)">
+      <!-- Left face -->
+      <polygon points="-78,-8 0,24 0,42 -78,10" fill="url(#pedestalLeft)" stroke="#2d8dd9" stroke-opacity="0.35" stroke-width="1"/>
+      <!-- Right face -->
+      <polygon points="78,-8 0,24 0,42 78,10" fill="url(#pedestalRight)" stroke="#5ba8f5" stroke-opacity="0.45" stroke-width="1"/>
+      <!-- Top deck -->
+      <polygon points="0,-38 78,-8 0,24 -78,-8" fill="url(#pedestalTop)" stroke="#7dbfff" stroke-opacity="0.6" stroke-width="1.2"/>
+      <!-- Inner illuminated core ring -->
+      <ellipse cx="0" cy="-7" rx="44" ry="16" fill="#1a5fa8" fill-opacity="0.32" stroke="#ffd580" stroke-opacity="0.7" stroke-width="1.2"/>
+    </g>
+
+    <!-- Back half of 3D Tilted Orbital Rings -->
+    <g transform="translate(600, 152)" fill="none">
+      <g transform="rotate(-18)">
+        <ellipse cx="0" cy="0" rx="134" ry="38" stroke="url(#ringBlue)" stroke-width="2.2" opacity="0.75"/>
+        <ellipse cx="0" cy="0" rx="158" ry="46" stroke="#5ba8f5" stroke-width="1" stroke-dasharray="4 8" opacity="0.4"/>
+      </g>
+      <g transform="rotate(22)">
+        <ellipse cx="0" cy="0" rx="116" ry="32" stroke="url(#ringGold)" stroke-width="2" opacity="0.8"/>
+      </g>
+    </g>
+
+    <!-- Levitating 3D Octahedron / Ascent Crystal Spire -->
+    <g class="float-slow" filter="url(#softGlow)">
+      <g transform="translate(600, 146)">
+        <!-- Upper Left Facet -->
+        <polygon points="0,-78 -50,4 0,24" fill="url(#crystalLeft)" stroke="#bfe2ff" stroke-opacity="0.75" stroke-width="1"/>
+        <!-- Upper Right Facet (Golden Ascent Accent) -->
+        <polygon points="0,-78 50,4 0,24" fill="url(#crystalRight)" stroke="#ffe7b3" stroke-opacity="0.8" stroke-width="1"/>
+        <!-- Lower Left Facet -->
+        <polygon points="-50,4 0,24 0,72" fill="url(#crystalBottomLeft)" stroke="#5ba8f5" stroke-opacity="0.5" stroke-width="1"/>
+        <!-- Lower Right Facet -->
+        <polygon points="50,4 0,24 0,72" fill="url(#crystalBottomRight)" stroke="#c4b5fd" stroke-opacity="0.55" stroke-width="1"/>
+        <!-- Center Specular Ridge -->
+        <line x1="0" y1="-78" x2="0" y2="72" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5"/>
+        <!-- Inner Glowing Ascent Chevron -->
+        <polyline points="-18,0 0,-22 18,0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+        <polyline points="-11,12 0,-2 11,12" fill="none" stroke="#ffd580" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+      </g>
+    </g>
+
+    <!-- Animated Orbiting 3D Satellites along Elliptical Paths -->
+    <g transform="translate(600, 152)">
+      <!-- Satellite 1 (Blue Orbit) -->
+      <g transform="rotate(-18)">
+        <path id="orbitPath1" d="M -134,0 A 134,38 0 1,1 134,0 A 134,38 0 1,1 -134,0" fill="none"/>
+        <circle r="6" fill="#7dbfff" filter="url(#strongGlow)">
+          <animateMotion dur="6.5s" repeatCount="indefinite">
+            <mpath href="#orbitPath1" xlink:href="#orbitPath1"/>
+          </animateMotion>
+        </circle>
+        <circle r="4" fill="#2fd98a" filter="url(#softGlow)">
+          <animateMotion dur="6.5s" begin="-3.25s" repeatCount="indefinite">
+            <mpath href="#orbitPath1" xlink:href="#orbitPath1"/>
+          </animateMotion>
+        </circle>
+      </g>
+      <!-- Satellite 2 (Gold Orbit) -->
+      <g transform="rotate(22)">
+        <path id="orbitPath2" d="M 116,0 A 116,32 0 1,0 -116,0 A 116,32 0 1,0 116,0" fill="none"/>
+        <circle r="5.5" fill="#f5a623" filter="url(#strongGlow)">
+          <animateMotion dur="5.2s" repeatCount="indefinite">
+            <mpath href="#orbitPath2" xlink:href="#orbitPath2"/>
+          </animateMotion>
+        </circle>
+        <circle r="3.8" fill="#a78bfa" filter="url(#softGlow)">
+          <animateMotion dur="5.2s" begin="-2.6s" repeatCount="indefinite">
+            <mpath href="#orbitPath2" xlink:href="#orbitPath2"/>
+          </animateMotion>
+        </circle>
+      </g>
+    </g>
+
+    <!-- ═══ LEFT FLOATING 3D GLASS CARDS ═══ -->
+    <!-- Card 1: Top Left (Aura AI) -->
+    <g class="float-card-1">
+      <g transform="translate(52, 92)">
+        <!-- 3D Extruded Depth Edge -->
+        <rect x="6" y="8" width="226" height="84" rx="14" fill="#050d1a" opacity="0.72"/>
+        <rect x="0" y="0" width="226" height="84" rx="14" fill="url(#glassCard)" stroke="url(#glassBorder)" stroke-width="1.3"/>
+        <!-- Mini 3D Cube Icon -->
+        <g transform="translate(32, 42)">
+          <polygon points="0,-16 14,-8 0,0 -14,-8" fill="#ffd580"/>
+          <polygon points="-14,-8 0,0 0,16 -14,8" fill="#f5a623"/>
+          <polygon points="14,-8 0,0 0,16 14,8" fill="#b4690e"/>
+        </g>
+        <text x="60" y="34" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Aura AI Guide</text>
+        <text x="60" y="54" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#9bc2ea">Groq Llama 3.3 70B</text>
+        <circle cx="206" cy="22" r="4" fill="#2fd98a" class="pulse-dot"/>
+      </g>
+    </g>
+
+    <!-- Card 2: Bottom Left (Supabase Engine) -->
+    <g class="float-card-2">
+      <g transform="translate(64, 224)">
+        <rect x="6" y="8" width="226" height="84" rx="14" fill="#050d1a" opacity="0.72"/>
+        <rect x="0" y="0" width="226" height="84" rx="14" fill="url(#glassCard)" stroke="url(#glassBorder)" stroke-width="1.3"/>
+        <!-- Mini 3D Emerald Cube -->
+        <g transform="translate(32, 42)">
+          <polygon points="0,-16 14,-8 0,0 -14,-8" fill="#6ef0b4"/>
+          <polygon points="-14,-8 0,0 0,16 -14,8" fill="#16a96b"/>
+          <polygon points="14,-8 0,0 0,16 14,8" fill="#0d6942"/>
+        </g>
+        <text x="60" y="34" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Supabase Realtime</text>
+        <text x="60" y="54" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#9bc2ea">22 Postgres Tables • RLS</text>
+        <circle cx="206" cy="22" r="4" fill="#5ba8f5" class="pulse-dot"/>
+      </g>
+    </g>
+
+    <!-- ═══ RIGHT FLOATING 3D GLASS CARDS ═══ -->
+    <!-- Card 3: Top Right (Multi-Page Ecosystem) -->
+    <g class="float-card-3">
+      <g transform="translate(922, 92)">
+        <rect x="-6" y="8" width="226" height="84" rx="14" fill="#050d1a" opacity="0.72"/>
+        <rect x="0" y="0" width="226" height="84" rx="14" fill="url(#glassCard)" stroke="url(#glassBorder)" stroke-width="1.3"/>
+        <!-- Mini 3D Blue Cube -->
+        <g transform="translate(32, 42)">
+          <polygon points="0,-16 14,-8 0,0 -14,-8" fill="#9bd0ff"/>
+          <polygon points="-14,-8 0,0 0,16 -14,8" fill="#2d8dd9"/>
+          <polygon points="14,-8 0,0 0,16 14,8" fill="#123460"/>
+        </g>
+        <text x="60" y="34" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#ffffff">19+ Web Modules</text>
+        <text x="60" y="54" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#9bc2ea">Notes • Incubator • Forum</text>
+        <circle cx="206" cy="22" r="4" fill="#f5a623" class="pulse-dot"/>
+      </g>
+    </g>
+
+    <!-- Card 4: Bottom Right (Gamified XP) -->
+    <g class="float-card-4">
+      <g transform="translate(910, 224)">
+        <rect x="-6" y="8" width="226" height="84" rx="14" fill="#050d1a" opacity="0.72"/>
+        <rect x="0" y="0" width="226" height="84" rx="14" fill="url(#glassCard)" stroke="url(#glassBorder)" stroke-width="1.3"/>
+        <!-- Mini 3D Violet Cube -->
+        <g transform="translate(32, 42)">
+          <polygon points="0,-16 14,-8 0,0 -14,-8" fill="#d8ccff"/>
+          <polygon points="-14,-8 0,0 0,16 -14,8" fill="#7c3aed"/>
+          <polygon points="14,-8 0,0 0,16 14,8" fill="#421c8a"/>
+        </g>
+        <text x="60" y="34" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Wall of Fame &amp; XP</text>
+        <text x="60" y="54" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#9bc2ea">SGPA Tracker • PWA Ready</text>
+        <circle cx="206" cy="22" r="4" fill="#a78bfa" class="pulse-dot"/>
+      </g>
+    </g>
+
+    <!-- ═══ TOP LIVE PILL BADGE ═══ -->
+    <g transform="translate(432, 22)">
+      <rect x="0" y="0" width="336" height="28" rx="14" fill="#0e2444" fill-opacity="0.85" stroke="#5ba8f5" stroke-opacity="0.45" stroke-width="1"/>
+      <circle cx="20" cy="14" r="4.5" fill="#2fd98a" class="pulse-dot"/>
+      <text x="34" y="18.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#cfe6ff">STUDENT ECOSYSTEM • SUPABASE • GROQ AI</text>
+    </g>
+
+    <!-- ═══ TYPOGRAPHY OVERLAY (BOTTOM FOREGROUND) ═══ -->
+    <g text-anchor="middle">
+      <text x="600" y="338" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" letter-spacing="3.5" fill="url(#titleGrad)" filter="url(#softGlow)">THE ASCENT CIRCLE</text>
+      <text x="600" y="370" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="500" letter-spacing="1.1" fill="#a9c9ea">Where Learning Meets Doing — Academic Hub, Project Incubator &amp; Aura AI</text>
+
+      <!-- Subtle bottom accent bar -->
+      <rect x="470" y="392" width="260" height="3" rx="1.5" fill="url(#ringGold)" opacity="0.85"/>
+    </g>
+
+    <!-- Outer Luminous Border -->
+    <rect x="1" y="1" width="1198" height="428" rx="21" fill="none" stroke="url(#glassBorder)" stroke-width="1.5"/>
+  </g>
+</svg>

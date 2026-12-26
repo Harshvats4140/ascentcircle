@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="1200" height="370" role="img" aria-label="The Ascent Circle 3D Isometric Feature Modules">
+  <defs>
+    <linearGradient id="fBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071222"/>
+      <stop offset="50%" stop-color="#0b1f3a"/>
+      <stop offset="100%" stop-color="#0c192d"/>
+    </linearGradient>
+
+    <linearGradient id="cardSurface" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#173257" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0d1e36" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <linearGradient id="edgeBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2d8dd9"/>
+      <stop offset="100%" stop-color="#5ba8f5"/>
+    </linearGradient>
+    <linearGradient id="edgeGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e08e12"/>
+      <stop offset="100%" stop-color="#ffd27d"/>
+    </linearGradient>
+    <linearGradient id="edgeGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#128a56"/>
+      <stop offset="100%" stop-color="#2fd98a"/>
+    </linearGradient>
+    <linearGradient id="edgePurple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6d28d9"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="edgeCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="edgeCoral" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+
+    <filter id="fGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="fClip">
+      <rect x="0" y="0" width="1200" height="370" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .tile-1 { animation: levitate 4.8s ease-in-out infinite; }
+    .tile-2 { animation: levitate 5.4s ease-in-out 0.6s infinite; }
+    .tile-3 { animation: levitate 5.0s ease-in-out 1.2s infinite; }
+    .tile-4 { animation: levitate 5.6s ease-in-out 0.3s infinite; }
+    .tile-5 { animation: levitate 4.9s ease-in-out 0.9s infinite; }
+    .tile-6 { animation: levitate 5.3s ease-in-out 1.5s infinite; }
+    .trace { stroke-dasharray: 6 10; animation: traceMove 2.8s linear infinite; }
+
+    @keyframes levitate {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes traceMove {
+      to { stroke-dashoffset: -32; }
+    }
+  </style>
+
+  <g clip-path="url(#fClip)">
+    <rect width="1200" height="370" fill="url(#fBg)"/>
+
+    <!-- Background Circuit Traces Connecting the 6 3D Feature Modules -->
+    <g fill="none" stroke-width="1.5" opacity="0.35">
+      <line x1="395" y1="126" x2="425" y2="126" stroke="#5ba8f5" class="trace"/>
+      <line x1="775" y1="126" x2="805" y2="126" stroke="#f5a623" class="trace"/>
+      <line x1="395" y1="274" x2="425" y2="274" stroke="#2fd98a" class="trace"/>
+      <line x1="775" y1="274" x2="805" y2="274" stroke="#a78bfa" class="trace"/>
+      <line x1="215" y1="186" x2="215" y2="214" stroke="#5ba8f5" class="trace"/>
+      <line x1="600" y1="186" x2="600" y2="214" stroke="#f5a623" class="trace"/>
+      <line x1="985" y1="186" x2="985" y2="214" stroke="#a78bfa" class="trace"/>
+    </g>
+
+    <!-- Section Header -->
+    <text x="600" y="38" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" letter-spacing="2.4" fill="#7dbfff">INTERACTIVE 3D MODULE MATRIX</text>
+
+    <!-- ═══ ROW 1 ═══ -->
+    <!-- Tile 1: Notes Library -->
+    <g class="tile-1">
+      <g transform="translate(42, 62)">
+        <!-- 3D Extruded Bottom Shadow & Rim -->
+        <rect x="0" y="10" width="350" height="122" rx="16" fill="#040b16" opacity="0.8"/>
+        <rect x="0" y="5" width="350" height="122" rx="16" fill="url(#edgeBlue)" opacity="0.65"/>
+        <!-- Main Elevated Face -->
+        <rect x="0" y="0" width="350" height="122" rx="16" fill="url(#cardSurface)" stroke="#5ba8f5" stroke-opacity="0.45" stroke-width="1.2"/>
+        <!-- 3D Isometric Book/Stack Icon -->
+        <g transform="translate(42, 60)" filter="url(#fGlow)">
+          <polygon points="0,-22 22,-10 0,2 -22,-10" fill="#9bd0ff"/>
+          <polygon points="-22,-10 0,2 0,14 -22,2" fill="#2d8dd9"/>
+          <polygon points="22,-10 0,2 0,14 22,2" fill="#164b8a"/>
+          <polygon points="-22,4 0,16 0,24 -22,12" fill="#1a5fa8" opacity="0.85"/>
+          <polygon points="22,4 0,16 0,24 22,12" fill="#0f3361" opacity="0.85"/>
+        </g>
+        <text x="82" y="40" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Notes Library</text>
+        <text x="82" y="62" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">Year, subject &amp; type filters with</text>
+        <text x="82" y="79" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">moderated submission workflow.</text>
+        <rect x="82" y="92" width="112" height="20" rx="10" fill="#1a5fa8" fill-opacity="0.4" stroke="#5ba8f5" stroke-opacity="0.5"/>
+        <text x="138" y="106" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#bfe2ff">notes.html • +10 XP</text>
+      </g>
+    </g>
+
+    <!-- Tile 2: Aura AI Guide -->
+    <g class="tile-2">
+      <g transform="translate(425, 62)">
+        <rect x="0" y="10" width="350" height="122" rx="16" fill="#040b16" opacity="0.8"/>
+        <rect x="0" y="5" width="350" height="122" rx="16" fill="url(#edgeGold)" opacity="0.7"/>
+        <rect x="0" y="0" width="350" height="122" rx="16" fill="url(#cardSurface)" stroke="#f5a623" stroke-opacity="0.5" stroke-width="1.2"/>
+        <!-- 3D Isometric Glowing Prism -->
+        <g transform="translate(42, 60)" filter="url(#fGlow)">
+          <polygon points="0,-24 -20,4 0,14" fill="#ffe1a3"/>
+          <polygon points="0,-24 20,4 0,14" fill="#f5a623"/>
+          <polygon points="-20,4 0,14 0,24" fill="#b4690e"/>
+          <polygon points="20,4 0,14 0,24" fill="#7c4405"/>
+        </g>
+        <text x="82" y="40" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Aura AI Smart Guide</text>
+        <text x="82" y="62" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">Groq Llama 3.3 70B server endpoint</text>
+        <text x="82" y="79" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">with offline knowledge-base fallback.</text>
+        <rect x="82" y="92" width="132" height="20" rx="10" fill="#f5a623" fill-opacity="0.22" stroke="#f5a623" stroke-opacity="0.55"/>
+        <text x="148" y="106" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#ffd580">POST /api/aura • Widget</text>
+      </g>
+    </g>
+
+    <!-- Tile 3: Project Incubator -->
+    <g class="tile-3">
+      <g transform="translate(808, 62)">
+        <rect x="0" y="10" width="350" height="122" rx="16" fill="#040b16" opacity="0.8"/>
+        <rect x="0" y="5" width="350" height="122" rx="16" fill="url(#edgePurple)" opacity="0.7"/>
+        <rect x="0" y="0" width="350" height="122" rx="16" fill="url(#cardSurface)" stroke="#a78bfa" stroke-opacity="0.5" stroke-width="1.2"/>
+        <!-- 3D Stacked Cubes -->
+        <g transform="translate(42, 60)" filter="url(#fGlow)">
+          <polygon points="0,-22 18,-12 0,-2 -18,-12" fill="#ddd6fe"/>
+          <polygon points="-18,-12 0,-2 0,18 -18,8" fill="#8b5cf6"/>
+          <polygon points="18,-12 0,-2 0,18 18,8" fill="#5b21b6"/>
+        </g>
+        <text x="82" y="40" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Project Incubator</text>
+        <text x="82" y="62" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">Publish ideas, list required skills,</text>
+        <text x="82" y="79" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">apply to join &amp; review applicants.</text>
+        <rect x="82" y="92" width="136" height="20" rx="10" fill="#7c3aed" fill-opacity="0.3" stroke="#a78bfa" stroke-opacity="0.55"/>
+        <text x="150" y="106" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#ddd6fe">project.html • Teams</text>
+      </g>
+    </g>
+
+    <!-- ═══ ROW 2 ═══ -->
+    <!-- Tile 4: Discussion Hub & Q&A -->
+    <g class="tile-4">
+      <g transform="translate(42, 212)">
+        <rect x="0" y="10" width="350" height="122" rx="16" fill="#040b16" opacity="0.8"/>
+        <rect x="0" y="5" width="350" height="122" rx="16" fill="url(#edgeGreen)" opacity="0.7"/>
+        <rect x="0" y="0" width="350" height="122" rx="16" fill="url(#cardSurface)" stroke="#2fd98a" stroke-opacity="0.5" stroke-width="1.2"/>
+        <!-- 3D Isometric Node Ring -->
+        <g transform="translate(42, 60)" filter="url(#fGlow)">
+          <polygon points="0,-20 20,-8 0,4 -20,-8" fill="#86efac"/>
+          <polygon points="-20,-8 0,4 0,20 -20,8" fill="#16a96b"/>
+          <polygon points="20,-8 0,4 0,20 20,8" fill="#0c6640"/>
+          <circle cx="0" cy="-8" r="5" fill="#ffffff"/>
+        </g>
+        <text x="82" y="40" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Discussion Hub &amp; Q&amp;A</text>
+        <text x="82" y="62" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">Live Supabase Postgres subscriptions</text>
+        <text x="82" y="79" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">with moderation checks &amp; replies.</text>
+        <rect x="82" y="92" width="132" height="20" rx="10" fill="#16a96b" fill-opacity="0.28" stroke="#2fd98a" stroke-opacity="0.5"/>
+        <text x="148" y="106" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#a7f3d0">forum.html • Realtime</text>
+      </g>
+    </g>
+
+    <!-- Tile 5: Dashboard & SGPA/CGPA -->
+    <g class="tile-5">
+      <g transform="translate(425, 212)">
+        <rect x="0" y="10" width="350" height="122" rx="16" fill="#040b16" opacity="0.8"/>
+        <rect x="0" y="5" width="350" height="122" rx="16" fill="url(#edgeCyan)" opacity="0.7"/>
+        <rect x="0" y="0" width="350" height="122" rx="16" fill="url(#cardSurface)" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.2"/>
+        <!-- 3D Bar Chart Columns -->
+        <g transform="translate(42, 64)" filter="url(#fGlow)">
+          <rect x="-18" y="-2" width="10" height="20" rx="2" fill="#0284c7"/>
+          <rect x="-5" y="-14" width="10" height="32" rx="2" fill="#38bdf8"/>
+          <rect x="8" y="-24" width="10" height="42" rx="2" fill="#bae6fd"/>
+        </g>
+        <text x="82" y="40" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Dashboard &amp; GPA Engine</text>
+        <text x="82" y="62" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">SGPA/CGPA calculator, notifications,</text>
+        <text x="82" y="79" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">XP leaderboard &amp; personal analytics.</text>
+        <rect x="82" y="92" width="142" height="20" rx="10" fill="#0891b2" fill-opacity="0.3" stroke="#38bdf8" stroke-opacity="0.55"/>
+        <text x="153" y="106" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#bae6fd">dashboard.html • GPA</text>
+      </g>
+    </g>
+
+    <!-- Tile 6: Events, Wall of Fame & Admin -->
+    <g class="tile-6">
+      <g transform="translate(808, 212)">
+        <rect x="0" y="10" width="350" height="122" rx="16" fill="#040b16" opacity="0.8"/>
+        <rect x="0" y="5" width="350" height="122" rx="16" fill="url(#edgeCoral)" opacity="0.7"/>
+        <rect x="0" y="0" width="350" height="122" rx="16" fill="url(#cardSurface)" stroke="#fb7185" stroke-opacity="0.5" stroke-width="1.2"/>
+        <!-- 3D Shield / Crown Emblem -->
+        <g transform="translate(42, 60)" filter="url(#fGlow)">
+          <polygon points="0,-22 18,-12 14,12 0,24 -14,12 -18,-12" fill="#fb7185"/>
+          <polygon points="0,-22 18,-12 14,12 0,24" fill="#e11d48" opacity="0.6"/>
+          <polygon points="0,-10 8,0 0,10 -8,0" fill="#fff1f2"/>
+        </g>
+        <text x="82" y="40" font-family="'Segoe UI', -apple-system, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Events, Fame &amp; Admin</text>
+        <text x="82" y="62" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">Hackathons, Wall of Fame, Team Ops</text>
+        <text x="82" y="79" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" fill="#a8c6e6">&amp; Admin review queues with RLS.</text>
+        <rect x="82" y="92" width="154" height="20" rx="10" fill="#e11d48" fill-opacity="0.25" stroke="#fb7185" stroke-opacity="0.5"/>
+        <text x="159" y="106" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#fecdd3">admin.html • ascent.html</text>
+      </g>
+    </g>
+
+    <rect x="1" y="1" width="1198" height="368" rx="19" fill="none" stroke="#5ba8f5" stroke-opacity="0.3" stroke-width="1.4"/>
+  </g>
+</svg>

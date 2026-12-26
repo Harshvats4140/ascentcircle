@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 170" width="1200" height="170" role="img" aria-label="The Ascent Circle 3D Animated Horizon Footer">
+  <defs>
+    <linearGradient id="ftBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06101f"/>
+      <stop offset="50%" stop-color="#0b2240"/>
+      <stop offset="100%" stop-color="#081528"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1a5fa8" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#5ba8f5" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2fd98a" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#f5a623" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#5ba8f5" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="ftText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#bfe2ff"/>
+      <stop offset="50%" stop-color="#ffd580"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+    <clipPath id="ftClip">
+      <rect x="0" y="0" width="1200" height="170" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .rise-1 { animation: rise 4.5s ease-in-out infinite; }
+    .rise-2 { animation: rise 5.8s ease-in-out 1.2s infinite; }
+    .rise-3 { animation: rise 3.9s ease-in-out 0.6s infinite; }
+    @keyframes rise {
+      0% { transform: translateY(18px); opacity: 0; }
+      40% { opacity: 0.9; }
+      100% { transform: translateY(-28px); opacity: 0; }
+    }
+  </style>
+
+  <g clip-path="url(#ftClip)">
+    <rect width="1200" height="170" fill="url(#ftBg)"/>
+
+    <!-- Animated Layered 3D Horizon Waves -->
+    <path fill="url(#wave1)">
+      <animate attributeName="d" dur="8s" repeatCount="indefinite"
+        values="M0,118 C240,86 420,148 660,114 C900,80 1050,136 1200,108 L1200,170 L0,170 Z;
+                M0,108 C260,142 440,84 680,122 C920,152 1060,92 1200,118 L1200,170 L0,170 Z;
+                M0,118 C240,86 420,148 660,114 C900,80 1050,136 1200,108 L1200,170 L0,170 Z"/>
+    </path>
+    <path fill="url(#wave2)">
+      <animate attributeName="d" dur="6.5s" repeatCount="indefinite"
+        values="M0,134 C280,104 500,156 760,124 C980,98 1100,142 1200,126 L1200,170 L0,170 Z;
+                M0,124 C300,156 520,104 740,136 C960,158 1090,106 1200,136 L1200,170 L0,170 Z;
+                M0,134 C280,104 500,156 760,124 C980,98 1100,142 1200,126 L1200,170 L0,170 Z"/>
+    </path>
+
+    <!-- Rising Golden & Cyan Ascent Particles -->
+    <g>
+      <circle cx="150" cy="115" r="2.5" fill="#ffd580" class="rise-1"/>
+      <circle cx="310" cy="128" r="2" fill="#7dbfff" class="rise-2"/>
+      <circle cx="480" cy="118" r="2.2" fill="#2fd98a" class="rise-3"/>
+      <circle cx="720" cy="124" r="2.4" fill="#ffd580" class="rise-2"/>
+      <circle cx="890" cy="114" r="2" fill="#a78bfa" class="rise-1"/>
+      <circle cx="1050" cy="126" r="2.5" fill="#7dbfff" class="rise-3"/>
+    </g>
+
+    <!-- Footer Typography -->
+    <text x="600" y="64" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700" letter-spacing="2" fill="url(#ftText)">RISE TOGETHER WITH THE ASCENT CIRCLE</text>
+    <text x="600" y="94" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="13" fill="#9bc2ea">Built by Students, for Students • Learn • Collaborate • Launch • Lead</text>
+
+    <rect x="1" y="1" width="1198" height="168" rx="17" fill="none" stroke="#5ba8f5" stroke-opacity="0.32" stroke-width="1.3"/>
+  </g>
+</svg>
