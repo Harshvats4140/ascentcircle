@@ -5,6 +5,39 @@
  */
 
 (function() {
+    const publicPages = ['login.html', 'signup.html', 'faq.html', 'contact.html', 'index.html', 'verify-email.html'];
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    const isProtectedPage = !publicPages.includes(currentPage);
+
+    // Immediately inject blocker for protected pages to prevent flash of content
+    if (isProtectedPage) {
+        const style = document.createElement('style');
+        style.id = 'auth-guard-loading-blocker';
+        style.innerHTML = `
+            #page-loader:not(.auth-checked) {
+                opacity: 1 !important;
+                visibility: visible !important;
+                display: flex !important;
+            }
+            body:not(.auth-checked-body) {
+                overflow: hidden !important;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function removeBlocker() {
+        const loader = document.getElementById('page-loader');
+        if (loader) {
+            loader.classList.add('auth-checked');
+        }
+        document.body.classList.add('auth-checked-body');
+        const style = document.getElementById('auth-guard-loading-blocker');
+        if (style) {
+            style.remove();
+        }
+    }
+
     // Wait for Firebase to be available
     const checkFirebase = setInterval(() => {
         if (typeof firebase !== 'undefined' && firebase.auth) {
@@ -18,56 +51,47 @@
         const db = firebase.firestore();
 
         auth.onAuthStateChanged(async (user) => {
-            const publicPages = ['login.html', 'signup.html', 'faq.html', 'contact.html'];
-            const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+            const compatPublicPages = ['login.html', 'signup.html', 'faq.html', 'contact.html'];
+            const compatCurrentPage = window.location.pathname.split('/').pop() || 'index.html';
+
+            // Check if user is currently resetting password via recovery link
+            const isRecoveryFlow = window.location.hash.includes('type=recovery') || 
+                                   window.location.search.includes('type=recovery') || 
+                                   window.location.search.includes('mode=resetPassword') ||
+                                   window.isPasswordResetFlow;
+            if (isRecoveryFlow && compatCurrentPage === 'login.html') {
+                removeBlocker();
+                return;
+            }
 
             // 1. Guest Handling
             if (!user) {
-                if (!publicPages.includes(currentPage) && currentPage !== 'index.html' && currentPage !== 'verify-email.html') {
+                if (!compatPublicPages.includes(compatCurrentPage) && compatCurrentPage !== 'index.html' && compatCurrentPage !== 'verify-email.html') {
                     window.location.href = 'login.html';
+                } else {
+                    removeBlocker();
                 }
                 return;
             }
 
-            // 2. Verification Gate & Fresh State Check
-            let currentUser = auth.currentUser;
-            const isGoogleUser = currentUser.providerData.some(p => p.providerId === 'google.com');
-            
-            // For Google users, always reload once to ensure we have the latest verified status
-            if (isGoogleUser && !currentUser.emailVerified) {
-                await currentUser.reload();
-                currentUser = auth.currentUser; // Get fresh instance after reload
-            }
-
-            // Sync verification status to Firestore immediately if verified in Auth but not in DB
-            if (currentUser.emailVerified || isGoogleUser) {
-                // We treat Google users as verified for UX if Firebase is being slow
-                const verifiedStatus = (currentUser.emailVerified || isGoogleUser);
-                
-                db.collection('users').doc(currentUser.uid).get().then(doc => {
-                    if (doc.exists && doc.data().emailVerified !== true && verifiedStatus) {
-                        db.collection('users').doc(currentUser.uid).update({ 
-                            emailVerified: true,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        }).catch(e => console.error("Sync Error:", e));
-                    }
-                });
-
-                // If they are on the verify page, move them forward
-                if (currentPage === 'verify-email.html') {
-                    window.location.href = 'index.html';
+            const currentUser = user;
+            if (!currentUser.emailVerified) {
+                if (!compatPublicPages.includes(compatCurrentPage) && compatCurrentPage !== 'complete-profile.html' && compatCurrentPage !== 'verify-email.html') {
+                    window.location.replace('verify-email.html');
                     return;
                 }
-            } else {
-                // Truly unverified and not a Google/Phone user
-                if (currentPage !== 'verify-email.html' && currentPage !== 'complete-profile.html' && !publicPages.includes(currentPage)) {
-                    window.location.href = 'verify-email.html';
-                    return;
-                }
+                removeBlocker();
+                return;
             }
+            if (compatCurrentPage === 'verify-email.html') {
+                window.location.replace('index.html');
+                return;
+            }
+            await syncPendingProfile(currentUser);
+            if (auth.currentUser?.uid !== currentUser.uid) return;
 
             // 3. Profile Completion Gate
-            if (currentPage !== 'complete-profile.html' && !publicPages.includes(currentPage)) {
+            if (compatCurrentPage !== 'complete-profile.html' && !compatPublicPages.includes(compatCurrentPage)) {
                 try {
                     const uDoc = await db.collection('users').doc(currentUser.uid).get();
                     
@@ -77,7 +101,13 @@
                     }
 
                     const d = uDoc.data();
-                    const mandatoryFields = ['name', 'phone', 'year', 'course', 'college', 'gender'];
+                    window.currentUserProfile = d;
+                    if (d.emailVerified !== true || d.email !== currentUser.email) {
+                        db.collection('users').doc(currentUser.uid).update({
+                            email: currentUser.email, emailVerified: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }).catch(() => console.warn('Profile verification status could not be synced.'));
+                    }
+                    const mandatoryFields = ['name', 'phone', 'year', 'course', 'college'];
                     const isIncomplete = mandatoryFields.some(f => !d[f] || d[f] === 'Not Specified' || d[f] === '—');
 
                     if (isIncomplete) {
@@ -85,19 +115,31 @@
                         return;
                     }
                 } catch (e) {
-                    console.error('Auth Guard Error:', e);
+                    if (isProtectedPage) {
+                        const message = document.createElement('p');
+                        message.textContent = 'We could not load your profile. Check your connection and try again.';
+                        const retry = document.createElement('button');
+                        retry.textContent = 'Try again';
+                        retry.onclick = () => window.location.reload();
+                        document.body.replaceChildren(message, retry);
+                    }
                 }
-            } else if (currentPage === 'complete-profile.html') {
+            } else if (compatCurrentPage === 'complete-profile.html') {
                 const uDoc = await db.collection('users').doc(currentUser.uid).get();
                 if (uDoc.exists) {
                     const d = uDoc.data();
-                    const mandatoryFields = ['name', 'phone', 'year', 'course', 'college', 'gender'];
+                    window.currentUserProfile = d;
+                    const mandatoryFields = ['name', 'phone', 'year', 'course', 'college'];
                     const isComplete = mandatoryFields.every(f => d[f] && d[f] !== 'Not Specified' && d[f] !== '—');
                     if (isComplete) {
                         window.location.href = 'index.html';
+                        return;
                     }
                 }
             }
+
+            // All checks passed! Remove the loading blocker.
+            removeBlocker();
         });
     }
 })();

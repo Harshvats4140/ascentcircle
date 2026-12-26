@@ -355,4 +355,15 @@
     [data-theme="dark"] .submit-btn:hover:not(:disabled) { background: #e09318; color: #0b2240; }
     [data-theme="dark"] .privacy-note { background: var(--sky-mid); }
     [data-theme="dark"] .ftab.active { background: var(--gold); color: #0b2240; border-color: var(--gold); }
-    [data-theme="dark"] .method-btn.active { background: var(--sky); color: var(--blue); } 
+    [data-theme="dark"] .method-btn.active { background: var(--sky); color: var(--blue); }
+
+@media (max-width: 520px) {
+  .topbar .topbar-left, .topbar .topbar-right { gap: .5rem; }
+  .topbar .back-btn span, .topbar .export-btn span { display: none; }
+  .topbar .back-btn, .topbar #exportBtn {
+    width: 44px !important;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}

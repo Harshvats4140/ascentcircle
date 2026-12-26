@@ -1,27 +1,46 @@
+/* ── Custom Confirm Modal ── */
+function customConfirm(message, okLabel) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('custom-confirm-overlay');
+    const msgEl = document.getElementById('custom-confirm-msg');
+    const okBtn = document.getElementById('custom-confirm-ok');
+    const cancelBtn = document.getElementById('custom-confirm-cancel');
+    if (!overlay) { resolve(window.confirm(message)); return; }
+    msgEl.textContent = message;
+    okBtn.textContent = okLabel || 'Delete';
+    overlay.style.display = 'flex';
+    const cleanup = () => { overlay.style.display = 'none'; };
+    const onOk = () => { cleanup(); resolve(true); okBtn.removeEventListener('click', onOk); cancelBtn.removeEventListener('click', onCancel); };
+    const onCancel = () => { cleanup(); resolve(false); okBtn.removeEventListener('click', onOk); cancelBtn.removeEventListener('click', onCancel); };
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+  });
+}
+
 /* ── Loader ── */
 window.addEventListener('load', () => {
-    setTimeout(() => {
-        const loader = document.getElementById('page-loader');
-        if (loader) loader.classList.add('hide');
-        document.body.classList.add('loaded');
-    }, 600);
+  setTimeout(() => {
+    const loader = document.getElementById('page-loader');
+    if (loader) loader.classList.add('hide');
+    document.body.classList.add('loaded');
+  }, 600);
 });
 
 // Fallback: ensure body shows if load already fired
 if (document.readyState === 'complete') {
-    document.body.classList.add('loaded');
-    const loader = document.getElementById('page-loader');
-    if (loader) loader.classList.add('hide');
+  document.body.classList.add('loaded');
+  const loader = document.getElementById('page-loader');
+  if (loader) loader.classList.add('hide');
 }
 
 // Firebase is initialized in js/firebase-config.js
 
 const groupLinks = {
-  "1": "https://chat.whatsapp.com/CtgnWmzpABaHDKkWrR8CIO",
-  "2": "https://chat.whatsapp.com/B9eet8ny0nU0Hj15z9FtpI",
-  "3": "https://chat.whatsapp.com/B9eet8ny0nU0Hj15z9FtpI",
-  "4": "https://chat.whatsapp.com/B9eet8ny0nU0Hj15z9FtpI",
-  "other": "https://chat.whatsapp.com/G7riibhO9XS4KzJTbm1m0O"
+  "1": "https://chat.whatsapp.com/Ck1894GvZwOC8Me1RL0LYm?s=cl&p=a&ilr=0",
+  "2": "https://chat.whatsapp.com/D5L62GvlDzvCPmViUgct6k",
+  "3": "https://chat.whatsapp.com/HRoCeTatHH05ufHoFbmDJ1",
+  "4": "https://chat.whatsapp.com/HRoCeTatHH05ufHoFbmDJ1",
+  "other": "https://chat.whatsapp.com/FTp46iu8HOc2opY80YOXmm"
 };
 
 /* ── THEME ─────────────────────────────── */
@@ -87,6 +106,12 @@ sidebarOverlay.addEventListener('click', () => {
 });
 
 /* ── NOTIFICATIONS ──────────────────────── */
+function dashboardText(value) {
+  const node = document.createElement('span');
+  node.textContent = value ?? '';
+  return node.innerHTML;
+}
+
 const notifPanel = document.getElementById('notifPanel');
 const notifOverlay = document.getElementById('notifOverlay');
 let notifUnsub = null;
@@ -120,112 +145,128 @@ function listenNotifications(uid) {
         li.innerHTML = `
             <div class="notif-icon"><i class="fas fa-bell"></i></div>
             <div style="flex:1;">
-              <div class="notif-text">${n.message || ''}</div>
+              <div class="notif-text">${dashboardText(n.message || '')}</div>
               <div class="notif-time">${n.timestamp?.toDate ? n.timestamp.toDate().toLocaleString() : ''}</div>
             </div>
-            <button class="notif-del" data-id="${doc.id}" title="Delete"><i class="fas fa-times"></i></button>`;
+            ${n.to === uid ? '<button class="notif-del" data-id="' + acEscape(doc.id) + '" aria-label="Delete notification"><i class="fas fa-times"></i></button>' : ''}`;
         list.appendChild(li);
       });
     });
 }
 document.getElementById('notification-list').addEventListener('click', async e => {
   const btn = e.target.closest('.notif-del');
-  if (btn) await db.collection('notifications').doc(btn.getAttribute('data-id')).delete();
+  if (!btn) return;
+  btn.disabled = true;
+  try { await db.collection('notifications').doc(btn.dataset.id).delete(); }
+  catch { btn.disabled = false; btn.title = 'Could not delete. Please try again.'; }
 });
+
+let currentSidebarAvatarUrl = '';
+const failedAvatarUrls = new Set();
+
+function getSidebarInitials(name) {
+  const words = String(name || 'Member').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return 'M';
+  return words.length > 1
+    ? `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase()
+    : words[0][0].toUpperCase();
+}
+
+function isLegacyDefaultAvatar(url) {
+  return /(?:male-avatar\.png|female-avatar\.png|avatar\.jpg|ascentcirclelogo\.png)(?:[?#].*)?$/i.test(url);
+}
+
+function setSidebarAvatar(url, name, alternatives = []) {
+  const avatarImg = document.getElementById('user-avatar');
+  const fallback = document.getElementById('user-avatar-fb');
+  if (!avatarImg || !fallback) return;
+
+  const displayName = String(name || 'Member').trim() || 'Member';
+  const imageUrl = typeof url === 'string' ? url.trim() : '';
+  fallback.textContent = getSidebarInitials(displayName);
+  fallback.setAttribute('aria-label', `${displayName} initials`);
+  fallback.style.display = 'flex';
+  avatarImg.style.display = 'none';
+
+  if (!imageUrl || isLegacyDefaultAvatar(imageUrl)) {
+    currentSidebarAvatarUrl = '';
+    avatarImg.removeAttribute('src');
+    return;
+  }
+
+  if (failedAvatarUrls.has(imageUrl)) {
+    if (alternatives.length) setSidebarAvatar(alternatives[0], name, alternatives.slice(1));
+    return;
+  }
+  if (imageUrl === currentSidebarAvatarUrl) {
+    if (avatarImg.complete && avatarImg.naturalWidth > 0) {
+      avatarImg.style.display = 'block';
+      fallback.style.display = 'none';
+    }
+    return;
+  }
+
+  currentSidebarAvatarUrl = imageUrl;
+  avatarImg.onload = () => {
+    if (avatarImg.getAttribute('src') !== imageUrl || avatarImg.naturalWidth < 1) return;
+    avatarImg.style.display = 'block';
+    fallback.style.display = 'none';
+  };
+  avatarImg.onerror = () => {
+    if (avatarImg.getAttribute('src') !== imageUrl) return;
+    failedAvatarUrls.add(imageUrl);
+    currentSidebarAvatarUrl = '';
+    avatarImg.removeAttribute('src');
+    avatarImg.style.display = 'none';
+    fallback.style.display = 'flex';
+    if (alternatives.length) setSidebarAvatar(alternatives[0], name, alternatives.slice(1));
+  };
+  avatarImg.src = imageUrl;
+}
 
 /* Auth gate is handled by js/auth-guard.js */
 auth.onAuthStateChanged(async user => {
-  if (!user) return;
-  
-  currentUserId = user.uid;
+  if (!user?.emailVerified) return;
   document.getElementById('sidebar-user-name').textContent = user.displayName || 'Member';
   document.getElementById('welcome-message').textContent = `Welcome back, ${user.displayName || 'Member'}`;
-  
-  const fb = document.getElementById('user-avatar-fb');
-  if (fb) fb.textContent = (user.displayName || 'M').charAt(0).toUpperCase();
+
+  setSidebarAvatar(user.photoURL || '', user.displayName || 'Member');
 
   // Disable email field for Google users
   const isGoogleUser = user.providerData.some(p => p.providerId === 'google.com');
   const emailInput = document.getElementById('setting-email');
   if (isGoogleUser && emailInput) {
-      emailInput.disabled = true;
-      emailInput.title = "Google account emails cannot be changed here.";
-      emailInput.style.opacity = "0.7";
-      emailInput.style.cursor = "not-allowed";
+    emailInput.disabled = true;
+    emailInput.title = "Google account emails cannot be changed here.";
+    emailInput.style.opacity = "0.7";
+    emailInput.style.cursor = "not-allowed";
   }
-  
-  fetchUserProfile(user.uid);
+
+  fetchUserProfile(user.uid, user.photoURL || '');
   listenLeaderboard();
   loadAnalytics(user.uid);
   loadQnA();
   loadUserQueries(user.uid);
-  setupProjectNotifications();
 });
 
-function fetchUserProfile(uid) {
+function fetchUserProfile(uid, authPhotoURL = '') {
   db.collection('users').doc(uid).onSnapshot(doc => {
     const data = doc.data();
     if (!data) return;
     const name = data.name || 'Member';
     document.getElementById('sidebar-user-name').textContent = name;
     document.getElementById('welcome-message').textContent = `Welcome back, ${name}`;
-    const fb = document.getElementById('user-avatar-fb');
-    const avatarImg = document.getElementById('user-avatar');
-    // Prioritise gender-based default if the avatarURL is one of our generic ones
-    const isDefaultAvatar = data.avatarURL && (
-      data.avatarURL.includes('male-avatar.png') ||
-      data.avatarURL.includes('female-avatar.png') ||
-      data.avatarURL.includes('avatar.jpg') ||
-      data.avatarURL.includes('ascentcirclelogo.png')
-    );
-
-    const userGender = (data.gender || '').toLowerCase();
-
-    if (data.avatarURL && !isDefaultAvatar) {
-      if (avatarImg) {
-        avatarImg.src = data.avatarURL;
-        avatarImg.style.display = 'block';
-      }
-      if (fb) fb.style.display = 'none';
-    } else if (userGender) {
-      if (avatarImg) {
-        // FORCE update if gender is female but src is male (or vice versa)
-        const currentSrc = (avatarImg.src || '').toLowerCase();
-        const needsFemale = userGender === 'female' && (currentSrc.includes('male') || currentSrc.includes('avatar.jpg') || currentSrc.includes('logo'));
-        const needsMale   = userGender === 'male'   && (currentSrc.includes('female') || currentSrc.includes('avatar.jpg') || currentSrc.includes('logo'));
-        
-        if (needsFemale) avatarImg.src = 'assets/images/female-avatar.png';
-        else if (needsMale) avatarImg.src = 'assets/images/male-avatar.png';
-        else if (!avatarImg.src || avatarImg.src.includes('avatar.jpg')) {
-           avatarImg.src = userGender === 'female' ? 'assets/images/female-avatar.png' : 'assets/images/male-avatar.png';
-        }
-        avatarImg.style.display = 'block';
-      }
-      if (fb) fb.style.display = 'none';
-    } else if (data.avatarURL) {
-      // Fallback for avatarURL if gender is missing
-      if (avatarImg) {
-        avatarImg.src = data.avatarURL;
-        avatarImg.style.display = 'block';
-      }
-      if (fb) fb.style.display = 'none';
-    } else {
-      if (fb) {
-        fb.textContent = name.charAt(0).toUpperCase();
-        fb.style.display = 'flex';
-      }
-      if (avatarImg) avatarImg.style.display = 'none';
-    }
+    const avatarCandidates = [data.avatarURL, data.avatarUrl, data.photoURL, authPhotoURL]
+      .filter(url => typeof url === 'string')
+      .map(url => url.trim())
+      .filter(url => url && !isLegacyDefaultAvatar(url));
+    setSidebarAvatar(avatarCandidates[0] || '', name, avatarCandidates.slice(1));
 
     const roleBadge = document.getElementById('sidebar-user-role');
     const role = data.role || 'user';
     roleBadge.textContent = role.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     roleBadge.className = `role-badge role-${role}`;
 
-    // Force an immediate sync check
-    if (userGender === 'female' && (avatarImg.src.includes('male') || avatarImg.src.includes('avatar.jpg'))) {
-      avatarImg.src = 'assets/images/female-avatar.png';
-    }
     roleBadge.onclick = () => {
       if (role === 'admin') window.location.href = 'admin.html';
       else if (role === 'team') window.location.href = 'ascent.html';
@@ -233,13 +274,13 @@ function fetchUserProfile(uid) {
     };
 
     if (data.year && data.college) updateWhatsAppGroup(data.year, data.college);
-    document.getElementById('setting-email').value = data.email || '';
+    document.getElementById('setting-email').value = auth.currentUser?.email || data.email || '';
     document.getElementById('setting-phone').value = data.phone || '';
     document.getElementById('setting-course').value = data.course || '';
     document.getElementById('setting-gender').value = data.gender || 'male';
 
     document.getElementById('info-name').textContent = data.name || '—';
-    document.getElementById('info-email').textContent = data.email || '—';
+    document.getElementById('info-email').textContent = auth.currentUser?.email || data.email || '—';
     document.getElementById('info-phone').textContent = data.phone || '—';
     document.getElementById('info-course').textContent = data.course || '—';
     document.getElementById('info-college').textContent = data.college || '—';
@@ -275,10 +316,10 @@ function updateWhatsAppGroup(year, college) {
 }
 
 function listenLeaderboard() {
-  db.collection('users').orderBy('activeness', 'desc').limit(5).onSnapshot(snap => {
+  db.collection('users').orderBy('activeness', 'desc').limit(3).onSnapshot(snap => {
     const list = document.getElementById('leaderboard-list');
     list.innerHTML = '';
-    const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+    const medals = ['🥇', '🥈', '🥉'];
     let rank = 0;
     snap.forEach(doc => {
       const u = doc.data();
@@ -286,8 +327,8 @@ function listenLeaderboard() {
       li.className = 'lb-item';
       li.innerHTML = `
           <span class="lb-rank">${medals[rank] || rank + 1}</span>
-          <span class="lb-name">${u.name || 'User'}</span>
-          <span class="lb-pts">${u.activeness || 0} pts</span>
+          <span class="lb-name">${dashboardText(u.name || 'User')}</span>
+          <span class="lb-pts">${dashboardText(u.activeness || 0)} pts</span>
           ${rank < 3 ? '<span class="lb-wof">Wall of Fame</span>' : ''}`;
       list.appendChild(li);
       rank++;
@@ -296,13 +337,20 @@ function listenLeaderboard() {
 }
 
 function loadAnalytics(uid) {
+  const counts = { contributions: 0, resources: 0 };
+  for (const [table, field] of [['contributions', 'userId'], ['resources', 'uploaderId']]) {
+    db.collection(table).where(field, '==', uid).onSnapshot(snap => {
+      counts[table] = snap.size;
+      const count = counts.contributions + counts.resources;
+      document.getElementById('analytics-contributions').textContent = count;
+      document.getElementById('ov-contributions').textContent = count;
+    });
+  }
   db.collection('users').doc(uid).onSnapshot(doc => {
     const d = doc.data() || {};
-    document.getElementById('analytics-contributions').textContent = d.contributions || 0;
     document.getElementById('analytics-questions').textContent = d.questionsAsked || 0;
     document.getElementById('analytics-answers').textContent = d.answersGiven || 0;
     document.getElementById('analytics-activeness').textContent = d.activeness || 0;
-    document.getElementById('ov-contributions').textContent = d.contributions || 0;
     document.getElementById('ov-questions').textContent = d.questionsAsked || 0;
     document.getElementById('ov-answers').textContent = d.answersGiven || 0;
     document.getElementById('ov-activeness').textContent = d.activeness || 0;
@@ -311,65 +359,102 @@ function loadAnalytics(uid) {
 
 /* ── Q&A ────────────────────────────────── */
 function loadQnA() {
+  const listEl = document.getElementById('qna-list');
+  if (listEl && window.acUI) {
+    listEl.innerHTML = window.acUI.skeletons('list', 4);
+  }
+  const replySubscriptions = [];
   db.collection('qna').orderBy('createdAt', 'desc').limit(15).onSnapshot(snap => {
+    replySubscriptions.splice(0).forEach(unsubscribe => unsubscribe());
     const list = document.getElementById('qna-list');
     list.innerHTML = '';
+    if (snap.empty) {
+      list.innerHTML = window.acUI
+        ? window.acUI.emptyState({
+            tag: 'li',
+            compact: true,
+            icon: 'fas fa-comments',
+            title: 'No community questions yet',
+            description: 'Ask the first question above and get answers from peers across the campus.'
+          })
+        : '<li class="empty-state">No questions yet.</li>';
+      return;
+    }
+    const qids = [];
     snap.forEach(doc => {
       const item = doc.data();
       const qid = doc.id;
+      qids.push(qid);
       const canDel = auth.currentUser && item.userId === auth.currentUser.uid;
       const li = document.createElement('li');
       li.className = 'qna-item';
       li.innerHTML = `
           <div class="qna-question">
-            <span>Q: ${item.question}</span>
+            <span>Q: ${dashboardText(item.question)}</span>
             ${canDel ? `<button class="delete-btn qna-delete-btn" data-qid="${qid}"><i class="fas fa-trash"></i></button>` : ''}
           </div>
-          <div class="qna-meta">${item.user || 'User'} · ${item.createdAt?.toDate ? item.createdAt.toDate().toLocaleString() : ''}</div>
+          <div class="qna-meta">${dashboardText(item.user || 'User')} · ${item.createdAt?.toDate ? item.createdAt.toDate().toLocaleString() : ''}</div>
           <ul class="reply-list" id="reply-${qid}"></ul>
           <form class="reply-form" data-id="${qid}">
             <input type="text" placeholder="Reply…" required>
             <button type="submit"><i class="fas fa-reply"></i></button>
           </form>`;
       list.appendChild(li);
-      loadReplies(qid);
     });
+    // Batch-load all Q&A replies in a single query + realtime subscription (fixes N+1)
+    if (qids.length) {
+      replySubscriptions.push(subscribeQnAReplies(qids));
+    }
   });
 }
 
-function loadReplies(qid) {
-  db.collection('qna').doc(qid).collection('replies').orderBy('createdAt').onSnapshot(snap => {
-    const ul = document.getElementById(`reply-${qid}`);
-    if (!ul) return;
-    ul.innerHTML = '';
-    snap.forEach(docR => {
-      const r = docR.data();
-      const rid = docR.id;
-      const canDel = auth.currentUser && r.userId === auth.currentUser.uid;
-      const li = document.createElement('li');
-      li.innerHTML = `<span style="color:var(--green);font-weight:700;">${r.user || 'User'}:</span> ${r.text}
+function subscribeQnAReplies(qids) {
+  return db.collection('qna_replies')
+    .where('qnaId', 'in', qids)
+    .orderBy('createdAt')
+    .onSnapshot(snap => {
+      const grouped = new Map();
+      qids.forEach(qid => grouped.set(qid, []));
+      snap.forEach(docR => {
+        const r = docR.data();
+        if (grouped.has(r.qnaId)) grouped.get(r.qnaId).push({ id: docR.id, data: r });
+      });
+      grouped.forEach((replies, qid) => {
+        const ul = document.getElementById(`reply-${qid}`);
+        if (!ul) return;
+        ul.innerHTML = '';
+        replies.forEach(({ id: rid, data: r }) => {
+          const canDel = auth.currentUser && (r.authorId || r.userId) === auth.currentUser.uid;
+          const li = document.createElement('li');
+          li.innerHTML = `<span style="color:var(--green);font-weight:700;">${dashboardText(r.user || r.authorName || 'User')}:</span> ${dashboardText(r.text || r.content || '')}
           ${canDel ? `<button class="delete-btn reply-delete-btn" data-qid="${qid}" data-rid="${rid}"><i class="fas fa-trash"></i></button>` : ''}`;
-      ul.appendChild(li);
+          ul.appendChild(li);
+        });
+      });
     });
-  });
 }
 
-document.getElementById('qna-form').addEventListener('submit', e => {
+document.getElementById('qna-form').addEventListener('submit', async e => {
   e.preventDefault();
   const q = document.getElementById('qna-question').value.trim();
   if (!q) return;
   const user = auth.currentUser;
-  db.collection('qna').add({
-    question: q,
-    user: user?.displayName || 'Anonymous',
-    userId: user?.uid || '',
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  });
-  db.collection('users').doc(user.uid).update({
-    questionsAsked: firebase.firestore.FieldValue.increment(1),
-    activeness: firebase.firestore.FieldValue.increment(2)
-  });
-  e.target.reset();
+  try {
+    await db.collection('qna').add({
+      question: q,
+      user: user?.displayName || 'Anonymous',
+      userId: user?.uid || '',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    db.collection('users').doc(user.uid).update({
+      questionsAsked: firebase.firestore.FieldValue.increment(1),
+      activeness: firebase.firestore.FieldValue.increment(2)
+    });
+    e.target.reset();
+    window.acUI?.toast('Question posted to the community!', 'success');
+  } catch (err) {
+    window.acUI?.toast(err?.message || 'Could not post question. Please try again.', 'error');
+  }
 });
 
 document.getElementById('qna-list').addEventListener('submit', async e => {
@@ -380,42 +465,102 @@ document.getElementById('qna-list').addEventListener('submit', async e => {
   const reply = input.value.trim();
   if (!reply) return;
   const user = auth.currentUser;
-  const qDoc = await db.collection('qna').doc(qid).get();
-  const question = qDoc.data();
-  await db.collection('qna').doc(qid).collection('replies').add({
-    user: user?.displayName || 'Anonymous',
-    userId: user?.uid || '',
-    text: reply,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  });
-  if (question.userId && question.userId !== user.uid) {
-    db.collection('notifications').add({
-      to: question.userId,
-      message: `${user.displayName || 'Someone'} replied to your question`,
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    });
-  }
-  db.collection('users').doc(user.uid).update({
-    answersGiven: firebase.firestore.FieldValue.increment(1),
-    activeness: firebase.firestore.FieldValue.increment(3)
-  });
+
+  // Optimistic Q&A reply insertion
+  const ul = document.getElementById(`reply-${qid}`);
+  const tempLi = document.createElement('li');
+  tempLi.className = 'ac-optimistic-pending';
+  tempLi.innerHTML = `<span style="color:var(--green);font-weight:700;">${dashboardText(user?.displayName || 'Anonymous')}:</span> ${dashboardText(reply)}`;
+  if (ul) ul.appendChild(tempLi);
   input.value = '';
+
+  try {
+    const qDoc = await db.collection('qna').doc(qid).get();
+    const question = qDoc.data();
+    await db.collection('qna').doc(qid).collection('replies').add({
+      user: user?.displayName || 'Anonymous',
+      authorId: user.uid,
+      text: reply,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    if (question?.userId && question.userId !== user.uid) {
+      db.collection('notifications').add({
+        to: question.userId,
+        message: `${user.displayName || 'Someone'} replied to your question`,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+    db.collection('users').doc(user.uid).update({
+      answersGiven: firebase.firestore.FieldValue.increment(1),
+      activeness: firebase.firestore.FieldValue.increment(3)
+    });
+  } catch (err) {
+    // Rollback on failure
+    tempLi.remove();
+    if (!input.value) input.value = reply;
+    window.acUI?.toast(err?.message || 'Could not send reply. Please try again.', 'error');
+  }
 });
 
 document.getElementById('qna-list').addEventListener('click', async e => {
   if (e.target.closest('.qna-delete-btn')) {
-    const qid = e.target.closest('.qna-delete-btn').getAttribute('data-qid');
-    if (!confirm('Delete this question and all replies?')) return;
-    const replies = await db.collection('qna').doc(qid).collection('replies').get();
-    const batch = db.batch();
-    replies.forEach(d => batch.delete(d.ref));
-    await batch.commit();
-    await db.collection('qna').doc(qid).delete();
+    const btn = e.target.closest('.qna-delete-btn');
+    const qid = btn.getAttribute('data-qid');
+    const item = btn.closest('.qna-item');
+    const commitDelete = async () => {
+      try {
+        const replies = await db.collection('qna').doc(qid).collection('replies').get();
+        const batch = db.batch();
+        replies.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        await db.collection('qna').doc(qid).delete();
+      } catch {
+        if (item) { item.style.display = ''; item.classList.remove('ac-optimistic-removing'); }
+        window.acUI?.toast('Could not delete question.', 'error');
+      }
+    };
+    if (window.acUI?.toastWithUndo) {
+      if (item) { item.classList.add('ac-optimistic-removing'); item.style.display = 'none'; }
+      window.acUI.toastWithUndo('Question deleted', {
+        durationMs: 5000,
+        onUndo: () => {
+          if (item) { item.style.display = ''; item.classList.remove('ac-optimistic-removing'); }
+        },
+        onCommit: commitDelete
+      });
+    } else {
+      if (!await customConfirm('Delete this question and all its replies?', 'Delete')) return;
+      item?.classList.add('ac-optimistic-removing');
+      await commitDelete();
+    }
   }
   if (e.target.closest('.reply-delete-btn')) {
     const btn = e.target.closest('.reply-delete-btn');
-    if (!confirm('Delete this reply?')) return;
-    await db.collection('qna').doc(btn.getAttribute('data-qid')).collection('replies').doc(btn.getAttribute('data-rid')).delete();
+    const qid = btn.getAttribute('data-qid');
+    const rid = btn.getAttribute('data-rid');
+    const li = btn.closest('li');
+    const commitReplyDelete = async () => {
+      try {
+        await db.collection('qna').doc(qid).collection('replies').doc(rid).delete();
+      } catch {
+        if (li) { li.style.display = ''; li.classList.remove('ac-optimistic-removing'); }
+        window.acUI?.toast('Could not delete reply.', 'error');
+      }
+    };
+    if (window.acUI?.toastWithUndo) {
+      if (li) { li.classList.add('ac-optimistic-removing'); li.style.display = 'none'; }
+      window.acUI.toastWithUndo('Reply deleted', {
+        durationMs: 5000,
+        onUndo: () => {
+          if (li) { li.style.display = ''; li.classList.remove('ac-optimistic-removing'); }
+        },
+        onCommit: commitReplyDelete
+      });
+    } else {
+      if (!await customConfirm('Delete this reply?', 'Delete')) return;
+      li?.classList.add('ac-optimistic-removing');
+      await commitReplyDelete();
+    }
   }
 });
 
@@ -428,6 +573,7 @@ document.getElementById('contribution-form').addEventListener('submit', async e 
   const status = document.getElementById('contribution-status');
   try {
     await db.collection('contributions').add({
+      userId: auth.currentUser.uid,
       name,
       phone,
       details,
@@ -451,40 +597,22 @@ document.getElementById('info-update-form').addEventListener('submit', async e =
   const course = document.getElementById('setting-course').value;
   const gender = document.getElementById('setting-gender').value;
   const status = document.getElementById('profile-status');
-  
+
   const isGoogleUser = user.providerData.some(p => p.providerId === 'google.com');
 
   try {
-    if (user.email !== email && !isGoogleUser) {
-      // Use the modern verifyBeforeUpdateEmail if available (Compat SDK may support it)
-      if (user.verifyBeforeUpdateEmail) {
-        await user.verifyBeforeUpdateEmail(email);
-        status.innerHTML = 'A verification link has been sent to <strong>' + email + '</strong>. Please verify it to complete the change.';
-      } else {
-        await user.updateEmail(email);
-        await user.sendEmailVerification();
-        status.innerHTML = 'Email updated! <strong>Please verify the new email</strong> before your next login.';
-      }
-      status.className = 'form-message info';
-    } else {
-      status.textContent = 'Profile updated successfully!';
-      status.className = 'form-message success';
-    }
-    
-    const updateData = { 
-      email, 
-      phone, 
-      course,
-      gender,
-      emailVerified: user.email === email ? user.emailVerified : false 
-    };
-
-    await db.collection('users').doc(user.uid).update(updateData);
+    const changingEmail = !isGoogleUser && user.email !== email;
+    if (changingEmail) await user.updateEmail(email);
+    await db.collection('users').doc(user.uid).update({ phone, course, gender });
+    status.textContent = changingEmail
+      ? 'Contact details saved. Check your inbox to confirm your email change.'
+      : 'Contact details saved.';
+    status.className = 'form-message success';
   } catch (err) {
     if (err.code === 'auth/requires-recent-login') {
-       status.textContent = 'For security, please log out and back in before changing your email.';
+      status.textContent = 'For security, please log out and back in before changing your email.';
     } else {
-       status.textContent = err.message;
+      status.textContent = err.message;
     }
     status.className = 'form-message error';
   }
@@ -513,6 +641,11 @@ if (profileDetailsForm) {
     const status = document.getElementById('details-status');
 
     const college = collegeSelect === 'Other' ? otherCollege : collegeSelect;
+    if (!college) {
+      status.textContent = 'Please enter your college name.';
+      status.className = 'form-message error';
+      return;
+    }
 
     try {
       await db.collection('users').doc(user.uid).update({ bio, college, year });
@@ -537,33 +670,65 @@ document.getElementById('logout-btn').addEventListener('click', () =>
 /* ── QUERIES HISTORY ────────────────────── */
 function loadUserQueries(uid) {
   const qnaEl = document.getElementById('qna-queries-history-list');
+  if (qnaEl && window.acUI) qnaEl.innerHTML = window.acUI.skeletons('list', 2);
   db.collection('qna').where('userId', '==', uid).orderBy('createdAt', 'desc').limit(10).onSnapshot(snap => {
     if (snap.empty) {
-      qnaEl.innerHTML = '<p>No Q&A queries yet.</p>';
+      qnaEl.innerHTML = window.acUI
+        ? window.acUI.emptyState({
+            compact: true,
+            icon: 'fas fa-circle-question',
+            title: 'No Q&A questions yet',
+            description: 'Questions you post in the Q&A tab will appear here with live replies.'
+          })
+        : '<p>No Q&A queries yet.</p>';
       return;
     }
     qnaEl.innerHTML = '';
-    snap.forEach(doc => {
-      const q = doc.data();
+    const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const filtered = docs.filter(q => {
+      if (q.userId) return q.userId === uid;
+      return q.user && q.user === auth.currentUser?.displayName;
+    });
+
+    if (filtered.length === 0) {
+      qnaEl.innerHTML = '<p>No Q&A queries yet.</p>';
+      return;
+    }
+
+    filtered.forEach(q => {
       const div = document.createElement('div');
       div.className = 'query-h-item';
       div.innerHTML = `
-          <div class="query-h-q">Q: ${q.question || '—'}</div>
+          <div class="query-h-q">Q: ${dashboardText(q.question || '—')}</div>
           <div class="query-h-ts">${q.createdAt?.toDate ? q.createdAt.toDate().toLocaleString() : ''}</div>
-          ${q.answer ? `<div class="query-h-reply"><i class="fas fa-check-circle"></i> ${q.answer}</div>`
+          ${q.answer ? `<div class="query-h-reply"><i class="fas fa-check-circle"></i> ${dashboardText(q.answer)}</div>`
           : '<div class="query-h-pending"><i class="fas fa-clock"></i> Awaiting reply</div>'}`;
       qnaEl.appendChild(div);
     });
   });
 
   const commEl = document.getElementById('community-queries-history-list');
-  db.collection('communityQueries').where('userId', '==', uid).onSnapshot(snap => {
+  // This table stores the account email, not an account ID.
+  const email = auth.currentUser?.email;
+  if (!email) return;
+  if (commEl && window.acUI) commEl.innerHTML = window.acUI.skeletons('list', 2);
+  db.collection('communityQueries').where('email', '==', email).onSnapshot(snap => {
     if (snap.empty) {
-      commEl.innerHTML = '<p>No community queries yet.</p>';
+      commEl.innerHTML = window.acUI
+        ? window.acUI.emptyState({
+            compact: true,
+            icon: 'fas fa-envelope-open-text',
+            title: 'No community queries yet',
+            description: 'Reach out anytime through the Contact page if you need guidance or support.',
+            actionText: 'Contact Support',
+            actionIcon: 'fas fa-paper-plane',
+            actionHref: 'contact.html'
+          })
+        : '<p>No community queries yet.</p>';
       return;
     }
     commEl.innerHTML = '';
-    
+
     // Sort in JS to avoid index requirement
     const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     docs.sort((a, b) => {
@@ -576,35 +741,25 @@ function loadUserQueries(uid) {
       const div = document.createElement('div');
       div.className = 'query-h-item';
       div.innerHTML = `
-          <div class="query-h-q">Q: ${q.query || q.question || '—'}</div>
+          <div class="query-h-q">Q: ${dashboardText(q.query || q.question || '—')}</div>
           <div class="query-h-ts">${q.createdAt?.toDate ? q.createdAt.toDate().toLocaleString() : ''}</div>
-          ${q.answer ? `<div class="query-h-reply"><i class="fas fa-check-circle"></i> ${q.answer}</div>`
+          ${q.answer ? `<div class="query-h-reply"><i class="fas fa-check-circle"></i> ${dashboardText(q.answer)}</div>`
           : '<div class="query-h-pending"><i class="fas fa-clock"></i> Awaiting admin reply</div>'}`;
       commEl.appendChild(div);
     });
   }, err => {
     console.error("Community Queries Error:", err);
-    commEl.innerHTML = `<p style="color:var(--red);">Error loading queries: ${err.message || 'Check console'}</p>`;
-  });
-}
-
-/* ── PROJECT NOTIFICATIONS ──────────────── */
-function setupProjectNotifications() {
-  db.collection('projects').where('ownerId', '==', currentUserId).onSnapshot(pSnap => {
-    pSnap.forEach(pDoc => {
-      db.collection('projects').doc(pDoc.id).collection('applications').onSnapshot(aSnap => {
-        aSnap.docChanges().forEach(change => {
-          if (change.type === 'added') {
-            const app = change.doc.data();
-            db.collection('notifications').add({
-              to: currentUserId,
-              message: `New application for "${pDoc.data().title}" from ${app.userName || 'a user'}`,
-              timestamp: firebase.firestore.FieldValue.serverTimestamp()
-            });
-          }
-        });
+    if (window.acUI?.renderErrorState) {
+      window.acUI.renderErrorState(commEl, {
+        compact: true,
+        title: 'Could not load your queries',
+        description: err?.message || 'Connection issue while loading community queries.',
+        retryText: 'Retry',
+        onRetry: () => loadUserQueries(uid)
       });
-    });
+    } else {
+      commEl.textContent = 'Could not load your queries. Please try again.';
+    }
   });
 }
 
@@ -683,8 +838,8 @@ function initGPACalculator() {
       const sgpaInput = tr.querySelector('.cgpa-sgpa-input');
       if (creditsInput && sgpaInput) {
         const credits = parseFloat(creditsInput.value) || 0;
-        const sgpa = parseFloat(sgpaInput.value) || 0;
-        if (credits > 0 && sgpa > 0) {
+        const sgpa = sgpaInput.valueAsNumber;
+        if (credits > 0 && sgpa >= 0 && sgpa <= 10) {
           totalSGPAPoints += (credits * sgpa);
           totalCredits += credits;
         }

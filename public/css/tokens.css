@@ -1,0 +1,113 @@
+/* ==========================================================================
+   The Ascent Circle — Shared Design Tokens
+   Single source of truth for colors, typography, spacing, radii, elevation,
+   and motion across light mode, dark mode, and prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  /* Brand & Accent Palette */
+  --ac-navy: #0b2240;
+  --ac-navy-mid: #123460;
+  --ac-blue: #1a5fa8;
+  --ac-blue-light: #2d8dd9;
+  --ac-gold: #f5a623;
+  --ac-green: #16a96b;
+  --ac-red: #e84040;
+  --ac-purple: #7c3aed;
+
+  /* Semantic Surfaces & Text (Light Theme) */
+  --ac-bg: #f4f8fd;
+  --ac-bg-elevated: #edf3fb;
+  --ac-surface: #ffffff;
+  --ac-surface-glass: rgba(255, 255, 255, 0.88);
+  --ac-text: #0d1f35;
+  --ac-muted: #5a7490;
+  --ac-border: rgba(11, 34, 64, 0.1);
+  --ac-border-strong: rgba(11, 34, 64, 0.18);
+  --ac-danger-bg: rgba(232, 64, 64, 0.1);
+  --ac-danger-border: rgba(232, 64, 64, 0.35);
+  --ac-success-bg: rgba(22, 169, 107, 0.12);
+  --ac-info-bg: rgba(45, 141, 217, 0.12);
+
+  /* Skeleton Tokens */
+  --ac-skel-base: rgba(11, 34, 64, 0.075);
+  --ac-skel-shine: rgba(255, 255, 255, 0.65);
+  --ac-skel-card-bg: rgba(255, 255, 255, 0.88);
+  --ac-skel-border: rgba(11, 34, 64, 0.09);
+
+  /* Typography */
+  --ac-font-display: 'Playfair Display', Georgia, serif;
+  --ac-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ac-text-xs: 0.75rem;
+  --ac-text-sm: 0.85rem;
+  --ac-text-base: 0.95rem;
+  --ac-text-lg: 1.15rem;
+  --ac-text-xl: 1.5rem;
+
+  /* Spacing Scale */
+  --ac-space-1: 0.25rem;
+  --ac-space-2: 0.5rem;
+  --ac-space-3: 0.75rem;
+  --ac-space-4: 1rem;
+  --ac-space-5: 1.35rem;
+  --ac-space-6: 1.75rem;
+  --ac-space-8: 2.4rem;
+
+  /* Radii */
+  --ac-radius-sm: 8px;
+  --ac-radius-md: 12px;
+  --ac-radius-lg: 16px;
+  --ac-radius-xl: 20px;
+  --ac-radius-pill: 999px;
+
+  /* Elevation */
+  --ac-shadow-sm: 0 2px 12px rgba(11, 34, 64, 0.07);
+  --ac-shadow-md: 0 10px 30px rgba(11, 34, 64, 0.14);
+  --ac-shadow-lg: 0 16px 48px rgba(11, 34, 64, 0.2);
+
+  /* Motion */
+  --ac-ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+  --ac-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ac-dur-fast: 0.16s;
+  --ac-dur-base: 0.24s;
+  --ac-dur-slow: 0.32s;
+}
+
+:root[data-theme="dark"] {
+  --ac-blue: #2d8dd9;
+  --ac-blue-light: #5ba8f5;
+  --ac-green: #2fd98a;
+  --ac-red: #ff6b6b;
+  --ac-purple: #a78bfa;
+
+  --ac-bg: #0d1826;
+  --ac-bg-elevated: #111f33;
+  --ac-surface: #152035;
+  --ac-surface-glass: rgba(21, 32, 53, 0.9);
+  --ac-text: #dce8f8;
+  --ac-muted: #7a9bbb;
+  --ac-border: rgba(255, 255, 255, 0.08);
+  --ac-border-strong: rgba(125, 191, 255, 0.22);
+  --ac-danger-bg: rgba(255, 107, 107, 0.12);
+  --ac-danger-border: rgba(255, 107, 107, 0.38);
+  --ac-success-bg: rgba(47, 217, 138, 0.14);
+  --ac-info-bg: rgba(91, 168, 245, 0.15);
+
+  --ac-skel-base: rgba(125, 191, 255, 0.09);
+  --ac-skel-shine: rgba(125, 191, 255, 0.18);
+  --ac-skel-card-bg: rgba(21, 32, 53, 0.88);
+  --ac-skel-border: rgba(255, 255, 255, 0.08);
+
+  --ac-shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --ac-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
+  --ac-shadow-lg: 0 18px 54px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root[data-theme="dark"] {
+    --ac-dur-fast: 0.01ms;
+    --ac-dur-base: 0.01ms;
+    --ac-dur-slow: 0.01ms;
+  }
+}

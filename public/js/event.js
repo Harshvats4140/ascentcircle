@@ -31,7 +31,7 @@ const EVENT_IMAGES = {
   // Example:
   //   'google cloud study jam': 'assets/images/events/cloud-jam.jpg',
   //   'placement bootcamp':     'assets/images/events/placement.jpg',
- 'Hidden Leaf Hackathon':  'assets/images/events/Hiddenleaf.jpg'
+ 'Hidden Leaf Hackathon':  'assets/images/events/Hiddenleaf.webp'
  
 };
 
@@ -56,16 +56,24 @@ function getCatMeta(tags) {
   return CAT_META[key] || CAT_META.default;
 }
 
+function toWebpAsset(url) {
+  const s = String(url || '').trim();
+  if (/^\/?assets\/images\/.+\.(?:jpe?g|png)$/i.test(s) && !/ascentcirclelogo\.png$/i.test(s)) {
+    return s.replace(/\.(?:jpe?g|png)$/i, '.webp');
+  }
+  return s;
+}
+
 function getEventImage(ev) {
   // 1. imageUrl set from admin panel (local path OR https:// URL) — highest priority
-  if (ev.imageUrl && ev.imageUrl.trim()) return ev.imageUrl.trim();
+  if (ev.imageUrl && ev.imageUrl.trim()) return toWebpAsset(ev.imageUrl);
   // 2. Legacy imgPathRef field
-  if (ev.imgPathRef && ev.imgPathRef.trim()) return ev.imgPathRef.trim();
+  if (ev.imgPathRef && ev.imgPathRef.trim()) return toWebpAsset(ev.imgPathRef);
   // 3. Check hardcoded map by Firestore document ID
-  if (ev.id && EVENT_IMAGES[ev.id]) return EVENT_IMAGES[ev.id];
+  if (ev.id && EVENT_IMAGES[ev.id]) return toWebpAsset(EVENT_IMAGES[ev.id]);
   // 4. Check hardcoded map by exact lowercase title
   const titleKey = (ev.title || '').toLowerCase().trim();
-  if (EVENT_IMAGES[titleKey]) return EVENT_IMAGES[titleKey];
+  if (EVENT_IMAGES[titleKey]) return toWebpAsset(EVENT_IMAGES[titleKey]);
   // 5. No image — use styled fallback
   return null;
 }
@@ -128,12 +136,61 @@ function parseDate(d) {
   const t = new Date(d).getTime();
   return isNaN(t) ? null : t;
 }
+function evTs(ev) {
+  if (ev.startDate) return parseDate(ev.startDate);
+  if (ev.dateYear && ev.dateMonth) return new Date(`${ev.dateYear}-${String(ev.dateMonth).padStart(2, '0')}-01`).getTime();
+  if (ev.dateYear) return new Date(`${ev.dateYear}-01-01`).getTime();
+  const text = ev.dateText || ev.customDateText || ev.date || '';
+  if (text) {
+    const matchYear = text.match(/\b(20\d\d)\b/);
+    if (matchYear) {
+      const yr = parseInt(matchYear[1]);
+      const months = ['january','february','march','april','may','june','july','august','september','october','november','december',
+                      'jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      for (let i = 0; i < months.length; i++) {
+        if (text.toLowerCase().includes(months[i])) {
+          const m = (i % 12) + 1;
+          return new Date(`${yr}-${String(m).padStart(2, '0')}-01`).getTime();
+        }
+      }
+      return new Date(`${yr}-01-01`).getTime();
+    }
+  }
+  return 0;
+}
+function evEndTs(ev) {
+  if (ev.endDate) return parseDate(ev.endDate);
+  if (ev.dateYear && ev.dateMonth) return new Date(`${ev.dateYear}-${String(ev.dateMonth).padStart(2, '0')}-28`).getTime();
+  if (ev.dateYear) return new Date(`${ev.dateYear}-12-31`).getTime();
+  const text = ev.dateText || ev.customDateText || ev.date || '';
+  if (text) {
+    const matchYear = text.match(/\b(20\d\d)\b/);
+    if (matchYear) {
+      const yr = parseInt(matchYear[1]);
+      const months = ['january','february','march','april','may','june','july','august','september','october','november','december',
+                      'jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      let foundM = -1;
+      for (let i = months.length - 1; i >= 0; i--) {
+        if (text.toLowerCase().includes(months[i])) {
+          foundM = (i % 12) + 1;
+          break;
+        }
+      }
+      if (foundM !== -1) {
+        return new Date(`${yr}-${String(foundM).padStart(2, '0')}-28`).getTime();
+      }
+      return new Date(`${yr}-12-31`).getTime();
+    }
+  }
+  return evTs(ev);
+}
 function deriveStatus(ev) {
+  if (ev.statusOverride) return ev.statusOverride;
   const now = Date.now();
-  const end = parseDate(ev.endDate || ev.startDate);
-  if (!end) return ev.status || 'completed';
+  const end = evEndTs(ev);
+  if (!end) return ev.status === 'upcoming' ? 'upcoming' : 'completed';
   if (end + 86400000 < now) return 'completed';
-  const start = parseDate(ev.startDate);
+  const start = evTs(ev);
   if (start && start <= now && end + 86400000 >= now) return 'live';
   return 'upcoming';
 }
@@ -163,7 +220,7 @@ let allEvents = [], activeStatus = 'all', activeCat = 'all', searchQ = '', sortM
 function buildImageHTML(ev) {
   const imgSrc = getEventImage(ev);
   if (imgSrc) {
-    return `<img src="${esc(imgSrc)}" alt="${esc(ev.title)}" loading="lazy"
+    return `<img src="${esc(imgSrc)}" alt="${esc(ev.title)}" loading="lazy" decoding="async"
       onerror="this.parentNode.innerHTML=buildFallback(${JSON.stringify(ev.tags||[])},${JSON.stringify(ev.title||'')})">`;
   }
   return buildFallback(ev.tags || [], ev.title || '');
@@ -187,8 +244,8 @@ function buildCard(ev, idx = 0) {
   const tags        = ev.tags || (ev.category ? [ev.category] : []);
 
   let actionHTML;
-  if (status !== 'completed' && ev.registerLink)
-    actionHTML = `<a class="btn-register" href="${esc(ev.registerLink)}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Register Now</a>`;
+  if (status !== 'completed' && acWebUrl(ev.registerLink, true))
+    actionHTML = `<a class="btn-register" href="${esc(acWebUrl(ev.registerLink, true))}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Register Now</a>`;
   else if (status === 'completed')
     actionHTML = `<div class="btn-done"><i class="fas fa-check-circle"></i> Completed</div>`;
   else
@@ -245,7 +302,31 @@ function render() {
   else list.sort((a,b) => (parseDate(b.startDate)||0)-(parseDate(a.startDate)||0));
   document.getElementById('resCount').textContent = `${list.length} event${list.length!==1?'s':''}`;
   if (!list.length) {
-    wrap.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No events match your filters.</p></div>`;
+    const hasFilter = activeStatus !== 'all' || activeCat !== 'all' || !!searchQ;
+    wrap.innerHTML = window.acUI
+      ? window.acUI.emptyState({
+          icon: hasFilter ? 'fas fa-filter-circle-xmark' : 'fas fa-calendar-xmark',
+          title: hasFilter ? 'No matching events found' : 'No events scheduled yet',
+          description: hasFilter
+            ? 'Try clearing your search or switching category and status filters to explore all events.'
+            : 'Upcoming workshops, webinars, and hackathons will appear here soon.',
+          actionText: hasFilter ? 'Reset Filters' : 'Contact Team',
+          actionIcon: hasFilter ? 'fas fa-rotate-left' : 'fas fa-paper-plane',
+          actionId: hasFilter ? 'resetEventFiltersBtn' : undefined,
+          actionHref: hasFilter ? undefined : 'contact.html'
+        })
+      : `<div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No events match your filters.</p></div>`;
+    const resetBtn = document.getElementById('resetEventFiltersBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        activeStatus = 'all'; activeCat = 'all'; searchQ = '';
+        const inp = document.getElementById('searchInp');
+        if (inp) inp.value = '';
+        document.querySelectorAll('[data-fs]').forEach(b => b.classList.toggle('active', b.dataset.fs === 'all'));
+        document.querySelectorAll('[data-fc]').forEach(b => b.classList.toggle('active', b.dataset.fc === 'all'));
+        render();
+      });
+    }
     return;
   }
   wrap.innerHTML = `<div class="events-grid">${list.map((e,i) => buildCard(e,i)).join('')}</div>`;
@@ -290,6 +371,10 @@ function buildCatChips() {
 
 /* ── Load events from Firestore ── */
 async function loadEvents() {
+  const wrap = document.getElementById('eventsWrap');
+  if (wrap && window.acUI) {
+    wrap.innerHTML = window.acUI.skeletons('events', 6);
+  }
   try {
     let snap;
     try { snap = await db.collection('events').orderBy('startDate','desc').get(); }
@@ -298,8 +383,17 @@ async function loadEvents() {
     allEvents.sort((a,b) => (parseDate(b.startDate)||0)-(parseDate(a.startDate)||0));
     updateStats(); buildCatChips(); renderFeatured(); render();
   } catch (err) {
-    document.getElementById('eventsWrap').innerHTML =
-      `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Could not load events. Please refresh.</p></div>`;
+    const wrap = document.getElementById('eventsWrap');
+    if (window.acUI?.renderErrorState) {
+      window.acUI.renderErrorState(wrap, {
+        title: 'Could not load events',
+        description: err?.message || 'We ran into a network problem while loading upcoming events.',
+        retryText: 'Retry Loading Events',
+        onRetry: loadEvents
+      });
+    } else if (wrap) {
+      wrap.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Could not load events. Please refresh.</p></div>`;
+    }
   }
 }
 
@@ -363,8 +457,8 @@ window.openDetail = function(id) {
   document.getElementById('dt-capacity').textContent = ev.maxParticipants ? `Max capacity: ${ev.maxParticipants}` : 'Unlimited capacity';
   
   const regBtn = document.getElementById('dt-reg-btn');
-  if (status !== 'completed' && ev.registerLink) {
-    regBtn.href = ev.registerLink;
+  if (status !== 'completed' && acWebUrl(ev.registerLink, true)) {
+    regBtn.href = acWebUrl(ev.registerLink, true);
     regBtn.classList.remove('disabled');
     regBtn.innerHTML = '<i class="fas fa-external-link-alt"></i> Register Now';
   } else {
@@ -423,7 +517,7 @@ if (sugModalEl) {
 // 3D PARALLAX & TILT INTERACTION (PREMIUM CARD & PREVIEW)
 // ════════════════════════════════════════════════════════
 document.addEventListener('mousemove', e => {
-  const card = e.target.closest('.event-card');
+  const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('.event-card') : null;
   if (!card) return;
   
   const rect = card.getBoundingClientRect();
@@ -450,7 +544,7 @@ document.addEventListener('mousemove', e => {
 });
 
 document.addEventListener('mouseleave', e => {
-  const card = e.target.closest('.event-card');
+  const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('.event-card') : null;
   if (!card) return;
   card.style.transform = '';
   card.style.boxShadow = '';
@@ -530,17 +624,20 @@ async function submitSuggestion() {
     const tags = (document.getElementById('sg-tags').value || '')
       .split(',').map(t => t.trim()).filter(Boolean);
 
-    await db.collection('pendingEvents').add({
+    await db.collection('event-proposals').add({
       title,
       tags,
       dateText       : document.getElementById('sg-date').value.trim()     || null,
       location       : document.getElementById('sg-location').value.trim() || null,
+      venue          : document.getElementById('sg-location').value.trim() || null,
       partner        : document.getElementById('sg-partner').value.trim()  || null,
       registerLink   : document.getElementById('sg-link').value.trim()     || null,
+      regLink        : document.getElementById('sg-link').value.trim()     || null,
       description    : document.getElementById('sg-desc').value.trim()     || null,
+      desc           : document.getElementById('sg-desc').value.trim()     || null,
       status         : 'pending',
-      submittedBy    : currentSugUser.displayName || currentSugUser.email || 'User',
-      submittedById  : currentSugUser.uid,
+      proposedBy     : currentSugUser.displayName || currentSugUser.email || 'User',
+      proposedById   : currentSugUser.uid,
       createdAt      : firebase.firestore.FieldValue.serverTimestamp()
     });
 

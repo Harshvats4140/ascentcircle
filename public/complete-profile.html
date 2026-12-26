@@ -5,11 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
      crossorigin="anonymous"></script>
-  <title>Complete Profile | The Ascent Circle</title>
+  <title>Complete Your Profile | The Ascent Circle</title>
+  <meta name="description" content="Complete your student profile on The Ascent Circle to unlock personalized academic resources, projects, and community discussions.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  
-</head><link rel="stylesheet" href="css/complete-profile.css"/>
+  <link rel="stylesheet" href="css/complete-profile.css"/>
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
+</head>
 <body>
 
 <!-- Loader -->
@@ -106,7 +114,7 @@
           <label>Email <span class="req">*</span></label>
           <div class="input-wrap">
             <i class="fas fa-envelope fi"></i>
-            <input type="email" id="email" placeholder="you@example.com" required maxlength="80" autocomplete="email">
+            <input type="email" id="email" placeholder="Enter your email address" required maxlength="80" autocomplete="email">
             <i class="input-check" id="emailCheck"></i>
       </div>
     </div>
@@ -129,7 +137,7 @@
           <label>Phone <span class="req">*</span></label>
           <div class="input-wrap">
             <i class="fas fa-mobile-alt fi"></i>
-            <input type="tel" id="phone" placeholder="9876543210" maxlength="15" required>
+            <input type="tel" id="phone" placeholder="10-digit mobile number" maxlength="15" required>
             <i class="input-check" id="phoneCheck"></i>
           </div>
         </div>
@@ -244,11 +252,8 @@
 </div>
 
 <!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="js/firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
 <script src="js/complete-profile.js"></script>
 
 </body>

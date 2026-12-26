@@ -517,6 +517,11 @@ body.loaded { opacity: 1; }
 .chip-x:hover { color: var(--red); }
 .saved-empty { font-size: 0.88rem; color: var(--muted); }
 
+/* ═══ FEATURED NOTE MARKER ═══ */
+.featured-note { border-color: rgba(245, 166, 35, 0.45); }
+.featured-note-badge { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0 0.4rem 0.55rem 0; color: #b77900; font-size: 0.7rem; font-weight: 700; }
+[data-theme="dark"] .featured-note-badge { color: var(--gold); }
+
 /* ═══ YEAR ACCORDION ═══ */
 .year-block { background: var(--card-bg); border-radius: var(--radius-md); box-shadow: var(--shadow-soft); border: 1px solid var(--border); margin-bottom: 1rem; overflow: hidden; }
 .year-head { padding: 1.1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; transition: background 0.2s; background: var(--card-bg); }

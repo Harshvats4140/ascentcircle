@@ -5,17 +5,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
-     crossorigin="anonymous"></script>
-  <title>Dashboard | The Ascent Circle</title>
+    crossorigin="anonymous"></script>
+  <title>Student Dashboard | The Ascent Circle</title>
+  <meta name="description" content="Your personalized Ascent Circle student dashboard featuring notifications, XP leaderboard, Q&A board, activity analytics, and SGPA/CGPA calculator.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="css/dashboard.css?v=1.3">
+  <link rel="stylesheet" href="css/dashboard.css?v=1.5">
   <link rel="stylesheet" href="css/pwa.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b2240">
-  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
 
 <body>
@@ -43,13 +50,12 @@
 
     <div class="sidebar-user">
       <div class="user-avatar-wrap">
-        <img src="assets/images/avatar.jpg" id="user-avatar" class="user-avatar"
-          onerror="this.style.display='none';document.getElementById('user-avatar-fb').style.display='flex'">
-        <div class="user-avatar-fallback" id="user-avatar-fb" style="display:none">?</div>
+        <img id="user-avatar" class="user-avatar" alt="" loading="lazy" decoding="async" style="display:none">
+        <div class="user-avatar-fallback" id="user-avatar-fb" role="img" aria-label="Member initials">M</div>
       </div>
       <div>
         <div class="user-info-name" id="sidebar-user-name">Member</div>
-        <button class="role-badge" id="sidebar-user-role">User</button>
+        <button type="button" class="role-badge" id="sidebar-user-role">User</button>
       </div>
     </div>
 
@@ -80,14 +86,15 @@
 
       <hr class="sidebar-divider">
       <div class="nav-section-label">Ecosystem</div>
-      <button class="sidebar-link" data-target="other-services"><i class="fas fa-th-large"></i><span>Other Services</span></button>
+      <button class="sidebar-link" data-target="other-services"><i class="fas fa-th-large"></i><span>Other
+          Services</span></button>
     </nav>
 
     <div class="sidebar-footer">
-      <div class="sidebar-logo-bottom" style="padding: 1rem; text-align: center; opacity: 0.4; filter: grayscale(1);">
-        <img src="assets/images/ascentcirclelogo.png" alt="Branding" style="width: 40px; margin-bottom: 0.5rem;">
-        <div style="font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; color: var(--text);">ASCENT CIRCLE</div>
-      </div>
+      <a href="index.html" class="sidebar-logo-bottom" style="display:block;padding:1rem;text-align:center;opacity:0.6;text-decoration:none;" title="Go to Home">
+        <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle" width="40" height="40" style="width:40px;height:40px;margin-bottom:0.5rem;border-radius:50%;">
+        <div style="font-size:0.7rem;font-weight:600;letter-spacing:1px;color:var(--text);">ASCENT CIRCLE</div>
+      </a>
       <button class="logout-link" id="logout-btn"><i class="fas fa-sign-out-alt"></i><span>Sign Out</span></button>
     </div>
   </aside>
@@ -98,7 +105,7 @@
     <!-- TOPBAR -->
     <div class="topbar">
       <div class="topbar-left">
-        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation"><i class="fas fa-bars"></i></button>
         <div>
           <div class="topbar-title" id="topbar-title">Overview</div>
           <div class="topbar-sub" id="welcome-message">Loading…</div>
@@ -318,20 +325,21 @@
                   <tbody id="sgpa-tbody">
                     <tr>
                       <td><input type="text" placeholder="e.g. Mathematics" class="gpa-input"></td>
-                      <td><input type="number" placeholder="Credits" class="gpa-input credit-input" min="0" step="0.5"></td>
+                      <td><input type="number" placeholder="Credits" class="gpa-input credit-input" min="0" step="0.5">
+                      </td>
                       <td>
                         <select class="gpa-input grade-input">
-                        <option value="10">A+ (Outstanding) - 10</option>
-                        <option value="9">A (Excellent) - 9</option>
-                        <option value="8">B+ (Very Good) - 8</option>
-                        <option value="7">B (Good) - 7</option>
-                        <option value="6">C+ (Above Average) - 6</option>
-                        <option value="5">C (Average) - 5</option>
-                        <option value="4">P (Pass) - 4</option>
-                        <option value="0">F (Fail) - 0</option>
+                          <option value="10">A+ (Outstanding) - 10</option>
+                          <option value="9">A (Excellent) - 9</option>
+                          <option value="8">B+ (Very Good) - 8</option>
+                          <option value="7">B (Good) - 7</option>
+                          <option value="6">C+ (Above Average) - 6</option>
+                          <option value="5">C (Average) - 5</option>
+                          <option value="4">P (Pass) - 4</option>
+                          <option value="0">F (Fail) - 0</option>
                         </select>
                       </td>
-                      <td><button class="gpa-del-btn"><i class="fas fa-times"></i></button></td>
+                      <td><button type="button" class="gpa-del-btn" aria-label="Remove row"><i class="fas fa-times"></i></button></td>
                     </tr>
                   </tbody>
                 </table>
@@ -376,7 +384,7 @@
                           step="0.5"></td>
                       <td><input type="number" placeholder="SGPA" class="gpa-input cgpa-sgpa-input" min="0" max="10"
                           step="0.01"></td>
-                      <td><button class="gpa-del-btn"><i class="fas fa-times"></i></button></td>
+                      <td><button type="button" class="gpa-del-btn" aria-label="Remove row"><i class="fas fa-times"></i></button></td>
                     </tr>
                   </tbody>
                 </table>
@@ -435,7 +443,8 @@
             <form id="profile-details-form">
               <div class="form-group">
                 <label>Bio</label>
-                <textarea id="setting-bio" placeholder="Tell us about yourself..." maxlength="200" style="width:100%; min-height:80px; padding:0.8rem; border-radius:10px; border:1.5px solid var(--border2); background:var(--bg); color:var(--text); font-family:var(--f-body); font-size:0.9rem; outline:none; resize:none;"></textarea>
+                <textarea id="setting-bio" placeholder="Tell us about yourself..." maxlength="200"
+                  style="width:100%; min-height:80px; padding:0.8rem; border-radius:10px; border:1.5px solid var(--border2); background:var(--bg); color:var(--text); font-family:var(--f-body); font-size:0.9rem; outline:none; resize:none;"></textarea>
               </div>
               <div class="form-group">
                 <label>College</label>
@@ -457,7 +466,8 @@
                   <option value="4">4th Year</option>
                 </select>
               </div>
-              <button type="submit" class="btn-primary btn-full"><i class="fas fa-user-edit"></i> Update Profile Details</button>
+              <button type="submit" class="btn-primary btn-full"><i class="fas fa-user-edit"></i> Update Profile
+                Details</button>
               <div id="details-status" class="form-message"></div>
             </form>
           </div>
@@ -477,9 +487,12 @@
                   id="info-course">—</span></div>
               <div class="account-info-row"><span class="account-info-label">College</span><span
                   class="account-info-val" id="info-college">—</span></div>
-              <div class="account-info-row"><span class="account-info-label">Year</span><span class="account-info-val" id="info-year">—</span></div>
-              <div class="account-info-row"><span class="account-info-label">Bio</span><span class="account-info-val" id="info-bio" style="max-width:200px; line-height:1.4; display:block;">—</span></div>
-              <div class="account-info-row"><span class="account-info-label">Gender</span><span class="account-info-val" id="info-gender">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Year</span><span class="account-info-val"
+                  id="info-year">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Bio</span><span class="account-info-val"
+                  id="info-bio" style="max-width:200px; line-height:1.4; display:block;">—</span></div>
+              <div class="account-info-row"><span class="account-info-label">Gender</span><span class="account-info-val"
+                  id="info-gender">—</span></div>
             </div>
           </div>
         </div>
@@ -497,47 +510,49 @@
 
         <div class="services-grid">
 
-         <!-- ── SERVICE CARD — YANTRAKART ── -->
-<a href="https://yantrakartira.web.app" target="_blank" rel="noopener" class="service-card">
-  <div class="service-icon-wrap sc-blue">
-    <i class="fas fa-microchip"></i>
-  </div>
-  <div class="service-body">
-    <div class="service-name">YantraKart</div>
-    <div class="service-desc">
-      An advanced E-commerce platform for purchasing electronic components, software tools, robotics kits, IoT modules, and project essentials for students and developers.
-    </div>
-    <div class="service-meta">
-      <span class="service-creator">
-        <i class="fas fa-user"></i> Harshvardhan
-      </span>
-      <span class="service-visit">
-        Visit <i class="fas fa-arrow-right"></i>
-      </span>
-    </div>
-  </div>
-</a>
+          <!-- ── SERVICE CARD — YANTRAKART ── -->
+          <a href="https://yantrakartira.web.app" target="_blank" rel="noopener" class="service-card">
+            <div class="service-icon-wrap sc-blue">
+              <i class="fas fa-microchip"></i>
+            </div>
+            <div class="service-body">
+              <div class="service-name">YantraKart</div>
+              <div class="service-desc">
+                An advanced E-commerce platform for purchasing electronic components, software tools, robotics kits, IoT
+                modules, and project essentials for students and developers.
+              </div>
+              <div class="service-meta">
+                <span class="service-creator">
+                  <i class="fas fa-user"></i> Harshvardhan
+                </span>
+                <span class="service-visit">
+                  Visit <i class="fas fa-arrow-right"></i>
+                </span>
+              </div>
+            </div>
+          </a>
 
-<!-- ── SERVICE CARD — CYBERSHIELDX ── -->
-<a href="https://example-cybershieldx.com" target="_blank" rel="noopener" class="service-card">
-  <div class="service-icon-wrap sc-red">
-    <i class="fas fa-shield-alt"></i>
-  </div>
-  <div class="service-body">
-    <div class="service-name">CyberShieldX</div>
-    <div class="service-desc">
-      A cybersecurity platform that detects phishing websites, suspicious URLs, and online threats to help users browse safely and stay protected from cyber attacks.
-    </div>
-    <div class="service-meta">
-      <span class="service-creator">
-        <i class="fas fa-user"></i> Anil Kumar
-      </span>
-      <span class="service-visit">
-        Visit <i class="fas fa-arrow-right"></i>
-      </span>
-    </div>
-  </div>
-</a>
+          <!-- ── SERVICE CARD — CYBERSHIELDX ── -->
+          <a href="https://cybershieldx.in" target="_blank" rel="noopener" class="service-card">
+            <div class="service-icon-wrap sc-red">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="service-body">
+              <div class="service-name">CyberShieldX</div>
+              <div class="service-desc">
+                A cybersecurity platform that detects phishing websites, suspicious URLs, and online threats to help
+                users browse safely and stay protected from cyber attacks.
+              </div>
+              <div class="service-meta">
+                <span class="service-creator">
+                  <i class="fas fa-user"></i> Anil Kumar
+                </span>
+                <span class="service-visit">
+                  Visit <i class="fas fa-arrow-right"></i>
+                </span>
+              </div>
+            </div>
+          </a>
         </div>
       </div>
 
@@ -549,47 +564,52 @@
   <div class="notif-panel" id="notifPanel">
     <div class="notif-panel-header">
       <span class="notif-panel-title">Notifications</span>
-      <button class="notif-close-btn" id="notifClose"><i class="fas fa-times"></i></button>
+      <button class="notif-close-btn" id="notifClose" aria-label="Close notifications"><i class="fas fa-times"></i></button>
     </div>
     <ul class="notif-list" id="notification-list">
       <li class="notif-empty">No notifications yet</li>
     </ul>
   </div>
 
-<!-- MOBILE BOTTOM NAV -->
-<div class="mobile-bottom-nav">
-  <a href="index.html">
-    <i class="fas fa-home"></i>
-    <span>Home</span>
-  </a>
-  <a href="events.html">
-    <i class="fas fa-calendar-alt"></i>
-    <span>Events</span>
-  </a>
-  <a href="chatbot.html">
-    <i class="fas fa-robot"></i>
-    <span>Aura</span>
-  </a>
-  <a href="team.html">
-    <i class="fas fa-users"></i>
-    <span>Team</span>
-  </a>
-  <a href="dashboard.html" id="mobile-dash-link" class="active">
-    <i class="fas fa-user-circle"></i>
-    <span>Account</span>
-  </a>
-</div>
+  <!-- MOBILE BOTTOM NAV -->
+  <div class="mobile-bottom-nav">
+    <a href="index.html">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="events.html">
+      <i class="fas fa-calendar-alt"></i>
+      <span>Events</span>
+    </a>
+    <a href="notes.html">
+      <i class="fas fa-book-open"></i>
+      <span>Notes</span>
+    </a>
+    <a href="dashboard.html" id="mobile-dash-link" class="active">
+      <i class="fas fa-user-circle"></i>
+      <span>Account</span>
+    </a>
+  </div>
 
 
+  <!-- ── CUSTOM CONFIRM MODAL ── -->
+  <div id="custom-confirm-overlay" style="display:none;">
+    <div id="custom-confirm-box">
+      <div id="custom-confirm-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <div id="custom-confirm-title">Are you sure?</div>
+      <div id="custom-confirm-msg">This action cannot be undone.</div>
+      <div id="custom-confirm-actions">
+        <button id="custom-confirm-cancel">Cancel</button>
+        <button id="custom-confirm-ok">Delete</button>
+      </div>
+    </div>
+  </div>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
-<script src="js/auth-guard.js"></script>
-<script src="js/pwa-handler.js"></script>
-  <script src="js/dashboard.js?v=1.2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/auth-guard.js"></script>
+  <script src="js/pwa-handler.js"></script>
+  <script src="js/dashboard.js?v=1.3"></script>
 </body>
 
 </html>

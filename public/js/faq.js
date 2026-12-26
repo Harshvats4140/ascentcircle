@@ -46,6 +46,9 @@
   /* ── LOAD FAQs ── */
   async function loadFaqs() {
     const list = document.getElementById('faqList');
+    if (list && window.acUI) {
+      list.innerHTML = window.acUI.skeletons('list', 5);
+    }
     try {
       const snap = await db.collection('faqs').orderBy('createdAt','desc').get();
       allFaqs = [];
@@ -69,8 +72,18 @@
         seen.add(k); return true;
       });
       updateStats(); render();
-    } catch {
-      list.innerHTML = `<li class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading FAQs. Please refresh.</p></li>`;
+    } catch (err) {
+      if (window.acUI?.renderErrorState) {
+        window.acUI.renderErrorState(list, {
+          tag: 'li',
+          title: 'Could not load FAQs',
+          description: err?.message || 'Unable to fetch frequently asked questions right now.',
+          retryText: 'Retry FAQs',
+          onRetry: loadFaqs
+        });
+      } else {
+        list.innerHTML = `<li class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading FAQs. Please refresh.</p></li>`;
+      }
     }
   }
 
@@ -81,8 +94,9 @@
   }
 
   function highlight(text, q) {
-    if (!q) return text;
-    return text.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark>$1</mark>');
+    if (!q) return acEscape(text);
+    const pattern = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return text.split(pattern).map((part, i) => i % 2 ? '<mark>' + acEscape(part) + '</mark>' : acEscape(part)).join('');
   }
 
   /* ── RENDER ── */
@@ -102,17 +116,36 @@
     document.getElementById('resultCount').textContent = `${filtered.length} FAQ${filtered.length !== 1 ? 's' : ''}`;
 
     if (!filtered.length) {
-      list.innerHTML = `<li class="empty-state"><i class="fas fa-search"></i><p>${searchQ ? 'No FAQs match your search.' : 'No FAQs yet.'}</p></li>`;
+      if (typeof list._acVirtualCleanup === 'function') list._acVirtualCleanup();
+      const hasFilter = activeFilter !== 'all' || !!searchQ;
+      list.innerHTML = window.acUI
+        ? window.acUI.emptyState({
+            tag: 'li',
+            icon: hasFilter ? 'fas fa-magnifying-glass' : 'fas fa-circle-question',
+            title: hasFilter ? 'No matching FAQs' : 'No FAQs published yet',
+            description: hasFilter
+              ? 'Try different search terms or clear your active filters to browse all answers.'
+              : 'Have a question about The Ascent Circle? Reach out and we will help you out.',
+            actionText: hasFilter ? 'Clear Filters' : 'Ask a Question',
+            actionIcon: hasFilter ? 'fas fa-rotate-left' : 'fas fa-envelope',
+            actionId: hasFilter ? 'resetFaqFiltersBtn' : undefined,
+            actionHref: hasFilter ? undefined : 'contact.html'
+          })
+        : `<li class="empty-state"><i class="fas fa-search"></i><p>${searchQ ? 'No FAQs match your search.' : 'No FAQs yet.'}</p></li>`;
+      document.getElementById('resetFaqFiltersBtn')?.addEventListener('click', () => {
+        searchQ = ''; activeFilter = 'all';
+        const inp = document.getElementById('faqSearch');
+        if (inp) inp.value = '';
+        document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.cat === 'all'));
+        render();
+      });
       return;
     }
 
-    list.innerHTML = '';
-    filtered.forEach(faq => {
+    const renderFaqItem = faq => {
       const dateStr = faq.date ? faq.date.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '';
       const myVote  = voted[faq.id];
-      const li = document.createElement('li');
-      li.className = 'faq-item anim';
-      li.innerHTML = `
+      return `<li class="faq-item anim">
         <div class="faq-head">
           <div class="faq-head-left">
             <div class="faq-q-icon">Q</div>
@@ -126,72 +159,106 @@
             <div class="faq-footer-divider"></div>
             <div class="faq-meta-row">
               <div class="faq-meta">
-                ${faq.askedBy ? `<i class="fas fa-user"></i>${faq.askedBy}` : ''}
+                ${faq.askedBy ? `<i class="fas fa-user"></i>${acEscape(faq.askedBy)}` : ''}
                 ${dateStr ? `<i class="fas fa-calendar-alt" style="margin-left:.4rem"></i>${dateStr}` : ''}
               </div>
               <div class="helpful-row">
                 <span class="helpful-lbl">Helpful?</span>
-                <button class="helpful-btn yes ${myVote==='yes'?'voted':''}" data-id="${faq.id}" data-vote="yes">
+                <button type="button" class="helpful-btn yes ${myVote==='yes'?'voted':''}" data-id="${faq.id}" data-vote="yes">
                   <i class="fas fa-thumbs-up"></i> ${faq.helpful||0}
                 </button>
-                <button class="helpful-btn no ${myVote==='no'?'voted':''}" data-id="${faq.id}" data-vote="no">
+                <button type="button" class="helpful-btn no ${myVote==='no'?'voted':''}" data-id="${faq.id}" data-vote="no">
                   <i class="fas fa-thumbs-down"></i>
                 </button>
               </div>
             </div>
           </div>
-        </div>`;
-      list.appendChild(li);
-    });
+        </div>
+      </li>`;
+    };
 
-    // Observe new items
-    list.querySelectorAll('.anim').forEach(el => ro.observe(el));
+    const bindFaqSlice = container => {
+      container.querySelectorAll('.anim').forEach(el => ro.observe(el));
 
-    // Accordion
-    list.querySelectorAll('.faq-head').forEach(head => {
-      head.addEventListener('click', () => {
-        const item   = head.parentElement;
-        const body   = head.nextElementSibling;
-        const isOpen = item.classList.contains('open-item');
+      container.querySelectorAll('.faq-head').forEach(head => {
+        head.addEventListener('click', () => {
+          const item   = head.parentElement;
+          const body   = head.nextElementSibling;
+          const isOpen = item.classList.contains('open-item');
 
-        // Close all
-        document.querySelectorAll('.faq-item').forEach(i => {
-          i.classList.remove('open-item');
-          i.querySelector('.faq-body').style.maxHeight = null;
-        });
+          document.querySelectorAll('.faq-item').forEach(i => {
+            i.classList.remove('open-item');
+            const b = i.querySelector('.faq-body');
+            if (b) b.style.maxHeight = null;
+          });
 
-        if (!isOpen) {
-          item.classList.add('open-item');
-          body.style.maxHeight = body.scrollHeight + 'px';
-        }
-      });
-    });
-
-    // Helpful votes
-    list.querySelectorAll('.helpful-btn').forEach(btn => {
-      btn.addEventListener('click', async e => {
-        e.stopPropagation();
-        const id = btn.dataset.id; const vote = btn.dataset.vote;
-        if (voted[id]) return;
-        voted[id] = vote;
-        localStorage.setItem('faq_votes', JSON.stringify(voted));
-        if (vote === 'yes') {
-          const faq = allFaqs.find(f => f.id === id);
-          if (faq) {
-            faq.helpful = (faq.helpful || 0) + 1;
-            btn.innerHTML = `<i class="fas fa-thumbs-up"></i> ${faq.helpful}`;
-            try { await db.collection('faqs').doc(id).update({ helpful: firebase.firestore.FieldValue.increment(1) }); } catch {}
-            updateStats();
+          if (!isOpen) {
+            item.classList.add('open-item');
+            body.style.maxHeight = body.scrollHeight + 'px';
           }
-        }
-        btn.classList.add('voted');
-        btn.closest('.helpful-row').querySelectorAll('.helpful-btn').forEach(b => { if (!b.classList.contains('voted')) b.style.opacity = '.4'; });
+        });
       });
-    });
+
+      // Helpful votes (Optimistic UI with rollback)
+      container.querySelectorAll('.helpful-btn').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          const id = btn.dataset.id; const vote = btn.dataset.vote;
+          if (voted[id]) return;
+
+          const row = btn.closest('.helpful-row');
+          const faq = allFaqs.find(f => f.id === id);
+          const prevHelpful = faq ? (faq.helpful || 0) : 0;
+
+          voted[id] = vote;
+          localStorage.setItem('faq_votes', JSON.stringify(voted));
+          btn.classList.add('voted');
+          window.acUI?.pop(btn);
+          row?.querySelectorAll('.helpful-btn').forEach(b => { if (!b.classList.contains('voted')) b.style.opacity = '.4'; });
+
+          if (vote === 'yes' && faq) {
+            faq.helpful = prevHelpful + 1;
+            btn.innerHTML = `<i class="fas fa-thumbs-up"></i> ${faq.helpful}`;
+            updateStats();
+            try {
+              await db.collection('faqs').doc(id).update({ helpful: firebase.firestore.FieldValue.increment(1) });
+            } catch {
+              delete voted[id];
+              localStorage.setItem('faq_votes', JSON.stringify(voted));
+              faq.helpful = prevHelpful;
+              btn.innerHTML = `<i class="fas fa-thumbs-up"></i> ${prevHelpful}`;
+              btn.classList.remove('voted');
+              row?.querySelectorAll('.helpful-btn').forEach(b => { b.style.opacity = ''; });
+              updateStats();
+            }
+          }
+        });
+      });
+    };
+
+    if (window.acUI?.mountVirtualList) {
+      window.acUI.mountVirtualList(list, {
+        items: filtered,
+        mode: 'list',
+        itemHeight: 74,
+        overscan: 6,
+        threshold: 25,
+        renderItem: renderFaqItem,
+        onRenderSlice: bindFaqSlice
+      });
+    } else {
+      list.innerHTML = filtered.map(renderFaqItem).join('');
+      bindFaqSlice(list);
+    }
   }
 
   /* ── EVENTS ── */
-  document.getElementById('faqSearch').addEventListener('input', function() { searchQ = this.value.toLowerCase().trim(); render(); });
+  let faqSearchTimer;
+  document.getElementById('faqSearch').addEventListener('input', function() {
+    const val = this.value.toLowerCase().trim();
+    clearTimeout(faqSearchTimer);
+    faqSearchTimer = setTimeout(() => { searchQ = val; render(); }, 250);
+  });
   document.getElementById('sortSel').addEventListener('change', function() { sortMode = this.value; render(); });
   document.getElementById('filterChips').querySelectorAll('.chip').forEach(c => {
     c.addEventListener('click', () => {

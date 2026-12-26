@@ -3,10 +3,18 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Project Responses | The Ascent Circle</title>
+  <title>Project Applications | The Ascent Circle</title>
+  <meta name="description" content="Review, accept, or manage teammate applications for your published project on The Ascent Circle.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <link rel="stylesheet" href="css/project-response.css">
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
 <body>
 
@@ -25,13 +33,16 @@
 <!-- Topbar -->
 <div class="topbar">
   <div class="topbar-left">
-    <a href="project.html" class="back-btn"><i class="fas fa-arrow-left"></i> Projects</a>
+    <a href="project.html" class="back-btn" aria-label="Back to projects"><i class="fas fa-arrow-left"></i> <span>Projects</span></a>
     <span class="topbar-title">Applications</span>
   </div>
   <div class="topbar-right">
-    <button class="export-btn" id="exportBtn"><i class="fas fa-download"></i> Export CSV</button>
-    <button class="theme-toggle" id="themeToggle">
+    <button class="export-btn" id="exportBtn" title="Export CSV" aria-label="Export CSV"><i class="fas fa-download"></i> <span>Export CSV</span></button>
+    <button class="theme-toggle" id="themeToggle" aria-label="Change theme">
       <i class="fas fa-moon" id="themeIcon"></i>
+    </button>
+    <button class="ac-mobile-menu-btn" id="acMobileMenuBtn" type="button" title="Open Menu" aria-label="Open navigation menu" aria-expanded="false">
+      <i class="fas fa-bars"></i>
     </button>
   </div>
 </div>
@@ -88,12 +99,11 @@
 </div>
 
 <!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="js/firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth-guard.js"></script>
 
 <script src="js/project-response.js"></script>
 </body>
 </html>
+

@@ -93,6 +93,18 @@
     .auth-card-header h2{font-family:var(--f-display);font-size:1.65rem;color:var(--navy);margin-bottom:.3rem;}
     .auth-card-header p{font-size:.86rem;color:var(--muted);}
 
+    /* GOOGLE BTN */
+    .google-btn{width:100%;padding:.82rem 1rem;border:1.5px solid var(--border2);border-radius:10px;background:var(--card);color:var(--text);font-family:var(--f-body);font-size:.92rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.75rem;transition:all .2s ease;margin-bottom:1rem;}
+    .google-btn:hover{background:var(--sky);border-color:var(--blue-light);box-shadow:var(--shadow-sm);}
+    [data-theme="dark"] .google-btn{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.15);color:#ffffff;}
+    [data-theme="dark"] .google-btn:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);}
+    .google-btn img, .google-btn svg{width:18px;height:18px;flex-shrink:0;}
+
+    /* DIVIDER */
+    .divider{display:flex;align-items:center;gap:.75rem;margin:1rem 0 1.5rem 0;}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border2);}
+    .divider span{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
+
     /* METHOD TOGGLE */
     .method-toggle{display:flex;background:var(--bg);border-radius:10px;border:1.5px solid var(--border2);padding:4px;margin-bottom:1.5rem;gap:4px;}
     .method-btn{flex:1;padding:.55rem 0;border-radius:7px;background:none;border:none;font-family:var(--f-body);font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;transition:background .2s,color .2s;}
@@ -177,6 +189,31 @@
     .btn-cancel-verify{background:none;border:none;color:var(--muted);font-size:.8rem;font-family:var(--f-body);cursor:pointer;margin-top:.3rem;}
     .btn-cancel-verify:hover{color:var(--red);}
     .verify-msg{margin-top:.75rem;}
+    /* MOBILE BRAND LOGO (DEFAULT HIDDEN ON DESKTOP) */
+    .mobile-brand-logo {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      margin-bottom: 1.2rem;
+    }
+    .mobile-brand-logo img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .mobile-brand-logo span {
+      font-family: var(--f-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .mobile-brand-logo span {
+      color: #ffffff;
+    }
 
     /* RESEND */
     .resend-row{text-align:center;margin-top:.6rem;font-size:.8rem;color:var(--muted);}
@@ -189,6 +226,33 @@
     .auth-switch a:hover{text-decoration:underline;}
     .hidden{display:none!important;}
 
-    @media(max-width:860px){.auth-left{display:none;}.auth-right{margin-left:0;padding:1.5rem 1rem;}.auth-card{padding:1.8rem 1.2rem;}}
-    @media(max-width:480px){.auth-card{padding:1.5rem 1rem;border-radius:16px;}.otp-digit{width:40px;height:46px;font-size:1.2rem;}}
- 
+    /* RESPONSIVE MEDIA QUERIES & TOUCH OPTIMIZATIONS */
+    @media(max-width:860px){
+      .auth-left{display:none;}
+      .auth-right{margin-left:0;padding:2.5rem 1.2rem;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+      .auth-card{padding:2rem 1.4rem;max-width:440px;margin:0 auto;}
+      .mobile-brand-logo{display:flex;}
+      .theme-toggle-float{top:1rem;right:1rem;width:40px;height:40px;}
+    }
+
+    @media(max-width:480px){
+      .auth-right{padding:1.5rem .85rem;}
+      .auth-card{padding:1.6rem 1.1rem;border-radius:16px;box-shadow:var(--shadow-sm);}
+      .auth-card-header h2{font-size:1.4rem;}
+      .auth-card-header p{font-size:.8rem;}
+      /* Prevent iOS Safari auto-zoom on input focus */
+      .input-wrap input,
+      .input-wrap select {
+        font-size: 16px !important;
+        padding-top: .8rem;
+        padding-bottom: .8rem;
+      }
+      .google-btn{padding:.85rem .8rem;font-size:.9rem;min-height:48px;}
+      .google-btn:active,.submit-btn:active,.btn-next:active,.btn-back:active,.method-btn:active{transform:scale(0.98);}
+      .btn-row{gap:.5rem;}
+      .btn-next,.submit-btn,.btn-back{min-height:48px;font-size:.88rem;}
+      .prog-circle{width:26px;height:26px;font-size:.72rem;}
+      .prog-label{font-size:.6rem;letter-spacing:0;}
+      .otp-digit{width:38px;height:44px;font-size:1.15rem;}
+      .otp-inputs{gap:.35rem;}
+    }

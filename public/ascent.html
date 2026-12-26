@@ -6,9 +6,17 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
      crossorigin="anonymous"></script>
   <title>Team Dashboard | The Ascent Circle</title>
+  <meta name="description" content="Internal team operations dashboard for managing community queries, forum moderation, contact inquiries, and event proposals on The Ascent Circle.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-   <link rel="stylesheet" href="css/ascent.css">
+   <link rel="stylesheet" href="css/ascent.css?v=2.6">
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
 <body>
 
@@ -68,6 +76,12 @@
     <div class="nav-section-label" style="margin-top:0.5rem;">Events</div>
     <button class="nav-item" data-tab="propose-event" onclick="switchTab('propose-event')">
       <i class="fas fa-calendar-plus"></i> Propose Event
+    </button>
+    <button class="nav-item" data-tab="propose-wof" onclick="switchTab('propose-wof')">
+      <i class="fas fa-trophy"></i> Nominate Wall of Fame
+    </button>
+    <button class="nav-item" data-tab="team-gallery" onclick="switchTab('team-gallery')">
+      <i class="fas fa-images"></i> Manage Team Gallery
     </button>
 
     <div class="nav-section-label" id="adminSection" style="display:none;margin-top:0.5rem;">Admin</div>
@@ -340,11 +354,13 @@
                 <!-- Custom Mode -->
                 <div class="form-group date-field-custom" style="grid-column: 1 / -1; display:none;">
                   <label class="form-label">Custom Date Text <span style="color:var(--red);">*</span></label>
-                  <input type="text" id="ev-custom-date" class="search-input" style="width:100%;" placeholder="e.g. Coming Soon, Q3 2025, TBD">
+                  <input type="text" id="ev-custom-date" class="search-input" style="width:100%;" placeholder="e.g. Oct 2026 or Schedule TBA">
                 </div>
                 <div class="form-group" style="grid-column: 1 / -1;">
                   <label class="form-label">Banner Image URL</label>
                   <input type="text" id="ev-image" class="search-input" style="width:100%;" placeholder="e.g. assets/images/events/banner.jpg or https://...">
+                  <button type="button" class="btn btn-ghost btn-sm" id="openEventPhotoLibrary" style="margin-top:.6rem;"><i class="fas fa-images"></i> Choose banner from library</button>
+                  <div id="eventPhotoLibrary" class="photo-library" hidden></div>
                   <p style="font-size:0.7rem; color:var(--muted); margin-top:0.3rem;">Paste a direct link to an image for the event banner or a local path.</p>
                 </div>
                 <div class="form-group">
@@ -380,7 +396,7 @@
               
               <div id="event-status" class="form-message" style="margin-top:1rem; padding:0.8rem; border-radius:8px; display:none;"></div>
               
-              <div style="margin-top:1.5rem; display:flex; justify-content:flex-end; gap:0.8rem;">
+              <div class="proposal-actions" style="margin-top:1.5rem; display:flex; justify-content:flex-end; gap:0.8rem;">
                 <button type="button" class="btn btn-ghost" onclick="resetProposalForm()"><i class="fas fa-undo"></i> Reset</button>
                 <button type="submit" class="btn btn-primary" style="padding:0.7rem 1.8rem;"><i class="fas fa-paper-plane"></i> Submit Proposal</button>
               </div>
@@ -396,7 +412,7 @@
           <div class="sec-card-body">
             <div class="event-preview-card">
               <div class="prev-img-wrap" id="prev-img-wrap">
-                <img id="prev-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;">
+                <img id="prev-img" src="" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:none;">
                 <i id="prev-placeholder" class="fas fa-image" style="font-size:2.5rem; color:var(--muted); opacity:0.4;"></i>
                 <div class="prev-cat-badge" id="prev-cat">Category</div>
               </div>
@@ -417,6 +433,109 @@
               <p style="font-size:0.72rem; color:var(--muted); line-height:1.5;">Proposals are reviewed by the core team. You will be notified via email or dashboard notification once your event is approved and published.</p>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MANAGE TEAM GALLERY TAB ══ -->
+    <div class="tab-view" id="tab-team-gallery">
+      <div class="sec-card">
+        <div class="sec-card-header"><div class="sec-card-title"><i class="fas fa-images"></i> Shared Team Gallery</div></div>
+        <div class="sec-card-body">
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.6;margin-top:0;">Add common team moments, event photos, and behind-the-scenes glimpses. These photos appear on the public Team page, not on individual member profiles.</p>
+          <textarea id="teamGalleryPhotos" class="search-input" rows="6" style="width:100%;resize:vertical;" placeholder="One photo URL or library path per line"></textarea>
+          <button type="button" class="btn btn-ghost btn-sm" id="openTeamGalleryLibrary" style="margin-top:.7rem;"><i class="fas fa-images"></i> Choose photos from library</button>
+          <div id="teamGalleryLibrary" class="photo-library" hidden></div>
+          <div id="teamGalleryPreview" class="team-gallery-admin-preview"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:1rem;"><button type="button" class="btn btn-primary" id="saveTeamGallery"><i class="fas fa-save"></i> Save Team Gallery</button></div>
+          <div id="teamGalleryStatus" class="form-message" style="display:none;margin-top:1rem;padding:.7rem;border-radius:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROPOSE WALL OF FAME ENTRY TAB ══ -->
+    <div class="tab-view" id="tab-propose-wof">
+      <div class="sec-card">
+        <div class="sec-card-header">
+          <div class="sec-card-title"><i class="fas fa-trophy"></i> Nominate a Wall of Fame Entry</div>
+        </div>
+        <div class="sec-card-body">
+          <form id="wof-proposal-form" class="proposal-form">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label" for="wp-name">Name / Award Title <span style="color:var(--red);">*</span></label>
+                <input type="text" id="wp-name" class="search-input" style="width:100%;" placeholder="e.g. Ananya Sharma or Hackathon Winner" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category <span style="color:var(--red);">*</span></label>
+                <select id="wp-category" class="search-input" style="width:100%;" required>
+                  <option value="academic">Academic Award</option>
+                  <option value="event">Event Award</option>
+                  <option value="contributor">Community Contributor</option>
+                  <option value="community">Community Honour</option>
+                </select>
+              </div>
+              <div class="form-group wp-field" data-categories="academic">
+                <label class="form-label">CGPA <span style="color:var(--red);">*</span></label>
+                <input type="number" id="wp-cgpa" class="search-input" style="width:100%;" min="0" max="10" step="0.01" placeholder="e.g. 9.48">
+              </div>
+              <div class="form-group wp-field" data-categories="academic">
+                <label class="form-label">Course <span style="color:var(--red);">*</span></label>
+                <input type="text" id="wp-course" class="search-input" style="width:100%;" placeholder="e.g. BE CSE">
+              </div>
+              <div class="form-group wp-field" data-categories="event">
+                <label class="form-label">Event / Competition Name <span style="color:var(--red);">*</span></label>
+                <input type="text" id="wp-event" class="search-input" style="width:100%;" placeholder="e.g. Ascent Hackathon 2026">
+              </div>
+              <div class="form-group wp-field" data-categories="event">
+                <label class="form-label">Prize / Position <span style="color:var(--red);">*</span></label>
+                <input type="text" id="wp-prize" class="search-input" style="width:100%;" placeholder="e.g. First Prize or 2nd Runner-up">
+              </div>
+              <div class="form-group wp-field" data-categories="event">
+                <label class="form-label">Team Members</label>
+                <input type="text" id="wp-team" class="search-input" style="width:100%;" placeholder="Names separated by commas">
+              </div>
+              <div class="form-group wp-field" data-categories="contributor">
+                <label class="form-label">Contribution / Role <span style="color:var(--red);">*</span></label>
+                <input type="text" id="wp-contribution" class="search-input" style="width:100%;" placeholder="e.g. Mentoring, Content, Event Volunteer">
+              </div>
+              <div class="form-group wp-field" data-categories="contributor">
+                <label class="form-label">Points / Impact</label>
+                <input type="number" id="wp-points" class="search-input" style="width:100%;" min="0" placeholder="e.g. 1250">
+              </div>
+              <div class="form-group wp-field" data-categories="community">
+                <label class="form-label">Honour / Recognition <span style="color:var(--red);">*</span></label>
+                <input type="text" id="wp-honour" class="search-input" style="width:100%;" placeholder="e.g. Community Excellence Award">
+              </div>
+              <div class="form-group wp-field" data-categories="community">
+                <label class="form-label">Awarding Organisation <span style="color:var(--red);">*</span></label>
+                <input type="text" id="wp-organisation" class="search-input" style="width:100%;" placeholder="e.g. GDG Jalandhar">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Year</label>
+                <input type="text" id="wp-year" class="search-input" style="width:100%;" placeholder="e.g. 2026">
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Photo URL or Local Image Path</label>
+                <input type="text" id="wp-photo" class="search-input" style="width:100%;" placeholder="assets/images/WALLOFFAME/photo.jpg or https://...">
+                <button type="button" class="btn btn-ghost btn-sm" id="openWpPhotoLibrary" style="margin-top:.6rem;"><i class="fas fa-images"></i> Choose from photo library</button>
+                <div id="wp-photo-library" class="photo-library" hidden></div>
+                <label class="form-label" for="wp-photos" style="display:block;margin-top:.8rem;">Additional Photos <span style="font-weight:400;color:var(--muted);">(multiple allowed)</span></label>
+                <textarea id="wp-photos" class="search-input" rows="3" style="width:100%;margin-top:.6rem;resize:vertical;" placeholder="Selected additional photos will appear here"></textarea>
+                <div id="wp-photo-preview-wrap" style="display:none;margin-top:.7rem;border-radius:10px;overflow:hidden;border:1px solid var(--border2);">
+                  <img id="wp-photo-preview" alt="Photo preview" loading="lazy" decoding="async" style="width:100%;max-height:180px;object-fit:cover;display:block;">
+                </div>
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Description / Quote</label>
+                <textarea id="wp-desc" class="search-input" style="width:100%;min-height:100px;resize:vertical;padding:.8rem;" placeholder="Tell us why this person or achievement belongs on the Wall of Fame..."></textarea>
+              </div>
+            </div>
+            <div id="wof-status" class="form-message" style="margin-top:1rem;padding:.8rem;border-radius:8px;display:none;"></div>
+            <div class="proposal-actions" style="margin-top:1.5rem;display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" style="padding:.7rem 1.8rem;"><i class="fas fa-paper-plane"></i> Submit Nomination</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
@@ -441,12 +560,9 @@
 </div>
 
 <!-- Firebase SDKs -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="js/firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
 <script src="js/auth-guard.js"></script>
-<script src="js/ascent.js"></script>
+<script src="js/ascent.js?v=2.1"></script>
 </body>
 </html>

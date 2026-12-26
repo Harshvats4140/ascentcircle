@@ -36,10 +36,10 @@ const AURA_KB = [
   /* ── PLATFORM CORE & MISSION ── */
   {
     k: [
-      'what is ascent circle', 'what is this platform', 'tell me about ascent circle', 
-      'about this website', 'explain this site', 'what does this do', 'about', 'about us', 
-      'what is this', 'website info', 'platform info', 'ascent circle info', 'vision', 
-      'mission', 'purpose', 'goal', 'why ascent circle', 'about the platform', 
+      'what is ascent circle', 'what is this platform', 'tell me about ascent circle',
+      'about this website', 'explain this site', 'what does this do', 'about', 'about us',
+      'what is this', 'website info', 'platform info', 'ascent circle info', 'vision',
+      'mission', 'purpose', 'goal', 'why ascent circle', 'about the platform',
       'about content', 'site info', 'roadmap', 'platform details', 'who are you guys'
     ],
     r: `🎓 **The Ascent Circle** is a vibrant student-led ecosystem built to bridge the gap between learning and doing! 🚀\n\n**Our Mission:** To provide every student with the resources, mentorship, and team they need to succeed.\n\n**Key Features:**\n- 📚 **[Notes Library](notes.html)** — 150+ academic resources\n- 💬 **[Discussion Hub](forum.html)** — Where ideas meet answers\n- 🚀 **[Project Incubator](project.html)** — Where dreams find teams\n- 📊 **[GPA Calculator](dashboard.html)** — Track your academic progress\n- 🏆 **[Wall of Fame](wall-of-fame.html)** — Recognition for your hard work\n\nIt's your one-stop-shop for everything you need to excel in college! 🌟`,
@@ -89,7 +89,7 @@ const AURA_KB = [
   /* ── SOCIAL & COMMUNITY ── */
   {
     k: ['whatsapp', 'instagram', 'linkedin', 'social media', 'group'],
-    r: `🌐 **Stay in the Loop!**\n\nDon't miss out on the latest updates, memes, and networking opportunities! 📲\n\n- 📸 **[Instagram](${CONTACT_INFO.instagram})** — For the best community vibes\n- 💼 **[LinkedIn](${CONTACT_INFO.linkedin})** — For the professional side of things\n- 💬 **[WhatsApp Group](${CONTACT_INFO.whatsapp})** — Chat with 5000+ members instantly!\n\nCome say hi! 👋`,
+    r: `🌐 **Stay in the Loop!**\n\nDon't miss out on the latest updates, memes, and networking opportunities! 📲\n\n- 📸 **[Instagram](${CONTACT_INFO.instagram})** — For the best community vibes\n- 💼 **[LinkedIn](${CONTACT_INFO.linkedin})** — For the professional side of things\n- 💬 **[WhatsApp Group](${CONTACT_INFO.whatsapp})** — Chat with 10000+ members instantly!\n\nCome say hi! 👋`,
     s: ['Join WhatsApp', 'Follow on Instagram']
   },
   {
@@ -132,7 +132,7 @@ const FALLBACK_AURA = `Hmm, I'm still learning that one! 🤔 But don't worry, I
 ════════════════════════════════════════ */
 
 function auraBrain(input) {
-  const query = input.toLowerCase().replace(/[?!.,;:'"]/g,'').trim();
+  const query = input.toLowerCase().replace(/[?!.,;:'"]/g, '').trim();
   if (!query) return null;
 
   let bestMatch = null;
@@ -182,7 +182,7 @@ const AuraUI = {
   init(config = { mode: 'widget' }) {
     this.config = config;
     this.setupEventListeners();
-    
+
     if (this.config.mode === 'full') {
       this.initFullMode();
     } else {
@@ -193,14 +193,14 @@ const AuraUI = {
   initWidgetMode() {
     const widget = document.getElementById('aura-widget');
     if (!widget) return;
-    
+
     // Inject enhanced header and footer if not present
     if (!widget.querySelector('.wh-status')) {
       const header = widget.querySelector('.widget-header');
       if (header) {
         header.innerHTML = `
         <div class="wh-left">
-          <div class="wh-avatar"><img src="assets/images/male-avatar.png" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div>
+          <div class="wh-avatar"><img src="assets/images/aura-logo.svg" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div>
           <div class="wh-info">
             <div class="wh-name">Aura</div>
             <div class="wh-status">Online • AI Website Guide</div>
@@ -213,7 +213,7 @@ const AuraUI = {
       `;
       }
     }
-    
+
     if (!widget.querySelector('.widget-footer')) {
       const footer = document.createElement('div');
       footer.className = 'widget-footer';
@@ -243,7 +243,7 @@ const AuraUI = {
       if (header && !header.querySelector('.theme-local-toggle')) {
         const toggle = document.createElement('button');
         toggle.className = 'wh-btn theme-local-toggle';
-        
+
         // Default to platform theme if no local preference
         let savedTheme = localStorage.getItem('aura-theme');
         if (!savedTheme) {
@@ -251,25 +251,25 @@ const AuraUI = {
         }
         const isCurrentlyLight = savedTheme === 'light';
         toggle.innerHTML = isCurrentlyLight ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-        
+
         toggle.style.marginLeft = '8px';
         toggle.title = "Toggle Chat Theme";
-        
+
         const actions = header.querySelector('.wh-actions') || header.querySelector('.full-chat-actions');
         if (actions) actions.appendChild(toggle); // Put at the end (right)
-        
+
         toggle.onclick = (e) => {
           e.stopPropagation();
           this.toggleLocalTheme(toggle);
         };
-        
+
         // Initial state
         if (isCurrentlyLight) {
           this.toggleLocalTheme(toggle, true);
         } else if (savedTheme === 'dark') {
           // Explicitly ensure dark theme class is NOT present or handled
           const container = isWidget ? document.getElementById('aura-widget') : document.querySelector('.full-page-chatbot');
-          if(container) container.classList.remove('light-theme');
+          if (container) container.classList.remove('light-theme');
         }
       }
     };
@@ -306,7 +306,7 @@ const AuraUI = {
         if (widget && fab) {
           widget.classList.remove('open');
           fab.classList.remove('active');
-          fab.innerHTML = `<img src="assets/images/male-avatar.png" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+          fab.innerHTML = `<img src="assets/images/aura-logo.svg" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
           document.body.style.overflow = ''; // Unlock scroll
         }
       }
@@ -330,11 +330,11 @@ const AuraUI = {
       const fabContainer = document.querySelector('.aura-fab-container');
       const fab = document.getElementById('aura-fab');
       const widget = document.getElementById('aura-widget');
-      
+
       if (fabContainer && fab && widget) {
         // Use Avatar by default
-        fab.innerHTML = `<img src="assets/images/male-avatar.png" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-        
+        fab.innerHTML = `<img src="assets/images/aura-logo.svg" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+
         // DRAGGABLE LOGIC - Apply to container
         let isDragging = false;
         let startX, startY, initialX, initialY;
@@ -350,19 +350,19 @@ const AuraUI = {
 
         const doDragging = (clientX, clientY) => {
           if (window.innerWidth <= 768) return; // Disable dragging on mobile (full screen mode)
-          
+
           if (Math.abs(clientX - startX) > 5 || Math.abs(clientY - startY) > 5) {
             isDragging = true;
             fabContainer.style.cursor = 'grabbing';
             fabContainer.style.bottom = 'auto';
             fabContainer.style.right = 'auto';
-            
+
             let nextX = initialX + (clientX - startX);
             let nextY = initialY + (clientY - startY);
-            
+
             nextX = Math.max(10, Math.min(window.innerWidth - fabContainer.offsetWidth - 10, nextX));
             nextY = Math.max(10, Math.min(window.innerHeight - fabContainer.offsetHeight - 10, nextY));
-            
+
             fabContainer.style.left = nextX + 'px';
             fabContainer.style.top = nextY + 'px';
           }
@@ -371,7 +371,7 @@ const AuraUI = {
         const stopDragging = () => {
           if (!isDragging) return;
           fabContainer.style.cursor = 'grab';
-          
+
           const rect = fabContainer.getBoundingClientRect();
           if (window.innerWidth > 768) {
             widget.style.bottom = 'auto';
@@ -412,11 +412,11 @@ const AuraUI = {
           }
           const isOpen = widget.classList.toggle('open');
           fab.classList.toggle('active');
-          
+
           if (window.innerWidth <= 768) {
             document.body.style.overflow = isOpen ? 'hidden' : '';
           }
-          
+
           if (isOpen) {
             fab.innerHTML = `<i class="fas fa-times" style="font-size: 1.5rem;"></i>`;
             if (!this.inited) {
@@ -430,7 +430,7 @@ const AuraUI = {
               }, 600);
             }
           } else {
-            fab.innerHTML = `<img src="assets/images/male-avatar.png" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+            fab.innerHTML = `<img src="assets/images/aura-logo.svg" alt="Aura" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
           }
         };
       }
@@ -458,11 +458,11 @@ const AuraUI = {
     }
   },
 
-  handleUserAction(text) {
+  async handleUserAction(text) {
     const isWidget = this.config.mode === 'widget';
     const input = document.getElementById(isWidget ? 'widgetInput' : 'fullChatInput');
     const msg = text || (input ? input.value : '');
-    
+
     if (!msg.trim()) return;
     if (this.isTyping) {
       console.log('[Aura] Blocked: AI is currently typing...');
@@ -473,7 +473,33 @@ const AuraUI = {
     this.addUserMessage(msg);
     this.showTyping(true);
 
-    setTimeout(() => {
+    if (!this.history) this.history = [];
+    const historyPayload = this.history.slice(0, -1).map(h => ({ sender: h.sender, text: h.text }));
+
+    try {
+      const idemKey = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID()
+        : `aura-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const response = await fetch('/api/aura', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idemKey
+        },
+        body: JSON.stringify({ message: msg, history: historyPayload })
+      });
+
+      this.showTyping(false);
+
+      if (response.ok) {
+        const data = await response.json();
+        this.addBotMessage(data.response, data.suggestions);
+      } else {
+        throw new Error('API server returned error status ' + response.status);
+      }
+    } catch (err) {
+      console.warn('[Aura AI] Fetch failed, falling back to local KB:', err);
+      // Fallback to local KB
       const result = auraBrain(msg);
       this.showTyping(false);
       if (result) {
@@ -481,7 +507,7 @@ const AuraUI = {
       } else {
         this.addBotMessage(FALLBACK_AURA, ['What is Ascent Circle?', 'Show all features']);
       }
-    }, 800);
+    }
   },
 
   addUserMessage(text) { this.renderMessage('user', text); },
@@ -514,16 +540,20 @@ const AuraUI = {
     const container = document.getElementById(isWidget ? 'widgetMessages' : 'fullChatMessages');
     if (!container) return;
 
+    if (!this.history) this.history = [];
+    this.history.push({ sender, text });
+    if (this.history.length > 10) this.history.shift();
+
     const formattedText = this.formatMarkdown(text);
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    
+
     if (isWidget) {
       // Widget Style Rendering
       const msgRow = document.createElement('div');
       msgRow.className = `w-msg-row ${sender}`;
       msgRow.innerHTML = `
         <div class="w-msg-av ${sender}-av">
-          <img src="${sender === 'bot' ? 'assets/images/male-avatar.png' : 'assets/images/male-avatar.png'}" alt="${sender}">
+          <img src="assets/images/aura-logo.svg" alt="${sender}">
         </div>
         <div class="w-bubble">${formattedText}</div>
       `;
@@ -535,7 +565,8 @@ const AuraUI = {
         suggestions.forEach(s => {
           const chip = document.createElement('button');
           chip.className = 'suggestion-chip';
-          chip.innerHTML = `${this.getChipIcon(s)}${s}`;
+          chip.innerHTML = this.getChipIcon(s);
+          chip.append(document.createTextNode(s));
           sugCont.appendChild(chip);
         });
         container.appendChild(sugCont);
@@ -546,7 +577,7 @@ const AuraUI = {
       msgRow.className = `msg-row ${sender}`;
       msgRow.innerHTML = `
         <div class="msg-avatar ${sender}-av">
-          <img src="${sender === 'bot' ? 'assets/images/male-avatar.png' : 'assets/images/male-avatar.png'}" alt="${sender}">
+          <img src="assets/images/aura-logo.svg" alt="${sender}">
         </div>
         <div class="msg-content">
           <div class="msg-bubble">${formattedText}</div>
@@ -557,17 +588,18 @@ const AuraUI = {
 
       if (suggestions.length > 0) {
         const sugCont = document.createElement('div');
-        sugCont.className = 'suggestions-row'; 
+        sugCont.className = 'suggestions-row';
         suggestions.forEach(s => {
           const chip = document.createElement('button');
           chip.className = 'suggestion-chip';
-          chip.innerHTML = `${this.getChipIcon(s)}${s}`;
+          chip.innerHTML = this.getChipIcon(s);
+          chip.append(document.createTextNode(s));
           sugCont.appendChild(chip);
         });
         container.appendChild(sugCont);
       }
     }
-    
+
     // Ensure scroll to bottom with micro-delay for rendering
     setTimeout(() => {
       const suggestionsRow = container.querySelector('.suggestions-row:last-child');
@@ -605,10 +637,10 @@ const AuraUI = {
   toggleLocalTheme(btn, isInitial = false) {
     const isWidget = this.config.mode === 'widget';
     // For widget, use #aura-widget. For full mode, use .full-page-chatbot or similar
-    const container = isWidget 
-      ? document.getElementById('aura-widget') 
+    const container = isWidget
+      ? document.getElementById('aura-widget')
       : document.querySelector('.full-page-chatbot');
-      
+
     if (!container) return;
 
     const isLight = container.classList.toggle('light-theme');
@@ -616,7 +648,7 @@ const AuraUI = {
       document.body.classList.toggle('light-theme', isLight);
     }
     const icon = btn.querySelector('i');
-    
+
     if (isLight) {
       if (icon) icon.className = 'fas fa-sun';
       if (!isInitial) localStorage.setItem('aura-theme', 'light');
@@ -628,10 +660,13 @@ const AuraUI = {
 
   formatMarkdown(text) {
     if (!text) return '';
-    return text
+    return acEscape(text)
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+        const url = acWebUrl(href.replace(/&amp;/g, '&'), true);
+        return url ? '<a href="' + acEscape(url) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
+      })
       .replace(/\n/g, '<br>');
   }
 };

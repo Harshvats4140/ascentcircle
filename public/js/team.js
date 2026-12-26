@@ -1,93 +1,183 @@
 
-/* ═══ DEPT MEMBER DATA ═══ */
-/* Images: all girls → tanyaimg.jpg, all males → bhuvanimg.jpg */
+/* Department roster from the Ascent Circle crew workbook. */
 const DEPT_MEMBERS = {
+  secretary: [
+    { name: 'Harshvardhan', role: 'Founder', li: 'https://www.linkedin.com/in/mr-harshvardhan-4140cucse/' },
+    { name: 'Brahamjeet Singh', role: 'Secretary', li: 'https://www.linkedin.com/in/brahamjeet-singh-31395b270' },
+    { name: 'Yashika Garg', role: 'Joint Secretary', li: 'https://www.linkedin.com/in/yashika-garg-54b66731a/' },
+  ],
   graphics: [
-    { name: 'Atishay Jain', img: 'bhuvanimg', role: 'Graphics Lead', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Gyan Kaur', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Arshmeet', img: 'bhuvanimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Mahima Mallah', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Naina Chaudhary', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Ansh', img: 'bhuvanimg', role: 'Graphic Designer', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Sehaj Mahajan', img: 'bhuvanimg', role: 'Graphic Designer', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Suman', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Tanureet', img: 'tanyaimg', role: 'Graphic Designer', female: true, li: 'https://www.linkedin.com' },
-  ],
-  social: [
-    { name: 'Ravisha Gulati', img: 'tanyaimg', role: 'Social Media', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Tosh', img: 'tanyaimg', role: 'Social Media', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Janhavi', img: 'tanyaimg', role: 'Content Creator', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Krrish', img: 'bhuvanimg', role: 'Content Creator', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Manan Jain', img: 'bhuvanimg', role: 'Social Media', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Priyanshu', img: 'bhuvanimg', role: 'Social Media', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Kashish', img: 'tanyaimg', role: 'Social Media', female: true, li: 'https://www.linkedin.com' },
-  ],
-  dev: [
-    { name: 'Ashita', img: 'tanyaimg', role: 'Web Dev Lead', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Debashish', img: 'bhuvanimg', role: 'Web Dev Lead', female: false, li: 'https://www.linkedin.com' },
-  ],
-  hr: [
-    { name: 'Geet', img: 'tanyaimg', role: 'HR Member', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Yahnavi', img: 'tanyaimg', role: 'HR Member', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Aritra', img: 'bhuvanimg', role: 'HR Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Rohit', img: 'bhuvanimg', role: 'HR Lead', female: false, li: 'https://www.linkedin.com/in/rohit-kumar-85264a266' },
-  ],
-  resource: [
-    { name: 'Bhuvan Mehta', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com/in/bhuvan-mehta-0602a5335' },
-    { name: 'Mahi Jain', img: 'tanyaimg', role: 'Resource Member', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Saihajpreet Kaur', img: 'tanyaimg', role: 'Resource Member', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Anil', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Akshay Kumar', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Mayank Agarwal', img: 'bhuvanimg', role: 'Resource Member', female: false, li: 'https://www.linkedin.com/in/mayank-agarwal-077490327/' },
-  ],
-  partner: [
-    { name: 'Anil', img: 'bhuvanimg', role: 'Discipline Lead', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Shounak Pal', img: 'bhuvanimg', role: 'Partnership Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Aarav', img: 'bhuvanimg', role: 'Events Member', female: false, li: 'https://www.linkedin.com' },
+    { name: 'Sehaj Mahajan', role: 'Graphics Team' },
+    { name: 'Mahima', role: 'Graphics Team', li: 'https://www.linkedin.com/in/mahima-mallah-856221321' },
+    { name: 'Arshmeet Singh Anand', role: 'Graphics Lead', li: 'https://www.linkedin.com/in/arshmeet-singh-anand-6913-abc' },
+    { name: 'Sumandeep Kaur', role: 'Graphics Team', li: 'https://www.linkedin.com/in/sumandeepkaur04' },
   ],
   anchoring: [
-    { name: 'Geet', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Bhavneet', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Juhi', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Mehak', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Ravisha Gulati', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Supreet Kaur', img: 'tanyaimg', role: 'Anchor', female: true, li: 'https://www.linkedin.com' },
+    { name: 'Manvesh Singh', role: 'Anchoring Lead', li: 'https://www.linkedin.com/in/manvesh-singh-dev' },
+    { name: 'Kashish Jagwani', role: 'Anchoring Team' },
+    { name: 'Bhavneet Kaur', role: 'Anchoring Team', li: 'https://www.linkedin.com/in/bhavneet-dhaliwal-a713a1350' },
+    { name: 'Geet', role: 'Anchoring Team', li: 'https://www.linkedin.com/in/geet-pal26/' },
+    { name: 'Kritika', role: 'Anchoring Team' },
+    { name: 'Gyan Kaur', role: 'Anchoring Team', li: 'https://www.linkedin.com/in/gyan-kaur-1b9b84311' },
   ],
-  marketing: [
-    { name: 'Heman', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Lakshay', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Kritika', img: 'tanyaimg', role: 'Marketing Member', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Mahi Jain', img: 'tanyaimg', role: 'Marketing Member', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Saihajpreet Kaur', img: 'tanyaimg', role: 'Marketing Member', female: true, li: 'https://www.linkedin.com' },
-    { name: 'Kshitij', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Yatin', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
-    { name: 'Atharv Sharma', img: 'bhuvanimg', role: 'Marketing Member', female: false, li: 'https://www.linkedin.com' },
+  social: [
+    { name: 'Gyan Kaur', role: 'Social Media Lead', li: 'https://www.linkedin.com/in/gyan-kaur-1b9b84311' },
+    { name: 'Manan Jain', role: 'Social Media Team', li: 'https://www.linkedin.com/in/manan-jain-753979373' },
+    { name: 'Priyanshu', role: 'Social Media Team' },
+    { name: 'Abhishek', role: 'Social Media Team' },
+    { name: 'Kashish Jagwani', role: 'Social Media Team' },
   ],
-  secretary: [
-    { name: 'Bhuvan Mehta', img: 'bhuvanimg', role: 'Joint Secretary', female: false, li: 'https://www.linkedin.com/in/bhuvan-mehta-0602a5335' },
-    { name: 'Yashika', img: 'tanyaimg', role: 'Joint Secretary', female: true, li: 'https://www.linkedin.com' },
+  dev: [
+    { name: 'Metikala Jeevan Kumar', role: 'Web Development Lead', li: 'https://www.linkedin.com/in/jeevan-kumar-000202369' },
+    { name: 'Rishi', role: 'Web Development Team', li: 'https://www.linkedin.com/in/rishi~kant' },
+  ],
+  hr: [
+    { name: 'Akshay Kumar', role: 'HR Lead', li: 'https://www.linkedin.com/in/akshaykumar90537' },
+    { name: 'Geet', role: 'HR Team', li: 'https://www.linkedin.com/in/geet-pal26/' },
+    { name: 'Yahnavi', role: 'HR Team', li: 'https://www.linkedin.com/in/yahnavi-946411379' },
+  ],
+  resource: [
+    { name: 'Akshay Kumar', role: 'Resource Team', li: 'https://www.linkedin.com/in/akshaykumar90537' },
+    { name: 'Sujal Thakur', role: 'Resource Lead', li: 'https://www.linkedin.com/in/sujal-thakur-7984ab237' },
+    { name: 'Mahi Jain', role: 'Resource Team', li: 'https://www.linkedin.com/in/jainmahi' },
+  ],
+  events: [
+    { name: 'Manan Jain', role: 'Events Lead', li: 'https://www.linkedin.com/in/manan-jain-753979373' },
+    { name: 'Shounak Pal', role: 'Events Team' },
+    { name: 'Anil', role: 'Events Team', li: 'https://www.linkedin.com/in/anil-kumar-174205337' },
+    { name: 'Aditya Singh', role: 'Events Team' },
+    { name: 'Atharva Sharma', role: 'Events Team' },
+    { name: 'Paras Kaushik', role: 'Events Team', li: 'https://www.linkedin.com/in/paraskaushikdev' },
+    { name: 'Aryan Patel', role: 'Events Team' },
   ],
 };
 
+async function loadTeamMoments() {
+  const section = document.getElementById('team-moments');
+  const grid = document.getElementById('teamMomentsGrid');
+  if (!section || !grid) return;
+
+  // Fetch local manifest, saved team gallery, and uploaded storage photos in parallel
+  const doFetch = url => (window.acUI?.fetchDedup ? window.acUI.fetchDedup(url) : fetch(url));
+  const [localRes, savedRes, uploadedRes] = await Promise.allSettled([
+    doFetch('media-library.json').then(async response => {
+      if (!response.ok) throw new Error(`Unable to load media library (${response.status})`);
+      const { images = [] } = await response.json();
+      return images
+        .filter(image => /\/assets\/images\/teammoments\/team\d+\.(?:webp|jpe?g|png)$/i.test(image))
+        .sort((a, b) => Number(a.match(/team(\d+)\.(?:webp|jpe?g|png)$/i)[1]) - Number(b.match(/team(\d+)\.(?:webp|jpe?g|png)$/i)[1]))
+        .map(image => image.replace(/^\//, ''));
+    }),
+    db.collection('teamGallery').doc('main').get().then(snap => (snap.exists ? (snap.data().photos || []) : [])),
+    (async () => {
+      if (typeof supabaseClient === 'undefined' || !supabaseClient) return [];
+      const bucket = supabaseClient.storage.from('media-library');
+      const { data, error } = await bucket.list('admin-uploads', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+      if (error) throw error;
+      return (data || [])
+        .filter(file => file.name)
+        .map(file => bucket.getPublicUrl(`admin-uploads/${file.name}`).data.publicUrl);
+    })()
+  ]);
+
+  const localPhotos = localRes.status === 'fulfilled' ? localRes.value : [];
+  const savedPhotos = savedRes.status === 'fulfilled' ? savedRes.value : [];
+  const uploadedPhotos = uploadedRes.status === 'fulfilled' ? uploadedRes.value : [];
+  if (localRes.status === 'rejected') console.warn('Local team moments unavailable', localRes.reason);
+  if (savedRes.status === 'rejected') console.warn('Saved team gallery unavailable', savedRes.reason);
+  if (uploadedRes.status === 'rejected') console.warn('Uploaded media library unavailable', uploadedRes.reason);
+
+  const normalizePhotoPath = photo => {
+    const clean = photo.startsWith('/') ? photo.slice(1) : photo;
+    if (/^assets\/images\/.+\.(?:jpe?g|png)$/i.test(clean) && !/ascentcirclelogo\.png$/i.test(clean)) {
+      return clean.replace(/\.(?:jpe?g|png)$/i, '.webp');
+    }
+    return clean;
+  };
+  teamGalleryPhotosList = [...new Set([...localPhotos, ...savedPhotos, ...uploadedPhotos].map(normalizePhotoPath))];
+  if (!teamGalleryPhotosList.length) return;
+
+  grid.innerHTML = teamGalleryPhotosList.map((photo, index) => `<button type="button" class="team-moment moment-${index % 7}" data-index="${index}"><img src="${photo}" alt="The Ascent Circle team moment ${index + 1}" loading="lazy" decoding="async" onerror="this.parentElement.remove()"><span><i class="fas fa-camera"></i> Team moment ${index + 1}</span></button>`).join('');
+  section.hidden = false;
+  grid.querySelectorAll('.team-moment').forEach(button => button.addEventListener('click', () => openTeamGalleryLightbox(Number(button.dataset.index))));
+}
+let teamGalleryPhotosList = [];
+let teamGalleryIndex = 0;
+function openTeamGalleryLightbox(index) {
+  const lightbox = document.getElementById('teamGalleryLightbox');
+  if (!lightbox || !teamGalleryPhotosList.length) return;
+  teamGalleryIndex = (index + teamGalleryPhotosList.length) % teamGalleryPhotosList.length;
+  const image = lightbox.querySelector('img');
+  image.src = teamGalleryPhotosList[teamGalleryIndex];
+  image.alt = `The Ascent Circle team moment ${teamGalleryIndex + 1}`;
+  lightbox.querySelector('.team-gallery-counter').textContent = `${teamGalleryIndex + 1} / ${teamGalleryPhotosList.length}`;
+  lightbox.classList.add('open');
+}
+function moveTeamGallery(step) { openTeamGalleryLightbox(teamGalleryIndex + step); }
+function closeTeamGalleryLightbox() { document.getElementById('teamGalleryLightbox')?.classList.remove('open'); }
+const teamGalleryLightbox = document.createElement('div');
+teamGalleryLightbox.id = 'teamGalleryLightbox';
+teamGalleryLightbox.className = 'team-gallery-lightbox';
+teamGalleryLightbox.innerHTML = '<button class="team-gallery-close" aria-label="Close gallery"><i class="fas fa-times"></i></button><button class="team-gallery-prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button><figure><img alt=""><figcaption class="team-gallery-counter"></figcaption></figure><button class="team-gallery-next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>';
+document.body.appendChild(teamGalleryLightbox);
+teamGalleryLightbox.querySelector('.team-gallery-close').addEventListener('click', closeTeamGalleryLightbox);
+teamGalleryLightbox.querySelector('.team-gallery-prev').addEventListener('click', () => moveTeamGallery(-1));
+teamGalleryLightbox.querySelector('.team-gallery-next').addEventListener('click', () => moveTeamGallery(1));
+teamGalleryLightbox.addEventListener('click', event => { if (event.target === teamGalleryLightbox) closeTeamGalleryLightbox(); });
+document.addEventListener('keydown', event => {
+  if (!teamGalleryLightbox.classList.contains('open')) return;
+  if (event.key === 'Escape') closeTeamGalleryLightbox();
+  if (event.key === 'ArrowLeft') moveTeamGallery(-1);
+  if (event.key === 'ArrowRight') moveTeamGallery(1);
+});
+loadTeamMoments();
+
 /* Render dept members into panel */
+function getMemberAvatar(name) {
+  const lower = (name || '').trim().toLowerCase();
+  const memberPhotos = {
+    'abhishek': 'abhishek.webp',
+    'akshay kumar': 'akshay.webp',
+    'anil': 'anil.webp',
+    'arshmeet singh anand': 'arshmeet.webp',
+    'aryan patel': 'aryan.webp',
+    'atharva sharma': 'atharva.webp',
+    'bhavneet kaur': 'bhavneet.webp',
+    'brahamjeet singh': 'brahamjeet.webp',
+    'geet': 'geet.webp',
+    'gyan kaur': 'gyan.webp',
+    'harshvardhan': 'harsh.webp',
+    'kashish jagwani': 'kashish.webp',
+    'mahi jain': 'mahi.webp',
+    'mahima': 'mahima.webp',
+    'manan jain': 'manan.webp',
+    'manvesh singh': 'manvesh.webp',
+    'metikala jeevan kumar': 'jeevan.webp',
+    'paras kaushik': 'paras.webp',
+    'rishi': 'rishi.webp',
+    'shounak pal': 'shounak.webp',
+    'sujal thakur': 'sujal.webp',
+    'sumandeep kaur': 'suman.webp',
+    'yahnavi': 'yahnavi.webp',
+    'yashika garg': 'yashika.webp',
+  };
+  const fallback = 'assets/images/ascentcirclelogo.png';
+  const asset = memberPhotos[lower] ? 'assets/images/team/' + memberPhotos[lower] : fallback;
+  return { asset, fallback };
+}
+
 function renderDeptMembers(deptKey) {
   const members = DEPT_MEMBERS[deptKey] || [];
   const container = document.getElementById('members-' + deptKey);
   if (!container) return;
   if (container.children.length > 0) return; // already rendered
   container.innerHTML = members.map((m, i) => {
-    const avatarName = encodeURIComponent(m.name);
-    const avatarBg = m.female ? 'e8295e' : '1a5fa8';
-    const fallback = `https://ui-avatars.com/api/?name=${avatarName}&background=${avatarBg}&color=fff&size=72`;
-    const liHref = m.li || 'https://www.linkedin.com';
+    const avatar = getMemberAvatar(m.name);
     return `<div class="mini-card" style="animation-delay:${i * 0.06}s">
-      <img class="mini-photo" src="assets/images/${m.img}.jpg" alt="${m.name}"
-           onerror="this.src='${fallback}'">
+      <img class="mini-photo" src="${avatar.asset}" alt="${m.name}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${avatar.fallback}'">
+      ${m.li ? `<a href="${m.li}" target="_blank" rel="noopener noreferrer" class="mini-li" title="View ${m.name}'s LinkedIn profile" aria-label="View ${m.name}'s LinkedIn profile"><i class="fab fa-linkedin-in"></i> LinkedIn</a>` : ''}
       <div class="mini-name">${m.name}</div>
       <div class="mini-role">${m.role}</div>
-      <a href="${liHref}" target="_blank" rel="noopener" class="mini-li" title="LinkedIn — ${m.name}">
-        <i class="fab fa-linkedin-in"></i>
-      </a>
     </div>`;
   }).join('');
 }

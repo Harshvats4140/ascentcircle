@@ -1,5 +1,5 @@
 // Firebase is initialized in js/firebase-config.js
- 
+
 const whatsappLinks = {
   1: "https://chat.whatsapp.com/J2GmOzQCLS10dfiGqi40Sh",
   2: "https://chat.whatsapp.com/J0fGqxfUtkE4Am19OYS28g",
@@ -7,13 +7,13 @@ const whatsappLinks = {
   4: "https://chat.whatsapp.com/J0fGqxfUtkE4Am19OYS28g"
 };
 const genericCommunityLink = "https://chat.whatsapp.com/G7riibhO9XS4KzJTbm1m0O";
- 
+
 /* ── Loader ── */
 window.addEventListener('load', () => {
   setTimeout(() => document.getElementById('page-loader').classList.add('hide'), 900);
   document.body.classList.add('loaded');
 });
- 
+
 /* ── Theme ── */
 const htmlEl = document.documentElement;
 function applyTheme(t) {
@@ -27,7 +27,7 @@ const _themeToggle = document.getElementById('themeToggle');
 if (_themeToggle) _themeToggle.addEventListener('click', () =>
   applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark')
 );
- 
+
 /* ── Mobile nav ── */
 document.getElementById('navToggle').addEventListener('click', () =>
   document.getElementById('navLinks').classList.toggle('open')
@@ -35,12 +35,12 @@ document.getElementById('navToggle').addEventListener('click', () =>
 document.querySelectorAll('#navLinks a').forEach(a =>
   a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'))
 );
- 
+
 /* ── Modal helpers ── */
 function showYearModal() { document.getElementById('year-modal').classList.add('open'); }
 function hideYearModal() { document.getElementById('year-modal').classList.remove('open'); }
 document.getElementById('modalCancel').addEventListener('click', hideYearModal);
- 
+
 /* ── Auth state ── */
 const navAuthBtn = document.getElementById('nav-auth-btn');
 auth.onAuthStateChanged(async user => {
@@ -57,19 +57,19 @@ auth.onAuthStateChanged(async user => {
   }
 });
 
- 
+
 // Auth gate is handled by js/auth-guard.js
 auth.onAuthStateChanged(async (user) => {
-    if (!user) return;
-    try {
-        const uDoc = await db.collection('users').doc(user.uid).get();
-        if (uDoc.exists && uDoc.data().role === 'admin') {
-            const adminLink = document.getElementById('admin-link');
-            if (adminLink) adminLink.style.display = 'block';
-        }
-    } catch(e) {}
+  if (!user) return;
+  try {
+    const uDoc = await db.collection('users').doc(user.uid).get();
+    if (uDoc.exists && uDoc.data().role === 'admin') {
+      const adminLink = document.getElementById('admin-link');
+      if (adminLink) adminLink.style.display = 'block';
+    }
+  } catch (e) { }
 });
- 
+
 /* ── WhatsApp ── */
 document.getElementById('whatsapp-join-btn').addEventListener('click', async function (e) {
   e.preventDefault();
@@ -86,7 +86,7 @@ document.getElementById('whatsapp-join-btn').addEventListener('click', async fun
     window.open(genericCommunityLink, '_blank');
   }
 });
- 
+
 /* ── Year modal ── */
 document.querySelectorAll('.year-btn').forEach(btn => {
   btn.addEventListener('click', async function () {
@@ -98,7 +98,7 @@ document.querySelectorAll('.year-btn').forEach(btn => {
     if (whatsappLinks[year]) { window.open(whatsappLinks[year], '_blank'); }
   });
 });
- 
+
 /* ── Roadmap tabs ── */
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', function () {
@@ -108,13 +108,13 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById(this.getAttribute('data-target')).classList.add('active');
   });
 });
- 
+
 /* ── Scroll reveal ── */
 const ro = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); ro.unobserve(e.target); } });
 }, { threshold: 0.08 });
 document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
- 
+
 /* ── FAQ (3 only) ── */
 async function loadFAQ() {
   const el = document.getElementById('faqList');
@@ -127,7 +127,7 @@ async function loadFAQ() {
       const data = d.data();
       if (!data.question || !data.answer || data.answer.trim().length < 3) return;
       const q = (data.question || '').replace(/</g, "&lt;");
-      const a = (data.answer   || '').replace(/</g, "&lt;");
+      const a = (data.answer || '').replace(/</g, "&lt;");
       html += `<div class="faq-item"><div class="faq-q">${q}</div><div class="faq-a">${a}</div></div>`;
       count++;
     });
@@ -137,19 +137,19 @@ async function loadFAQ() {
   }
 }
 loadFAQ();
- 
+
 /* ── Ask Query Form ── */
-const form      = document.getElementById('askQueryForm');
+const form = document.getElementById('askQueryForm');
 const successMsg = document.getElementById('askQuerySuccess');
-const submitBtn  = document.getElementById('querySubmitBtn');
+const submitBtn = document.getElementById('querySubmitBtn');
 form.onsubmit = async function (e) {
   e.preventDefault();
   submitBtn.disabled = true;
   submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Submitting…';
   try {
-    const name     = form.name.value.trim();
-    const phone    = form.phone.value.trim();
-    const course   = form.course.value.trim();
+    const name = form.name.value.trim();
+    const phone = form.phone.value.trim();
+    const course = form.course.value.trim();
     const question = form.query.value.trim();
     if (!name || !phone || !course || !question) throw new Error("All fields are required.");
     const data = { name, phone, course, question, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
@@ -166,28 +166,28 @@ form.onsubmit = async function (e) {
     submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Question';
   }
 };
- 
+
 /* ── Announcement popup ── */
 async function loadAnnouncement() {
   try {
-    const snap = await db.collection('announcements').where('active','==',true).orderBy('createdAt','desc').limit(1).get();
+    const snap = await db.collection('announcements').where('active', '==', true).orderBy('createdAt', 'desc').limit(1).get();
     if (snap.empty) return;
     const doc = snap.docs[0];
-    const a   = doc.data();
+    const a = doc.data();
     if (a.expiry) {
-      const today = new Date(); today.setHours(0,0,0,0);
-      const exp   = new Date(a.expiry); exp.setHours(0,0,0,0);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const exp = new Date(a.expiry); exp.setHours(0, 0, 0, 0);
       if (exp < today) return;
     }
     const dismissKey = 'ann_dismissed_' + doc.id;
     if (sessionStorage.getItem(dismissKey)) return;
 
     const popup = document.getElementById('ann-popup');
-    const icons = { info:'ℹ️', event:'📅', urgent:'🚨' };
+    const icons = { info: 'ℹ️', event: '📅', urgent: '🚨' };
 
     // Image banner
     const imgWrap = document.getElementById('ann-img-wrap');
-    const imgEl   = document.getElementById('ann-img');
+    const imgEl = document.getElementById('ann-img');
     if (a.imageUrl) {
       imgEl.src = a.imageUrl;
       imgWrap.style.display = 'block';
@@ -196,16 +196,16 @@ async function loadAnnouncement() {
     }
 
     // Icon, title, message
-    document.getElementById('ann-icon').textContent        = icons[a.type] || '📢';
-    document.getElementById('ann-popup-title').textContent = a.title   || '';
-    document.getElementById('ann-popup-msg').textContent   = a.message || '';
+    document.getElementById('ann-icon').textContent = icons[a.type] || '📢';
+    document.getElementById('ann-popup-title').textContent = a.title || '';
+    document.getElementById('ann-popup-msg').textContent = a.message || '';
 
     // CTA button — admin saves btnText/btnLink, legacy used ctaText/ctaUrl
-    const ctaEl   = document.getElementById('annCta');
+    const ctaEl = document.getElementById('annCta');
     const ctaText = a.ctaText || a.btnText || '';
-    const ctaUrl  = a.ctaUrl  || a.btnLink || '';
+    const ctaUrl = acWebUrl(a.ctaUrl || a.btnLink, true);
     if (ctaUrl && ctaText) {
-      ctaEl.href        = ctaUrl;
+      ctaEl.href = ctaUrl;
       ctaEl.textContent = ctaText;
       ctaEl.style.display = 'inline-flex';
     } else {
@@ -213,7 +213,7 @@ async function loadAnnouncement() {
     }
 
     popup.style.display = 'flex';
-    function dismiss() { popup.style.display = 'none'; sessionStorage.setItem(dismissKey,'1'); }
+    function dismiss() { popup.style.display = 'none'; sessionStorage.setItem(dismissKey, '1'); }
     document.getElementById('annClose').addEventListener('click', dismiss);
     document.getElementById('annOk').addEventListener('click', dismiss);
   } catch (e) { console.error('Announcement error:', e); }
@@ -238,7 +238,7 @@ window.addEventListener('appinstalled', (evt) => {
 async function setupPushNotifications(registration) {
   try {
     const messaging = firebase.messaging();
-    
+
     // Request permission
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {

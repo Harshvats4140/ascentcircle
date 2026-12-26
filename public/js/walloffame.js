@@ -72,23 +72,87 @@ function prizeClass(p) {
   if (v.includes('third') || v.includes('3rd') || v.includes('bronze')) return 'p-bronze';
   return 'p-special';
 }
+function toWebpAsset(url) {
+  const s = String(url || '').trim();
+  if (/^\/?assets\/images\/.+\.(?:jpe?g|png)$/i.test(s) && !/ascentcirclelogo\.png$/i.test(s)) {
+    return s.replace(/\.(?:jpe?g|png)$/i, '.webp');
+  }
+  return s;
+}
 function photoEl(url, name, photoClass, fbClass) {
-  if (url) return `<img src="${esc(url)}" alt="${esc(name)}" class="${photoClass}" onerror="this.outerHTML='<div class=\\'${fbClass}\\'>${initials(name)}</div>'">`;
+  const src = toWebpAsset(url);
+  if (src) return `<img src="${esc(src)}" alt="${esc(name)}" class="${photoClass}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'${fbClass}\\'>${initials(name)}</div>'">`;
   return `<div class="${fbClass}">${initials(name)}</div>`;
 }
+
+function wofPhotos(record) {
+  const values = Array.isArray(record?.photos) ? record.photos : [record?.photo || record?.imageUrl || record?.imgPathRef];
+  return [...new Set(values.map(photo => toWebpAsset(photo)).filter(Boolean))];
+}
+function wofPhotoGallery(record, name) {
+  const photos = wofPhotos(record);
+  if (photos.length < 2) return '';
+  return `<div class="wof-photo-gallery" aria-label="${photos.length} photos">${photos.map((photo, index) => `<img src="${esc(photo)}" alt="${esc(name)} photo ${index + 1}" loading="lazy" decoding="async" onerror="this.remove()">`).join('')}</div>`;
+}
+
+let wofLightboxImages = [];
+let wofLightboxIndex = 0;
+function ensureWofLightbox() {
+  if (document.getElementById('wofLightbox')) return;
+  const lightbox = document.createElement('div');
+  lightbox.id = 'wofLightbox';
+  lightbox.className = 'wof-lightbox';
+  lightbox.innerHTML = '<button class="wof-lightbox-close" aria-label="Close slideshow"><i class="fas fa-times"></i></button><button class="wof-lightbox-prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button><figure><img class="wof-lightbox-image" alt=""><figcaption class="wof-lightbox-caption"></figcaption></figure><button class="wof-lightbox-next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>';
+  document.body.appendChild(lightbox);
+  const close = () => lightbox.classList.remove('open');
+  const move = step => {
+    if (!wofLightboxImages.length) return;
+    wofLightboxIndex = (wofLightboxIndex + step + wofLightboxImages.length) % wofLightboxImages.length;
+    const item = wofLightboxImages[wofLightboxIndex];
+    lightbox.querySelector('.wof-lightbox-image').src = item.src;
+    lightbox.querySelector('.wof-lightbox-image').alt = item.alt;
+    lightbox.querySelector('.wof-lightbox-caption').textContent = `${wofLightboxIndex + 1} / ${wofLightboxImages.length}`;
+  };
+  lightbox.querySelector('.wof-lightbox-close').addEventListener('click', close);
+  lightbox.querySelector('.wof-lightbox-prev').addEventListener('click', () => move(-1));
+  lightbox.querySelector('.wof-lightbox-next').addEventListener('click', () => move(1));
+  lightbox.addEventListener('click', event => { if (event.target === lightbox) close(); });
+  document.addEventListener('keydown', event => {
+    if (!lightbox.classList.contains('open')) return;
+    if (event.key === 'Escape') close();
+    if (event.key === 'ArrowLeft') move(-1);
+    if (event.key === 'ArrowRight') move(1);
+  });
+}
+function openWofLightbox(image) {
+  ensureWofLightbox();
+  const card = image.closest('.achiever-card, .award-card, .contributor-card, .org-card');
+  const images = card ? [...card.querySelectorAll('.ac-photo, .wof-photo-gallery img, .award-img, .award-thumb, .contributor-photo, .org-card-img')] : [image];
+  wofLightboxImages = images.filter(item => item.src).map(item => ({ src: item.src, alt: item.alt || 'Wall of Fame photo' }));
+  wofLightboxIndex = Math.max(0, wofLightboxImages.findIndex(item => item.src === image.src));
+  const lightbox = document.getElementById('wofLightbox');
+  lightbox.classList.add('open');
+  lightbox.querySelector('.wof-lightbox-image').src = wofLightboxImages[wofLightboxIndex].src;
+  lightbox.querySelector('.wof-lightbox-image').alt = wofLightboxImages[wofLightboxIndex].alt;
+  lightbox.querySelector('.wof-lightbox-caption').textContent = `${wofLightboxIndex + 1} / ${wofLightboxImages.length}`;
+}
+document.addEventListener('click', event => {
+  const image = event.target.closest('.ac-photo, .wof-photo-gallery img, .award-img, .award-thumb, .contributor-photo, .org-card-img');
+  if (image) openWofLightbox(image);
+});
  
 /* ════════ HARDCODED DATA ════════ */
 const hardAcademic = [
-  { name:"Suraj Partap Singh Saini", cgpa:9.48, course:"Bachelor's of Computer Applications", photo:"assets/images/WALLOFFAME/suraj.jpg", quote:"The competitive yet supportive spirit at The Ascent Circle pushed me to aim higher." },
-  { name:"Anvi", cgpa:8.91, course:"BE CSE (General)", photo:"assets/images/WALLOFFAME/avni.jpg", quote:"Being part of this community felt like having a dedicated study group always by my side." },
-  { name:"Sumandeep Kaur", cgpa:8.78, course:"BE CSE", photo:"assets/images/WALLOFFAME/Suman.jpg", quote:"The guidance and resources from the community helped me stay focused on my academic goals." },
+  { name:"Suraj Partap Singh Saini", cgpa:9.48, course:"Bachelor's of Computer Applications", photo:"assets/images/WALLOFFAME/suraj.webp", quote:"The competitive yet supportive spirit at The Ascent Circle pushed me to aim higher." },
+  { name:"Anvi", cgpa:8.91, course:"BE CSE (General)", photo:"assets/images/WALLOFFAME/avni.webp", quote:"Being part of this community felt like having a dedicated study group always by my side." },
+  { name:"Sumandeep Kaur", cgpa:8.78, course:"BE CSE", photo:"assets/images/WALLOFFAME/Suman.webp", quote:"The guidance and resources from the community helped me stay focused on my academic goals." },
 ];
 const hardEvents = [
   {
     title: "Maths Olympiad",
     prize: "First Prize",
     team: "Harsh, Brahamjeet, Nipun",
-    photo: "assets/images/WALLOFFAME/matholympiad.jpg",
+    photo: "assets/images/WALLOFFAME/matholympiad.webp",
     description: "Secured the top spot with exceptional problem-solving skills and teamwork."
   },
 
@@ -96,7 +160,7 @@ const hardEvents = [
     title: "PPT Presentation",
     prize: "Second Prize",
     team: "Harsh",
-    photo: "assets/images/WALLOFFAME/ppt-presentation.jpg",
+    photo: "assets/images/WALLOFFAME/ppt-presentation.webp",
     description: "Compelling presentation showcasing excellent research and public speaking."
   },
 
@@ -104,23 +168,23 @@ const hardEvents = [
     title: "Escape The Room",
     prize: "First Prize",
     team: "Nipun, Brahamjeet, Harsh",
-    photo: "assets/images/WALLOFFAME/escapetheroom.jpg",
+    photo: "assets/images/WALLOFFAME/escapetheroom.webp",
     description: "Teamwork and quick thinking led to a first prize in this challenge."
   },
 
   {
     title: "Think Pair Share",
     prize: "First Prize",
-    team: "Mayank,Saihajpreet kaur, Kashish, Kshitij",
-    photo: "assets/images/WALLOFFAME/thinkpairshare.jpg",
+    team: "Saihajpreet kaur, Kashish, Kshitij",
+    photo: "assets/images/WALLOFFAME/thinkpairshare.webp",
     description: "Exceptional teamwork and brilliance at Think Pair Share."
   },
 
   {
     title: "Hackshastra",
     prize: "First Prize",
-    team: "Ishinder, Manvesh, Mayank",
-    photo: "assets/images/WALLOFFAME/hackshashtra.jpg",
+    team: "Ishinder, Manvesh",
+    photo: "assets/images/WALLOFFAME/hackshashtra.webp",
     description: "Innovative solution earned the First Prize at Hackshastra."
   },
 
@@ -128,7 +192,7 @@ const hardEvents = [
     title: "Project Expo’26",
     prize: "First Prize (Innovation Category)",
     team: "Arshmeet Singh Anand, Shaksham Sharma, Pushkar Kumar, Namish Dogra, Harshit Sirola",
-    photo: "assets/images/WALLOFFAME/projectexpo.jpg",
+    photo: "assets/images/WALLOFFAME/projectexpo.webp",
     description: "Secured first position in the innovation category at Project Expo 2026 with an outstanding project and team collaboration."
   },
 
@@ -136,7 +200,7 @@ const hardEvents = [
     title: "Hack N Win 3.0",
     prize: "2nd Runner Up",
     team: "Supreet Kaur, Aman Jain, Pankaj Garg, Isha",
-    photo: "assets/images/WALLOFFAME/hacknwin.jpg",
+    photo: "assets/images/WALLOFFAME/hacknwin.webp",
     description: "Achieved 2nd runner-up position at Hack N Win 3.0 at CGC Mohali through innovation and teamwork."
   }
 ];
@@ -144,6 +208,7 @@ const hardEvents = [
 /* ════════ ACADEMIC LOADER ════════ */
 async function loadAcademic() {
   const el = document.getElementById('academic-content');
+  if (el && window.acUI) el.innerHTML = window.acUI.skeletons('achievers', 3);
   let data = [...hardAcademic];
   try {
     const snap = await db.collection('walloffame').where('category','==','academic').get();
@@ -167,7 +232,7 @@ async function loadAcademic() {
     const rb   = i < 3 ? rbClass[i]   : 'rb-n';
     const lbl  = i < 3 ? rankLabel[i] : `#${i+1}`;
     const photoHTML = r.photo
-      ? `<img src="${esc(r.photo)}" alt="${esc(r.name)}" class="ac-photo ${ring}" onerror="this.outerHTML='<div class=\\'ac-fallback ${fb}\\'>${initials(r.name)}</div>'">`
+      ? `<img src="${esc(toWebpAsset(r.photo))}" alt="${esc(r.name)}" class="ac-photo ${ring}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'ac-fallback ${fb}\\'>${initials(r.name)}</div>'">`
       : `<div class="ac-fallback ${fb}">${initials(r.name)}</div>`;
     return `
       <div class="achiever-card anim d${(i % 3) + 1}">
@@ -175,6 +240,7 @@ async function loadAcademic() {
         <div class="ac-body">
           <div class="achiever-rank-badge ${rb}">${lbl}</div>
           ${photoHTML}
+          ${wofPhotoGallery(r, r.name)}
           <div class="ac-name">${esc(r.name)}</div>
           <div class="ac-cgpa">${r.cgpa}</div>
           <div class="ac-course">${esc(r.course || '')}</div>
@@ -188,6 +254,7 @@ async function loadAcademic() {
 /* ════════ EVENT AWARDS LOADER ════════ */
 async function loadEvents() {
   const el = document.getElementById('event-content');
+  if (el && window.acUI) el.innerHTML = window.acUI.skeletons('wof', 3);
   let data = [...hardEvents];
   try {
     const snap = await db.collection('walloffame').where('category','==','event').get();
@@ -196,20 +263,26 @@ async function loadEvents() {
   // Show selected label not raw total
   document.getElementById('hs-event').textContent = data.length > 0 ? data.length + '' : '—';
   if (!data.length) { el.innerHTML = `<div class="empty-state"><i class="fas fa-medal"></i><p>No event awards yet.</p></div>`; return; }
-  el.innerHTML = '<div class="award-grid">' + data.map((r, i) => `
+  el.innerHTML = '<div class="award-grid">' + data.map((r, i) => {
+    const photos = wofPhotos(r);
+    const gallery = photos.length > 1 ? `<div class="award-thumbs" aria-label="${photos.length} event photos">${photos.slice(1).map((photo, index) => `<img src="${esc(photo)}" alt="${esc(r.title)} photo ${index + 2}" class="award-thumb" loading="lazy" decoding="async" onerror="this.remove()">`).join('')}</div>` : '';
+    return `
     <div class="award-card anim d${(i % 3) + 1}">
       <div class="award-img-wrap">
-        ${r.photo
-          ? `<img src="${esc(r.photo)}" alt="${esc(r.title)}" class="award-img" onerror="this.parentNode.innerHTML='<div class=\\'award-img-placeholder\\'><i class=\\'fas fa-trophy\\'></i></div>'">`
+        ${photos[0]
+          ? `<img src="${esc(photos[0])}" alt="${esc(r.title)}" class="award-img" loading="lazy" decoding="async" onerror="this.parentNode.innerHTML='<div class=\\'award-img-placeholder\\'><i class=\\'fas fa-trophy\\'></i></div>'">`
           : `<div class="award-img-placeholder"><i class="fas fa-trophy"></i></div>`}
+        ${photos.length > 1 ? `<span class="award-photo-count"><i class="fas fa-images"></i> ${photos.length}</span>` : ''}
       </div>
+      ${gallery}
       <div class="award-body">
         <span class="prize-badge ${prizeClass(r.prize)}"><i class="fas fa-medal"></i> ${esc(r.prize || 'Award')}</span>
         <div class="award-title">${esc(r.title)}</div>
         ${r.team ? `<div class="award-team"><i class="fas fa-users" style="color:var(--blue-light)"></i> ${esc(r.team)}</div>` : ''}
         <div class="award-desc">${esc(r.description || '')}</div>
       </div>
-    </div>`).join('') + '</div>';
+    </div>`;
+  }).join('') + '</div>';
   observeAnims();
 }
  
@@ -220,12 +293,6 @@ const hardContributors = [
 //     role: 'Founder',
 //     photo: 'assets/images/harshimg.jpg',
 //     description: 'Visionary founder of The Ascent Circle, driving community growth, mentorship programs, and student success initiatives.'
-//   },
-//   {
-//     name: 'Mayank Agarwal',
-//     role: 'Co-Founder',
-//     photo: 'assets/images/mayankimg.jpg',
-//     description: 'Co-founder empowering student communities through innovation, collaboration, and impactful community initiatives.'
 //   },
 //   {
 //     name: 'Brahamjeet Singh',
@@ -255,22 +322,25 @@ const hardContributors = [
  
 async function loadContributors() {
   const el = document.getElementById('contributor-content');
+  if (el && window.acUI) el.innerHTML = window.acUI.skeletons('achievers', 3);
   // Start with hardcoded contributors
   let data = [...hardContributors];
  
-  // Merge Firestore walloffame contributors
-  try {
-    const snap = await db.collection('walloffame').where('category','==','contributor').get();
-    snap.forEach(doc => {
+  // Run walloffame contributors and top active users queries in parallel
+  const [wofSnapRes, usersSnapRes] = await Promise.allSettled([
+    db.collection('walloffame').where('category', '==', 'contributor').get(),
+    db.collection('users').orderBy('activeness', 'desc').limit(3).get()
+  ]);
+
+  if (wofSnapRes.status === 'fulfilled') {
+    wofSnapRes.value.forEach(doc => {
       const d = doc.data();
       if (!data.find(x => x.name === d.name)) data.push({ ...d, id: doc.id });
     });
-  } catch(e) {}
- 
-  // Merge top active users from Firestore (skip if already present)
-  try {
-    const snap = await db.collection('users').orderBy('activeness','desc').limit(6).get();
-    snap.forEach(doc => {
+  }
+
+  if (usersSnapRes.status === 'fulfilled') {
+    usersSnapRes.value.forEach(doc => {
       const d = doc.data();
       if (!d.name) return;
       if (!data.find(x => x.name === d.name)) {
@@ -283,24 +353,34 @@ async function loadContributors() {
         });
       }
     });
-  } catch(e) {}
+  }
+ 
+  // Show only top 3 contributors
+  data = data.slice(0, 3);
  
   document.getElementById('hs-contrib').textContent = data.length > 0 ? 'Top ' + data.length : '—';
  
   if (!data.length) {
-    el.innerHTML = `<div class="empty-state"><i class="fas fa-hands-helping"></i><p>No contributors featured yet.</p></div>`;
+    el.innerHTML = window.acUI
+      ? window.acUI.emptyState({
+          icon: 'fas fa-hands-helping',
+          title: 'No featured contributors yet',
+          description: 'Active community contributors and top Aura XP earners will be spotlighted here.'
+        })
+      : `<div class="empty-state"><i class="fas fa-hands-helping"></i><p>No contributors featured yet.</p></div>`;
     return;
   }
  
   el.innerHTML = '<div class="contributor-grid">' + data.map((r, i) => `
     <div class="contributor-card anim d${(i % 3) + 1}" style="padding:0;text-align:center;overflow:hidden;">
       ${r.eventPhoto
-        ? `<div class="contributor-img-wrap"><img src="${esc(r.eventPhoto)}" alt="${esc(r.name)}" class="contributor-img" onerror="this.parentNode.style.display='none'"></div>`
+        ? `<div class="contributor-img-wrap"><img src="${esc(toWebpAsset(r.eventPhoto))}" alt="${esc(r.name)}" class="contributor-img" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></div>`
         : ''}
       <div style="padding:1.6rem 1.4rem;">
         ${r.photo
-          ? `<img src="${esc(r.photo)}" alt="${esc(r.name)}" class="contributor-photo" onerror="this.outerHTML='<div class=\\'contributor-fallback\\'>${initials(r.name)}</div>'">`
+          ? `<img src="${esc(toWebpAsset(r.photo))}" alt="${esc(r.name)}" class="contributor-photo" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'contributor-fallback\\'>${initials(r.name)}</div>'">`
           : `<div class="contributor-fallback">${initials(r.name)}</div>`}
+        ${wofPhotoGallery(r, r.name)}
         <div class="contributor-name">${esc(r.name)}</div>
         <span class="contributor-role-badge"><i class="fas fa-star fa-xs"></i> ${esc(r.role || 'Contributor')}</span>
         <div class="contributor-desc">${esc(r.description || '')}</div>
@@ -311,26 +391,26 @@ async function loadContributors() {
  
 /* ════════ ORG HONOURS — HARDCODED ════════ */
 const hardOrg = [
-  {
-    title: 'Community Partner — Bharat Tech Hackathon',
-    organisation: 'Uniques Community, SVIET College',
-    description: 'Received a memento as an official Community Partner for the Bharat Tech Hackathon, recognising The Ascent Circle\'s contribution in mobilising student participation and spreading awareness.',
-    year: '2025',
-    type: 'partnership',
-    badge: 'Community Partner',
-    icon: '🤝',
-    photo: 'assets/images/WALLOFFAME/bharat_tech_hackathon.jpg'
-  },
-  {
-    title: 'Community Honour — Tamboobaba Recognition',
-    organisation: 'Tamboobab, CGC College',
-    description: 'Honoured by Tamboobab at CGC College for our collaborative efforts in supporting student-led initiatives and fostering a spirit of innovation and community growth.',
-    year: '2025',
-    type: 'recognition',
-    badge: 'Community Honour',
-    icon: '🏆',
-    photo: 'assets/images/WALLOFFAME/tamboobab_cgc.jpg'
-  }
+  // {
+  //   title: 'Community Partner — Bharat Tech Hackathon',
+  //   organisation: 'Uniques Community, SVIET College',
+  //   description: 'Received a memento as an official Community Partner for the Bharat Tech Hackathon, recognising The Ascent Circle\'s contribution in mobilising student participation and spreading awareness.',
+  //   year: '2025',
+  //   type: 'partnership',
+  //   badge: 'Community Partner',
+  //   icon: '🤝',
+  //   photo: 'assets/images/WALLOFFAME/bharat_tech_hackathon.jpg'
+  // },
+  // {
+  //   title: 'Community Honour — Tamboobaba Recognition',
+  //   organisation: 'Tamboobab, CGC College',
+  //   description: 'Honoured by Tamboobab at CGC College for our collaborative efforts in supporting student-led initiatives and fostering a spirit of innovation and community growth.',
+  //   year: '2025',
+  //   type: 'recognition',
+  //   badge: 'Community Honour',
+  //   icon: '🏆',
+  //   photo: 'assets/images/WALLOFFAME/tamboobab_cgc.jpg'
+  // }
 ];
  
 /* ════════ ORG HONOURS LOADER ════════ */
@@ -350,7 +430,7 @@ function buildOrgCard(r, i) {
   const badge = r.badge || r.type || 'Honour';
   const bClass = badgeColorClass(r.type);
   const imgBlock = r.photo
-    ? `<div class="org-card-img-wrap"><img src="${esc(r.photo)}" alt="${esc(r.title)}" class="org-card-img" onerror="this.parentNode.style.display='none'"></div>`
+    ? `<div class="org-card-img-wrap"><img src="${esc(toWebpAsset(r.photo))}" alt="${esc(r.title)}" class="org-card-img" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></div>${wofPhotoGallery(r, r.title)}`
     : '';
   return `
     <div class="org-card anim d${(i % 3) + 1}">

@@ -40,7 +40,7 @@ function showToast(msg, type = '') {
 
 /* ── Helpers ── */
 function escHtml(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return acEscape(s);
 }
 function getProjectId() { return new URLSearchParams(window.location.search).get('id'); }
 function timeAgo(ts) {
@@ -194,7 +194,7 @@ function renderApps() {
   filtered.forEach((app, idx) => {
     const status   = app.status || 'pending';
     const initials = (app.applicantName || 'U').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
-    const msgId    = `msg-${app.id}`;
+    const msgId = 'msg-' + idx;
     const msgShort = app.message && app.message.length > 120 ? app.message.slice(0, 120) + '…' : (app.message || '');
     const msgFull  = app.message || '';
 
@@ -209,13 +209,13 @@ function renderApps() {
 
     // Social chips
     let socialsHtml = '';
-    if (app.linkedin)  socialsHtml += `<a class="soc-chip li" href="${escHtml(app.linkedin)}" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i>LinkedIn</a>`;
-    if (app.github)    socialsHtml += `<a class="soc-chip gh" href="${escHtml(app.github)}" target="_blank" rel="noopener"><i class="fab fa-github"></i>GitHub</a>`;
+    if (acWebUrl(app.linkedin))  socialsHtml += `<a class="soc-chip li" href="${escHtml(app.linkedin)}" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i>LinkedIn</a>`;
+    if (acWebUrl(app.github))    socialsHtml += `<a class="soc-chip gh" href="${escHtml(app.github)}" target="_blank" rel="noopener"><i class="fab fa-github"></i>GitHub</a>`;
     if (app.instagram) {
       const igHref = app.instagram.startsWith('http') ? app.instagram : `https://instagram.com/${app.instagram.replace(/^@/,'')}`;
-      socialsHtml += `<a class="soc-chip ig" href="${escHtml(igHref)}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i>Instagram</a>`;
+      socialsHtml += `<a class="soc-chip ig" href="${escHtml(acWebUrl(igHref))}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i>Instagram</a>`;
     }
-    if (app.portfolio) socialsHtml += `<a class="soc-chip" style="background:var(--purple);color:#fff" href="${escHtml(app.portfolio)}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>Portfolio</a>`;
+    if (acWebUrl(app.portfolio)) socialsHtml += `<a class="soc-chip" style="background:var(--purple);color:#fff" href="${escHtml(app.portfolio)}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>Portfolio</a>`;
 
     // Academic
     let acadHtml = '';
@@ -249,10 +249,10 @@ function renderApps() {
         <div class="app-date">${timeAgo(app.appliedAt)}</div>
 
         <div class="app-actions">
-          <button class="action-btn accept-btn" data-action="accept" data-appid="${app.id}" ${status === 'accepted' ? 'disabled' : ''}>
+          <button class="action-btn accept-btn" data-action="accept" data-appid="${escHtml(app.id)}" ${status === 'accepted' ? 'disabled' : ''}>
             <i class="fas fa-check"></i> Accept
           </button>
-          <button class="action-btn reject-btn" data-action="reject" data-appid="${app.id}" ${status === 'rejected' ? 'disabled' : ''}>
+          <button class="action-btn reject-btn" data-action="reject" data-appid="${escHtml(app.id)}" ${status === 'rejected' ? 'disabled' : ''}>
             <i class="fas fa-times"></i> Reject
           </button>
           ${app.applicantEmail ? `<button class="action-btn msg-btn" data-action="email" data-email="${escHtml(app.applicantEmail)}" data-name="${escHtml(app.applicantName || '')}">
@@ -302,7 +302,7 @@ document.getElementById('appsGrid').addEventListener('click', async function(e) 
 
       // Fetch app data BEFORE update so we have all applicant details
       const appSnap = await appRef.get();
-      if (!appSnap.exists) throw new Error('Application not found');
+      if (!appSnap.exists || appSnap.data().projectId !== projectId) throw new Error('Application not found');
       const appData = appSnap.data();
 
       // Guard: don't re-notify if status unchanged
@@ -320,56 +320,20 @@ document.getElementById('appsGrid').addEventListener('click', async function(e) 
         reviewedBy:   currentUser.uid,
       });
 
-      // 2. Write in-app notification (always overwrite — handles accept→reject flip)
-      //    Doc ID: proj_{projectId}_app_{applicantUid}  (one doc per application, always latest)
-      const recipientUid = appData.applicantId || appid; // appid == applicantUid (set as doc ID in project-detail.html)
-      const notifRef = db.collection('notifications')
-        .doc(`proj_${projectId}_${recipientUid}`);
-
-      const emoji  = status === 'accepted' ? '🎉' : '😔';
-      const action_word = status === 'accepted' ? 'accepted' : 'not selected for';
-
-      await notifRef.set({
-        type:         'application_status',
-        to:           recipientUid,
-        from:         currentUser.uid,
-        fromName:     projectData.ownerName || currentUser.displayName || 'Project Owner',
-        projectId,
-        projectTitle: projectData.title,
-        status,
-        emoji,
-        title:        status === 'accepted' ? '🎉 Application Accepted!' : '😔 Application Update',
-        message:      `${emoji} Your application for "${projectData.title}" was ${action_word} by the owner. ${status === 'accepted' ? 'They will contact you soon!' : 'Keep applying — great things ahead!'}`,
-        read:         false,
-        createdAt:    firebase.firestore.FieldValue.serverTimestamp()
-      });
-
-      // 3. Also write to applicant's personal notifications subcollection
-      //    (so dashboard notification bell can query by uid easily)
-      await db.collection('users').doc(recipientUid)
-        .collection('notifications')
-        .doc(`proj_${projectId}`)
-        .set({
-          type:         'application_status',
-          projectId,
-          projectTitle: projectData.title,
-          status,
-          emoji,
-          title:        status === 'accepted' ? '🎉 Application Accepted!' : '😔 Application Update',
-          message:      `${emoji} Your application for "${projectData.title}" was ${action_word}. ${status === 'accepted' ? 'The owner will contact you soon!' : 'Keep applying!'}`,
-          ownerName:    projectData.ownerName || currentUser.displayName || 'Owner',
-          read:         false,
-          createdAt:    firebase.firestore.FieldValue.serverTimestamp()
+      // The compatibility layer maps personal and global notifications to the same table.
+      const recipient = appData.applicantId || appid;
+      const accepted = status === 'accepted';
+      try {
+        await db.collection('notifications').doc('proj_' + projectId + '_' + recipient).set({
+          type: 'application_status', to: recipient, read: false,
+          title: accepted ? 'Application accepted' : 'Application update',
+          message: 'Your application for “' + projectData.title + '” was ' + status + '.',
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
-
-      // 4. EmailJS notification (REMOVED to stop spam)
-      // sendEmailNotification(appData, status);
-
-      showToast(
-        status === 'accepted' ? '✅ Accepted & candidate notified!' : '❌ Rejected & candidate notified.',
-        status === 'accepted' ? 'success' : 'error'
-      );
-
+        showToast(accepted ? 'Accepted and notified.' : 'Rejected and notified.', 'success');
+      } catch {
+        showToast('Status saved. Notification delivery failed.', 'warning');
+      }
     } catch (err) {
       console.error(err);
       showToast('Could not update status. Try again.', 'error');
@@ -440,16 +404,22 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   const rows = allApps.map(a => [
     a.applicantName || '', a.applicantEmail || '', a.applicantPhone || '',
     a.role || '', a.year || '', a.course || '', a.college || '',
-    (a.message || '').replace(/"/g,'""'),
+    a.message || '',
     a.portfolio || '', a.linkedin || '', a.github || '', a.instagram || '',
     a.status || 'pending',
     a.appliedAt ? a.appliedAt.toDate().toLocaleString('en-IN') : ''
   ]);
-  const csv = [cols, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const csvCell = value => {
+    let text = String(value ?? '');
+    if (/^\s*[=+@-]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const csv = [cols, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `${(projectData?.title || 'project').replace(/\s+/g,'-')}-applications.csv`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   showToast('CSV exported!', 'success');
 });

@@ -8,10 +8,18 @@
 /* ═════════════════════════════════════════
    LOADER & THEME
 ═════════════════════════════════════════ */
-window.addEventListener('load', () => {
-  setTimeout(() => document.getElementById('page-loader').classList.add('hide'), 900);
+function hideLoader() {
+  const loader = document.getElementById('page-loader');
+  if (loader) {
+    setTimeout(() => loader.classList.add('hide'), 900);
+  }
   document.body.classList.add('loaded');
-});
+}
+if (document.readyState === 'complete') {
+  hideLoader();
+} else {
+  window.addEventListener('load', hideLoader);
+}
 
 const htmlEl = document.documentElement;
 const themeToggle = document.getElementById('themeToggle');
@@ -41,7 +49,7 @@ function closeSidebar() {
 /* ═════════════════════════════════════════
    TAB SWITCHING
 ═════════════════════════════════════════ */
-const tabTitles = { overview: 'Overview', queries: 'Community Queries', forum: 'Forum Posts', inquiries: 'Contact Inquiries', qaboard: 'Q&A Board', audit: 'Audit Log', 'propose-event': 'Propose Event' };
+const tabTitles = { overview: 'Overview', queries: 'Community Queries', forum: 'Forum Posts', inquiries: 'Contact Inquiries', qaboard: 'Q&A Board', audit: 'Audit Log', 'propose-event': 'Propose Event', 'propose-wof': 'Nominate Wall of Fame', 'team-gallery': 'Manage Team Gallery' };
 const loaded = {};
 
 function switchTab(name) {
@@ -60,7 +68,84 @@ function loadTab(name) {
   if (name === 'inquiries') loadInquiries();
   if (name === 'qaboard') loadQABoard();
   if (name === 'audit') loadAuditFull();
+  if (name === 'team-gallery') loadTeamGallery();
 }
+
+const TEAM_GALLERY_DOC = 'main';
+function teamGalleryPhotos(value) { return [...new Set(String(value || '').split(/[\n,]/).map(item => item.trim()).filter(Boolean))]; }
+function renderTeamGalleryAdmin(photos) {
+  const preview = document.getElementById('teamGalleryPreview');
+  if (preview) preview.innerHTML = photos.map(photo => `<img src="${photo}" alt="Team gallery preview" loading="lazy" decoding="async" onerror="this.remove()">`).join('');
+}
+async function loadTeamGallery() {
+  const input = document.getElementById('teamGalleryPhotos');
+  if (!input || input.dataset.loaded) return;
+  input.dataset.loaded = 'true';
+  try {
+    const snap = await db.collection('teamGallery').doc(TEAM_GALLERY_DOC).get();
+    const photos = snap.exists ? (snap.data().photos || []) : [];
+    input.value = photos.join('\n');
+    renderTeamGalleryAdmin(photos);
+  } catch (error) { showToast(error.message || 'Unable to load team gallery', 'error'); }
+}
+document.getElementById('teamGalleryPhotos')?.addEventListener('input', event => renderTeamGalleryAdmin(teamGalleryPhotos(event.target.value)));
+document.getElementById('saveTeamGallery')?.addEventListener('click', async () => {
+  const photos = teamGalleryPhotos(document.getElementById('teamGalleryPhotos').value);
+  const status = document.getElementById('teamGalleryStatus');
+  try {
+    await db.collection('teamGallery').doc(TEAM_GALLERY_DOC).set({ photos, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    status.textContent = `${photos.length} team photo${photos.length === 1 ? '' : 's'} saved.`;
+    status.style.display = 'block'; status.style.background = 'rgba(22,169,107,.15)'; status.style.color = '#16a96b';
+    showToast('Team gallery saved', 'success');
+  } catch (error) { status.textContent = error.message; status.style.display = 'block'; status.style.color = 'var(--red)'; }
+});
+document.getElementById('openTeamGalleryLibrary')?.addEventListener('click', async () => {
+  const library = document.getElementById('teamGalleryLibrary');
+  library.hidden = false;
+  const response = await fetch(`media-library.json?v=${Date.now()}`);
+  const { images: staticImages } = await response.json();
+  let images = staticImages || [];
+  if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+    const { data } = await supabaseClient.storage.from('media-library').list('admin-uploads', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+    const uploaded = (data || []).filter(file => file.name).map(file => supabaseClient.storage.from('media-library').getPublicUrl(`admin-uploads/${file.name}`).data.publicUrl);
+    images = [...new Set([...images, ...uploaded])];
+  }
+  const input = document.getElementById('teamGalleryPhotos');
+  const selected = new Set(teamGalleryPhotos(input.value));
+  library.innerHTML = `<div class="photo-library-upload"><input type="file" id="teamGalleryUpload" accept="image/*" multiple><button type="button" class="btn btn-primary btn-sm" id="uploadTeamGalleryPhotos"><i class="fas fa-upload"></i> Upload photos</button><span id="teamGalleryUploadStatus"></span></div><div class="photo-library-grid">${images.map(image => `<button type="button" class="photo-library-option${selected.has(image) ? ' selected' : ''}" data-photo="${image}"><img src="${image}" alt="" loading="lazy" decoding="async"><span><i class="fas fa-check"></i></span>${image.includes('/storage/v1/object/public/media-library/admin-uploads/') ? '<span class="photo-library-delete" title="Delete uploaded photo"><i class="fas fa-trash"></i></span>' : ''}</button>`).join('')}</div>`;
+  document.getElementById('uploadTeamGalleryPhotos').addEventListener('click', async () => {
+    const files = [...document.getElementById('teamGalleryUpload').files]; const status = document.getElementById('teamGalleryUploadStatus');
+    if (!files.length) { status.textContent = 'Choose images first.'; return; }
+    const button = document.getElementById('uploadTeamGalleryPhotos'); button.disabled = true; status.textContent = 'Uploading…';
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) continue;
+        const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-'); const path = `admin-uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+        const { error } = await supabaseClient.storage.from('media-library').upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+        if (!error) uploaded.push(supabaseClient.storage.from('media-library').getPublicUrl(path).data.publicUrl);
+      }
+      input.value = [...new Set([...teamGalleryPhotos(input.value), ...uploaded])].join('\n'); renderTeamGalleryAdmin(teamGalleryPhotos(input.value)); status.textContent = `${uploaded.length} photo(s) uploaded.`; await document.getElementById('openTeamGalleryLibrary').click();
+    } catch (error) { status.textContent = error.message; }
+    button.disabled = false;
+  });
+  library.querySelectorAll('.photo-library-option').forEach(button => button.addEventListener('click', () => {
+    const photos = new Set(teamGalleryPhotos(input.value));
+    if (photos.has(button.dataset.photo)) { photos.delete(button.dataset.photo); button.classList.remove('selected'); } else { photos.add(button.dataset.photo); button.classList.add('selected'); }
+    input.value = [...photos].join('\n');
+    renderTeamGalleryAdmin([...photos]);
+  }));
+  library.querySelectorAll('.photo-library-delete').forEach(button => button.addEventListener('click', async event => {
+    event.stopPropagation();
+    const option = button.closest('.photo-library-option');
+    if (!option || !window.confirm('Delete this uploaded photo from the media library?')) return;
+    const marker = '/storage/v1/object/public/media-library/';
+    const path = decodeURIComponent(option.dataset.photo.substring(option.dataset.photo.indexOf(marker) + marker.length));
+    const { error } = await supabaseClient.storage.from('media-library').remove([path]);
+    if (error) { document.getElementById('teamGalleryUploadStatus').textContent = error.message; return; }
+    await document.getElementById('openTeamGalleryLibrary').click();
+  }));
+});
 
 /* ═════════════════════════════════════════
    TOAST
@@ -288,9 +373,13 @@ document.getElementById('queries-table').addEventListener('click', async e => {
     }
   }
 });
+let querySearchTimer;
 document.getElementById('querySearch').addEventListener('input', e => {
   const q = e.target.value.toLowerCase();
-  renderQueries(allQueries.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q))));
+  clearTimeout(querySearchTimer);
+  querySearchTimer = setTimeout(() => {
+    renderQueries(allQueries.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q))));
+  }, 250);
 });
 
 /* ═════════════════════════════════════════
@@ -305,19 +394,37 @@ function loadForum() {
 }
 function renderForum(list) {
   const t = document.getElementById('forum-table');
-  if (!list.length) { t.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-comments"></i><p>No posts yet</p></div></td></tr>`; return; }
-  t.innerHTML = list.map(p => `<tr>
+  if (!list.length) {
+    if (typeof t._acVirtualCleanup === 'function') t._acVirtualCleanup();
+    t.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-comments"></i><p>No posts yet</p></div></td></tr>`;
+    return;
+  }
+  const renderRow = p => `<tr>
     <td><div style="font-weight:600;font-size:.88rem">${esc(p.title || 'Untitled')}</div></td>
     <td><div style="font-size:.82rem">${esc(p.authorName || 'Anonymous')}</div></td>
     <td><div class="truncate-sm" style="font-size:.82rem;color:var(--muted)">${esc((p.content || '').slice(0, 60))}…</div></td>
     <td><span class="reply-count"><i class="fas fa-reply"></i> ${p.replyCount || 0}</span></td>
     <td>
       <div class="btn-actions">
-        <button class="btn btn-view" data-id="${p.id}" data-action="view-replies"><i class="fas fa-eye"></i> Replies</button>
-        <button class="btn btn-delete" data-id="${p.id}" data-action="del-post"><i class="fas fa-trash"></i></button>
+        <button type="button" class="btn btn-view" data-id="${p.id}" data-action="view-replies"><i class="fas fa-eye"></i> Replies</button>
+        <button type="button" class="btn btn-delete" data-id="${p.id}" data-action="del-post"><i class="fas fa-trash"></i></button>
       </div>
     </td>
-  </tr>`).join('');
+  </tr>`;
+
+  if (window.acUI?.mountVirtualList) {
+    window.acUI.mountVirtualList(t, {
+      items: list,
+      mode: 'table',
+      colSpan: 5,
+      itemHeight: 64,
+      overscan: 6,
+      threshold: 25,
+      renderItem: renderRow
+    });
+  } else {
+    t.innerHTML = list.map(renderRow).join('');
+  }
 }
 document.getElementById('forum-table').addEventListener('click', async e => {
   const btn = e.target.closest('.btn');
@@ -348,9 +455,13 @@ document.getElementById('forum-table').addEventListener('click', async e => {
     }
   }
 });
+let forumSearchTimer;
 document.getElementById('forumSearch').addEventListener('input', e => {
   const q = e.target.value.toLowerCase();
-  renderForum(allPosts.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(q))));
+  clearTimeout(forumSearchTimer);
+  forumSearchTimer = setTimeout(() => {
+    renderForum(allPosts.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(q))));
+  }, 250);
 });
 
 /* ═════════════════════════════════════════
@@ -375,7 +486,7 @@ function renderInquiries(list) {
         <span class="status-badge ${inq.status === 'resolved' ? 'status-answered' : 'status-pending'}">${inq.status === 'resolved' ? '✓ Resolved' : '⏳ Open'}</span>
       </div>
       <div class="inq-name">${esc(inq.name || inq.pocName || 'Anonymous')}</div>
-      <div class="inq-contact"><i class="fas fa-phone" style="font-size:.7rem;margin-right:.3rem"></i>${esc(inq.phone || '—')} &nbsp;·&nbsp; <i class="fas fa-envelope" style="font-size:.7rem;margin-right:.3rem"></i>${esc(inq.email || '—')}</div>
+      <div class="inq-contact">${inq.phone ? `<a href="tel:${esc(String(inq.phone).replace(/[^+\d]/g, ''))}" style="color:inherit;text-decoration:none;"><i class="fas fa-phone" style="font-size:.7rem;margin-right:.3rem"></i>${esc(inq.phone)}</a>` : '<i class="fas fa-phone" style="font-size:.7rem;margin-right:.3rem"></i>—'} &nbsp;·&nbsp; ${inq.email ? `<a href="mailto:${esc(inq.email)}" style="color:inherit;text-decoration:none;"><i class="fas fa-envelope" style="font-size:.7rem;margin-right:.3rem"></i>${esc(inq.email)}</a>` : '<i class="fas fa-envelope" style="font-size:.7rem;margin-right:.3rem"></i>—'}</div>
       <div class="inq-msg">${esc(msg.slice(0, 180))}${msg.length > 180 ? '…' : ''}</div>
       <div class="inq-date"><i class="fas fa-clock" style="font-size:.7rem;margin-right:.25rem"></i>${fmtDate(inq.createdAt)}</div>
       <div class="inq-actions">
@@ -417,17 +528,21 @@ document.getElementById('inquiries-grid').addEventListener('click', async e => {
     }
   }
 });
-['inqSearch', 'inqFilter'].forEach(id => {
-  document.getElementById(id).addEventListener('input', () => {
-    const q = document.getElementById('inqSearch').value.toLowerCase();
-    const f = document.getElementById('inqFilter').value;
-    renderInquiries(allInquiries.filter(i => {
-      const matchFilter = !f || i.type === f;
-      const matchSearch = !q || Object.values(i).some(v => String(v).toLowerCase().includes(q));
-      return matchFilter && matchSearch;
-    }));
-  });
+function filterInquiries() {
+  const q = document.getElementById('inqSearch').value.toLowerCase();
+  const f = document.getElementById('inqFilter').value;
+  renderInquiries(allInquiries.filter(i => {
+    const matchFilter = !f || i.type === f;
+    const matchSearch = !q || Object.values(i).some(v => String(v).toLowerCase().includes(q));
+    return matchFilter && matchSearch;
+  }));
+}
+let inqSearchTimer;
+document.getElementById('inqSearch').addEventListener('input', () => {
+  clearTimeout(inqSearchTimer);
+  inqSearchTimer = setTimeout(filterInquiries, 250);
 });
+document.getElementById('inqFilter').addEventListener('change', filterInquiries);
 
 /* ═════════════════════════════════════════
    Q&A BOARD — reads from 'qna' collection
@@ -439,15 +554,26 @@ let qaUnsubscribe = null;
 
 function loadQABoard() {
   const listEl = document.getElementById('qaboard-list');
-  listEl.innerHTML = '<div class="loading-wrap"><i class="fas fa-spinner spin"></i></div>';
+  listEl.innerHTML = window.acUI
+    ? window.acUI.skeletons('qna', 3)
+    : '<div class="loading-wrap"><i class="fas fa-spinner spin"></i></div>';
 
   qaUnsubscribe = db.collection('qna')
     .orderBy('createdAt', 'desc')
     .onSnapshot(snap => {
       allQA = snap.docs.map(d => ({ ...d.data(), id: d.id }));
       applyQAFilters();
-    }, () => {
-      listEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading Q&A board</p></div>`;
+    }, err => {
+      if (window.acUI?.renderErrorState) {
+        window.acUI.renderErrorState(listEl, {
+          title: 'Could not load Q&A board',
+          description: err?.message || 'Unable to sync community questions right now.',
+          retryText: 'Retry Q&A',
+          onRetry: loadQABoard
+        });
+      } else {
+        listEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading Q&A board</p></div>`;
+      }
     });
 }
 
@@ -552,7 +678,11 @@ document.getElementById('qaboard-list').addEventListener('click', async e => {
 });
 
 // Q&A search + filter listeners
-document.getElementById('qaSearch').addEventListener('input', applyQAFilters);
+let qaSearchTimer;
+document.getElementById('qaSearch').addEventListener('input', () => {
+  clearTimeout(qaSearchTimer);
+  qaSearchTimer = setTimeout(applyQAFilters, 250);
+});
 document.getElementById('qaFilter').addEventListener('change', applyQAFilters);
 
 /* ═════════════════════════════════════════
@@ -596,7 +726,8 @@ document.getElementById('event-proposal-form')?.addEventListener('submit', async
   const partner = document.getElementById('ev-partner').value.trim();
   const regLink = document.getElementById('ev-reglink').value.trim();
   const prize = document.getElementById('ev-prize').value.trim();
-  const maxPart = document.getElementById('ev-maxpart').value;
+  const maxPartValue = document.getElementById('ev-maxpart').value.trim();
+  const maxPart = maxPartValue ? parseInt(maxPartValue, 10) : null;
   const tags = document.getElementById('ev-tags').value.trim();
   const desc = document.getElementById('ev-desc').value.trim();
   const featured = document.getElementById('ev-featured') ? document.getElementById('ev-featured').checked : false;
@@ -637,6 +768,172 @@ document.getElementById('event-proposal-form')?.addEventListener('submit', async
     btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Proposal';
   }
 });
+
+function getWofPhotos(value) {
+  const values = Array.isArray(value) ? value : String(value || '').split(/[\n,]/);
+  return [...new Set(values.map(photo => String(photo).trim()).filter(Boolean))];
+}
+async function fetchPaginatedApiMedia(limit = 100) {
+  const collected = [];
+  let page = 1;
+  while (page <= 20) {
+    const res = await fetch(`/api/media?page=${page}&limit=${limit}`);
+    if (!res.ok) break;
+    const body = await res.json();
+    if (Array.isArray(body.images)) collected.push(...body.images);
+    if (!body.pagination || !body.pagination.hasNext) break;
+    page = body.pagination.nextPage || (page + 1);
+  }
+  return collected;
+}
+async function getPhotoLibraryImages() {
+  const run = async () => {
+    const doFetch = url => (window.acUI?.fetchDedup ? window.acUI.fetchDedup(url) : fetch(url));
+    const [staticImages, uploadedImages] = await Promise.all([
+      (async () => {
+        try {
+          const response = await doFetch(`media-library.json?v=${Date.now()}`);
+          if (response.ok) {
+            const list = (await response.json()).images || [];
+            if (list.length) return list;
+          }
+        } catch (error) { }
+        try { return await fetchPaginatedApiMedia(100); } catch (error) { return []; }
+      })(),
+      (async () => {
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return [];
+        try {
+          const bucket = supabaseClient.storage.from('media-library');
+          const [rootListing, uploadsListing] = await Promise.all([
+            bucket.list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } }),
+            bucket.list('admin-uploads', { limit: 1000, sortBy: { column: 'name', order: 'asc' } })
+          ]);
+          const uploaded = [];
+          for (const [listing, prefix] of [[rootListing, ''], [uploadsListing, 'admin-uploads/']]) {
+            if (listing.error) throw listing.error;
+            (listing.data || []).filter(file => file.name && file.metadata).forEach(file => {
+              uploaded.push(bucket.getPublicUrl(`${prefix}${file.name}`).data.publicUrl);
+            });
+          }
+          return uploaded;
+        } catch (error) { return []; }
+      })()
+    ]);
+    return [...new Set([...staticImages, ...uploadedImages])];
+  };
+  return window.acUI?.dedup ? window.acUI.dedup('ascent-photo-library', run) : run();
+}
+function setWpPhotoFields(photos) {
+  const uniquePhotos = getWofPhotos(photos);
+  const primary = document.getElementById('wp-photo');
+  const additional = document.getElementById('wp-photos');
+  if (primary) primary.value = uniquePhotos.shift() || '';
+  if (additional) additional.value = uniquePhotos.join('\n');
+  if (primary) primary.dispatchEvent(new Event('input'));
+}
+async function loadWpPhotoLibrary() {
+  const library = document.getElementById('wp-photo-library');
+  if (!library) return;
+  library.hidden = false;
+  library.innerHTML = '<div style="padding:.7rem;color:var(--muted);">Loading photo library…</div>';
+  try {
+    const images = await getPhotoLibraryImages();
+    const selected = new Set(getWofPhotos(`${document.getElementById('wp-photo')?.value || ''}\n${document.getElementById('wp-photos')?.value || ''}`));
+    library.innerHTML = images.length ? `<div class="photo-library-grid">${images.map(image => `<button type="button" class="photo-library-option${selected.has(image) ? ' selected' : ''}" data-photo="${image}" title="${image}"><img src="${image}" alt="" loading="lazy" decoding="async"><span><i class="fas fa-check"></i></span></button>`).join('')}</div>` : '<div style="padding:.7rem;color:var(--muted);">No image assets found.</div>';
+    library.querySelectorAll('.photo-library-option').forEach(option => option.addEventListener('click', () => {
+      const current = new Set(getWofPhotos(`${document.getElementById('wp-photo')?.value || ''}\n${document.getElementById('wp-photos')?.value || ''}`));
+      if (current.has(option.dataset.photo)) { current.delete(option.dataset.photo); option.classList.remove('selected'); }
+      else { current.add(option.dataset.photo); option.classList.add('selected'); }
+      setWpPhotoFields([...current]);
+    }));
+  } catch (error) { library.innerHTML = `<div style="padding:.7rem;color:var(--red);">${error.message}</div>`; }
+}
+document.getElementById('openWpPhotoLibrary')?.addEventListener('click', loadWpPhotoLibrary);
+document.getElementById('wp-photo')?.addEventListener('input', e => {
+  const wrap = document.getElementById('wp-photo-preview-wrap');
+  const img = document.getElementById('wp-photo-preview');
+  const path = e.target.value.trim();
+  if (!path) { wrap.style.display = 'none'; return; }
+  img.onload = () => { wrap.style.display = 'block'; };
+  img.onerror = () => { wrap.style.display = 'none'; };
+  img.src = path;
+});
+
+function updateWofProposalFields() {
+  const category = document.getElementById('wp-category')?.value || 'academic';
+  document.querySelectorAll('.wp-field').forEach(field => {
+    const visible = field.dataset.categories.split(',').includes(category);
+    field.style.display = visible ? '' : 'none';
+    field.querySelectorAll('input').forEach(input => { input.required = visible && input.id !== 'wp-points' && input.id !== 'wp-team'; });
+  });
+  const nameLabel = document.querySelector('label[for="wp-name"]');
+  if (nameLabel) nameLabel.textContent = category === 'event' ? 'Winner / Team Name' : category === 'community' ? 'Recipient / Group Name' : 'Name';
+}
+document.getElementById('wp-category')?.addEventListener('change', updateWofProposalFields);
+updateWofProposalFields();
+
+document.getElementById('wof-proposal-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const btn = e.target.querySelector('button[type="submit"]');
+  const status = document.getElementById('wof-status');
+  const name = document.getElementById('wp-name').value.trim();
+  const category = document.getElementById('wp-category').value;
+  const cgpa = document.getElementById('wp-cgpa').value.trim();
+  const course = document.getElementById('wp-course').value.trim();
+  const event = document.getElementById('wp-event').value.trim();
+  const prize = document.getElementById('wp-prize').value.trim();
+  const team = document.getElementById('wp-team').value.trim();
+  const contribution = document.getElementById('wp-contribution').value.trim();
+  const points = document.getElementById('wp-points').value.trim();
+  const honour = document.getElementById('wp-honour').value.trim();
+  const organisation = document.getElementById('wp-organisation').value.trim();
+  const year = document.getElementById('wp-year').value.trim();
+  const photos = getWofPhotos(`${document.getElementById('wp-photo').value}\n${document.getElementById('wp-photos').value}`);
+  const description = document.getElementById('wp-desc').value.trim();
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner spin"></i> Submitting…';
+  try {
+    await db.collection('walloffame-proposals').add({
+      name, category, cgpa: category === 'academic' ? cgpa || null : null,
+      prize: category === 'event' ? prize || null : null,
+      awardName: category === 'event' ? event || null : category === 'contributor' ? contribution || null : honour || null,
+      team: category === 'event' ? team || null : null,
+      points: category === 'contributor' && points ? Number(points) : 0,
+      course: category === 'academic' ? course || null : null,
+      organisation: category === 'community' ? organisation || null : null, year: year || null,
+      photos, photo: photos[0] || null, description: description || null, quote: description || null,
+      status: 'pending', proposedBy: document.getElementById('sidebarName').textContent || 'Member',
+      proposedById: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await logActivity(currentUser.uid, 'Nominate Wall of Fame', `Nominated: ${name}`);
+    status.style.display = 'block'; status.style.background = 'rgba(22, 169, 107, 0.15)'; status.style.color = '#16a96b';
+    status.innerHTML = '<i class="fas fa-check-circle"></i> Nomination submitted successfully! Awaiting admin approval.';
+    e.target.reset(); document.getElementById('wp-photo-preview-wrap').style.display = 'none'; document.getElementById('wp-photo-library').hidden = true; updateWofProposalFields();
+    showToast('Nomination submitted!', 'success');
+  } catch (err) {
+    status.style.display = 'block'; status.style.background = 'rgba(255, 107, 107, 0.15)'; status.style.color = '#ff6b6b';
+    status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + err.message;
+    showToast('Submission failed', 'error');
+  } finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Nomination'; }
+});
+
+async function loadEventPhotoLibrary() {
+  const library = document.getElementById('eventPhotoLibrary');
+  if (!library) return;
+  library.hidden = false;
+  library.innerHTML = '<div style="padding:.7rem;color:var(--muted);">Loading photo library…</div>';
+  try {
+    const images = await getPhotoLibraryImages();
+    library.innerHTML = images.length ? `<div class="photo-library-grid">${images.map(image => `<button type="button" class="photo-library-option" data-photo="${image}" title="${image}"><img src="${image}" alt="" loading="lazy" decoding="async"><span><i class="fas fa-check"></i></span></button>`).join('')}</div>` : '<div style="padding:.7rem;color:var(--muted);">No image assets found.</div>';
+    library.querySelectorAll('.photo-library-option').forEach(option => option.addEventListener('click', () => {
+      const input = document.getElementById('ev-image');
+      if (input) { input.value = option.dataset.photo; input.dispatchEvent(new Event('input')); }
+      library.querySelectorAll('.photo-library-option').forEach(item => item.classList.toggle('selected', item === option));
+    }));
+  } catch (error) { library.innerHTML = `<div style="padding:.7rem;color:var(--red);">${error.message}</div>`; }
+}
+document.getElementById('openEventPhotoLibrary')?.addEventListener('click', loadEventPhotoLibrary);
 // Live preview logic
 const previewInputs = ['ev-title', 'ev-category', 'ev-datemode', 'ev-date', 'ev-month', 'ev-year', 'ev-custom-date', 'ev-venue', 'ev-image', 'ev-desc', 'ev-partner'];
 previewInputs.forEach(id => {

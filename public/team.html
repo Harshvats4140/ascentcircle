@@ -6,13 +6,20 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
      crossorigin="anonymous"></script>
   <title>Our Team | The Ascent Circle</title>
+  <meta name="description" content="Meet the founders, department leads, and contributors building The Ascent Circle student community.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b2240">
-  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
-  <link rel="stylesheet" href="css/team.css">
+  <link rel="stylesheet" href="css/team.css?v=2.2">
   <link rel="stylesheet" href="css/pwa.css">
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
 <body>
 
@@ -43,7 +50,7 @@
     </ul>
     <div class="nav-controls">
       <button class="theme-toggle" id="themeToggle" title="Toggle theme"><i class="fas fa-moon" id="themeIcon"></i></button>
-      <button class="nav-toggle" id="navToggle">&#9776;</button>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">&#9776;</button>
     </div>
   </div>
 </nav>
@@ -60,11 +67,19 @@
     <div class="hero-chips">
       <span class="hero-chip"><i class="fas fa-crown"></i> 3 Leadership Members</span>
       <span class="hero-chip"><i class="fas fa-star"></i> 7 Department Leads</span>
-      <span class="hero-chip"><i class="fas fa-users"></i> 40+ Members</span>
+      <span class="hero-chip"><i class="fas fa-users"></i> 8 Teams</span>
       <span class="hero-chip"><i class="fas fa-heart"></i> 1 Mission</span>
     </div>
   </div>
 </header>
+
+<!-- SHARED TEAM MOMENTS -->
+<section class="team-gallery-section" id="team-moments" hidden>
+  <div class="team-inner">
+    <div class="sec-header center anim"><span class="sec-eyebrow">Beyond The Profiles</span><h2 class="sec-title">Team Moments</h2><p class="sec-sub">A glimpse of the people, energy, and memories behind The Ascent Circle.</p></div>
+    <div class="team-moments-grid" id="teamMomentsGrid"></div>
+  </div>
+</section>
 
 <!-- TEAM SECTION -->
 <section class="team-section">
@@ -76,235 +91,159 @@
       <p class="sec-sub">Click any department lead to meet their full team. Each member brings unique expertise and passion.</p>
     </div>
 
-    <!-- ══ FOUNDERS ══ -->
-    <div class="founders-row">
+    <div class="team-tree-layout">
+      <div class="tree-branch tree-branch-root">
+        <div class="team-card founder lead-card anim d1" data-dept="secretary">
+          <div class="card-accent"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/harsh.webp" alt="Harshvardhan" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Harshvardhan&background=f5a623&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/mr-harshvardhan-4140cucse/" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Harshvardhan on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge"><i class="fas fa-crown fa-xs"></i> Founder</span>
+            <h3 class="member-name">Harshvardhan</h3>
+            <p class="member-desc">Founder of The Ascent Circle.</p>
+            <div class="card-divider"></div>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Secretaries Team <i class="fas fa-chevron-down"></i></div>
+          </div>
+        </div>
 
-      <div class="team-card founder lead-card anim d1" data-dept="dev">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/harshimg.jpg" alt="Harsh" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Harsh&background=f5a623&color=fff&size=96'">
-            <span class="status-dot"></span>
+        <div class="team-card founder lead-card anim d3" data-dept="secretary">
+          <div class="card-accent" style="background:linear-gradient(90deg,#7c3aed,#2d8dd9);"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/brahamjeet.webp" alt="Brahamjeet Singh" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Brahamjeet+Singh&background=7c3aed&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/brahamjeet-singh-31395b270" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Brahamjeet Singh on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge" style="background:rgba(124,58,237,.12);color:#7c3aed;"><i class="fas fa-scroll fa-xs"></i> Secretary</span>
+            <h3 class="member-name">Brahamjeet Singh</h3>
+            <p class="member-desc">Secretary of The Ascent Circle.</p>
+            <div class="card-divider"></div>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Secretary Team <i class="fas fa-chevron-down"></i></div>
           </div>
-          <span class="role-badge"><i class="fas fa-crown fa-xs"></i> Founder</span>
-          <h3 class="member-name">Harsh</h3>
-          <p class="member-desc">Visionary behind The Ascent Circle. Dedicated to fostering a community of learners and leaders through innovation, mentorship, and impact.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Full Stack</span>
-            <span class="skill-tag">Leadership</span>
-            <span class="skill-tag">Strategy</span>
-          </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com/in/mr-harshvardhan-4140cucse/" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
-          </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Web Dev Team <i class="fas fa-chevron-down"></i></div>
         </div>
       </div>
 
-      <div class="team-card founder lead-card anim d2" data-dept="marketing">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/mayankimg.jpg" alt="Mayank Agarwal" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Mayank+Agarwal&background=f5a623&color=fff&size=96'">
-            <span class="status-dot"></span>
+      <div class="tree-branch tree-branch-core">
+        <div class="team-card sec lead-card anim d1" data-dept="graphics">
+          <div class="card-accent" style="background:linear-gradient(90deg,#e84040,#ff8080);"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/arshmeet.webp" alt="Arshmeet Singh Anand" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Arshmeet+Singh+Anand&background=e84040&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/arshmeet-singh-anand-6913-abc" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Arshmeet Singh Anand on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge" style="background:#fde8e8;color:#b03030;"><i class="fas fa-paint-brush fa-xs"></i> Graphics Lead</span>
+            <h3 class="member-name">Arshmeet Singh Anand</h3>
+            <p class="member-desc">Leads the Graphics Team.</p>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Graphics Team <i class="fas fa-chevron-down"></i></div>
           </div>
-          <span class="role-badge"><i class="fas fa-crown fa-xs"></i> Co-Founder</span>
-          <h3 class="member-name">Mayank Agarwal</h3>
-          <p class="member-desc">Passionate about empowering student communities through innovation, collaboration, and impactful initiatives that scale The Ascent Circle's reach.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Innovation</span>
-            <span class="skill-tag">Collaboration</span>
-            <span class="skill-tag">Growth</span>
+        </div>
+
+        <div class="team-card social lead-card anim d2" data-dept="social">
+          <div class="card-accent"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/gyan.webp" alt="Gyan Kaur" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Gyan+Kaur&background=e8295e&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/gyan-kaur-1b9b84311" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Gyan Kaur on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge"><i class="fas fa-hashtag fa-xs"></i> Social Media Lead</span>
+            <h3 class="member-name">Gyan Kaur</h3>
+            <p class="member-desc">Leads the Social Media team.</p>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Social Media Team <i class="fas fa-chevron-down"></i></div>
           </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com/in/mayank-agarwal-077490327/" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+
+        <div class="team-card dev lead-card anim d3" data-dept="dev">
+          <div class="card-accent"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/jeevan.webp" alt="Metikala Jeevan Kumar" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Metikala+Jeevan+Kumar&background=512da8&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/jeevan-kumar-000202369" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Metikala Jeevan Kumar on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge"><i class="fas fa-code fa-xs"></i> Web Development Lead</span>
+            <h3 class="member-name">Metikala Jeevan Kumar</h3>
+            <p class="member-desc">Leads the Web Development team.</p>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Web Development Team <i class="fas fa-chevron-down"></i></div>
           </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Marketing Team <i class="fas fa-chevron-down"></i></div>
         </div>
       </div>
 
-      <!-- Secretary: Brahamjeet Singh — in founders row -->
-      <div class="team-card founder lead-card anim d3" data-dept="secretary">
-        <div class="card-accent" style="background:linear-gradient(90deg,#7c3aed,#2d8dd9);"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/brahamjeetimg.jpg" alt="Brahamjeet Singh" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Brahamjeet+Singh&background=7c3aed&color=fff&size=96'">
-            <span class="status-dot"></span>
+      <div class="tree-branch tree-branch-lower">
+        <div class="team-card hr lead-card anim d4" data-dept="hr">
+          <div class="card-accent"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/akshay.webp" alt="Akshay Kumar" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Akshay+Kumar&background=0077b5&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/akshaykumar90537" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Akshay Kumar on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge"><i class="fas fa-users-cog fa-xs"></i> HR Lead</span>
+            <h3 class="member-name">Akshay Kumar</h3>
+            <p class="member-desc">Leads the HR team.</p>
+            <div class="card-divider"></div>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View HR Team <i class="fas fa-chevron-down"></i></div>
           </div>
-          <span class="role-badge" style="background:rgba(124,58,237,.12);color:#7c3aed;"><i class="fas fa-scroll fa-xs"></i> Secretary</span>
-          <h3 class="member-name">Brahamjeet Singh</h3>
-          <p class="member-desc">Oversees operations and creative direction. Ensures brand consistency and bridges leadership with the graphics & design team.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Visual Design</span>
-            <span class="skill-tag">Brand Identity</span>
-            <span class="skill-tag">Operations</span>
+        </div>
+
+        <div class="team-card events lead-card anim d5" data-dept="events">
+          <div class="card-accent"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/manan.webp" alt="Manan Jain" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Manan+Jain&background=f59623&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/manan-jain-753979373" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Manan Jain on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge"><i class="fas fa-calendar-alt fa-xs"></i> Events Lead</span>
+            <h3 class="member-name">Manan Jain</h3>
+            <p class="member-desc">Leads the Events team.</p>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Events Team <i class="fas fa-chevron-down"></i></div>
           </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com/in/brahamjeet-singh-31395b270" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+
+        <div class="team-card resource lead-card anim d6" data-dept="resource">
+          <div class="card-accent"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/sujal.webp" alt="Sujal Thakur" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Sujal+Thakur&background=16a96b&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/sujal-thakur-7984ab237" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Sujal Thakur on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge"><i class="fas fa-book-open fa-xs"></i> Resource Lead</span>
+            <h3 class="member-name">Sujal Thakur</h3>
+            <p class="member-desc">Leads the Resource team.</p>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Resource Team <i class="fas fa-chevron-down"></i></div>
           </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Secretary Team <i class="fas fa-chevron-down"></i></div>
+        </div>
+
+        <div class="team-card anchor lead-card anim d2" data-dept="anchoring">
+          <div class="card-accent"></div>
+          <div class="card-body">
+            <div class="photo-wrap">
+              <img src="assets/images/team/manvesh.webp" alt="Manvesh Singh" class="team-photo" width="96" height="96" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Manvesh+Singh&background=f5a623&color=fff&size=96'">
+              <a href="https://www.linkedin.com/in/manvesh-singh-dev" target="_blank" rel="noopener noreferrer" class="soc-icon li photo-link" aria-label="Find Manvesh Singh on LinkedIn"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+              <span class="status-dot"></span>
+            </div>
+            <span class="role-badge"><i class="fas fa-microphone fa-xs"></i> Anchoring Lead</span>
+            <h3 class="member-name">Manvesh Singh</h3>
+            <p class="member-desc">Leads the Anchoring team.</p>
+            <div class="skill-tags">
+              <span class="skill-tag">Public Speaking</span>
+              <span class="skill-tag">Event Hosting</span>
+              <span class="skill-tag">Engagement</span>
+            </div>
+            <div class="card-divider"></div>
+            <div class="lead-expand-hint"><i class="fas fa-users"></i> View Anchoring Team <i class="fas fa-chevron-down"></i></div>
+          </div>
         </div>
       </div>
+    </div>
 
-
-    </div><!-- /founders-row -->
-
-    <!-- ══ DEPARTMENT LEADS GRID ══ -->
-    <div class="leads-grid">
-
-      <!-- Graphics Lead: Atishay Jain — leads the graphics team -->
-      <div class="team-card sec lead-card anim d1" data-dept="graphics">
-        <div class="card-accent" style="background:linear-gradient(90deg,#e84040,#ff8080);"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/bhuvanimg.jpg" alt="Atishay Jain" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Atishay+Jain&background=e84040&color=fff&size=96'">
-            <span class="status-dot"></span>
-          </div>
-          <span class="role-badge" style="background:#fde8e8;color:#b03030;"><i class="fas fa-paint-brush fa-xs"></i> Graphics Lead</span>
-          <h3 class="member-name">Atishay Jain</h3>
-          <p class="member-desc">Leads the Graphics Team, crafting compelling visuals that define The Ascent Circle's brand identity and creative presence.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Graphic Design</span>
-            <span class="skill-tag">Branding</span>
-            <span class="skill-tag">Visual Identity</span>
-          </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
-          </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Graphics Team <i class="fas fa-chevron-down"></i></div>
-        </div>
-      </div>
-
-      <!-- Social Media Lead: Niharika -->
-      <div class="team-card social lead-card anim d2" data-dept="social">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/tanyaimg.jpg" alt="Niharika Gupta" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Niharika+Gupta&background=e8295e&color=fff&size=96'">
-            <span class="status-dot"></span>
-          </div>
-          <span class="role-badge"><i class="fas fa-hashtag fa-xs"></i> Social Media Lead</span>
-          <h3 class="member-name">Niharika Gupta</h3>
-          <p class="member-desc">Leads The Ascent Circle's digital presence, crafting engaging content and building a wider audience through powerful storytelling.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Content Creation</span>
-            <span class="skill-tag">Social Media</span>
-            <span class="skill-tag">Strategy</span>
-          </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
-          </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Social Media Team <i class="fas fa-chevron-down"></i></div>
-        </div>
-      </div>
-
-
-
-
-
-      <!-- HR Lead: Rohit -->
-      <div class="team-card hr lead-card anim d4" data-dept="hr">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/rohitimg.jpg" alt="Rohit" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Rohit&background=0077b5&color=fff&size=96'">
-            <span class="status-dot"></span>
-          </div>
-          <span class="role-badge"><i class="fas fa-users-cog fa-xs"></i> HR Lead</span>
-          <h3 class="member-name">Rohit</h3>
-          <p class="member-desc">Keeps the community active and ensures the team works in harmony. Manages member welfare and daily community operations.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">People Management</span>
-            <span class="skill-tag">Engagement</span>
-            <span class="skill-tag">Operations</span>
-          </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com/in/rohit-kumar-85264a266" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
-          </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View HR Team <i class="fas fa-chevron-down"></i></div>
-        </div>
-      </div>
-
-      <!-- Partnerships Lead: Kshitij -->
-      <div class="team-card partner lead-card anim d5" data-dept="partner">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/kshitijimg.jpg" alt="Kshitij" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Kshitij&background=16a96b&color=fff&size=96'">
-            <span class="status-dot"></span>
-          </div>
-          <span class="role-badge"><i class="fas fa-handshake fa-xs"></i> Partnerships Lead</span>
-          <h3 class="member-name">Kshitij</h3>
-          <p class="member-desc">Builds collaborations that expand The Ascent Circle's reach and bring valuable opportunities to every member.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Partnerships</span>
-            <span class="skill-tag">Networking</span>
-            <span class="skill-tag">Business Dev</span>
-          </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
-          </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Team <i class="fas fa-chevron-down"></i></div>
-        </div>
-      </div>
-
-      <!-- Resource Lead: Sujal Thakur -->
-      <div class="team-card resource lead-card anim d6" data-dept="resource">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/bhuvanimg.jpg" alt="Sujal Thakur" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Sujal+Thakur&background=16a96b&color=fff&size=96'">
-            <span class="status-dot"></span>
-          </div>
-          <span class="role-badge"><i class="fas fa-book-open fa-xs"></i> Resource Lead</span>
-          <h3 class="member-name">Sujal Thakur</h3>
-          <p class="member-desc">Manages the Notes Library and all academic resources, ensuring quality content is accessible to every student.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Resources</span>
-            <span class="skill-tag">Knowledge Mgmt</span>
-            <span class="skill-tag">Curation</span>
-          </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
-          </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Resource Team <i class="fas fa-chevron-down"></i></div>
-        </div>
-      </div>
-
-      <!-- Events Lead: Bhuvan (kept as events) —  now using separate events card -->
-      <!-- Anchoring Lead: Manvesh -->
-      <div class="team-card anchor lead-card anim d2" data-dept="anchoring">
-        <div class="card-accent"></div>
-        <div class="card-body">
-          <div class="photo-wrap">
-            <img src="assets/images/manveshimg.jpeg" alt="Manvesh" class="team-photo" onerror="this.src='https://ui-avatars.com/api/?name=Manvesh&background=f5a623&color=fff&size=96'">
-            <span class="status-dot"></span>
-          </div>
-          <span class="role-badge"><i class="fas fa-microphone fa-xs"></i> Anchoring Lead</span>
-          <h3 class="member-name">Manvesh</h3>
-          <p class="member-desc">Brings energy and charisma to every event. Ensures smooth hosting and sets the tone for memorable experiences.</p>
-          <div class="skill-tags">
-            <span class="skill-tag">Public Speaking</span>
-            <span class="skill-tag">Event Hosting</span>
-            <span class="skill-tag">Engagement</span>
-          </div>
-          <div class="card-divider"></div>
-          <div class="card-socials">
-            <a href="https://www.linkedin.com/in/manvesh-singh-18632b303/" target="_blank" class="soc-icon li"><i class="fab fa-linkedin-in"></i></a>
-          </div>
-          <div class="lead-expand-hint"><i class="fas fa-users"></i> View Anchoring Team <i class="fas fa-chevron-down"></i></div>
-        </div>
-      </div>
-
-    </div><!-- /leads-grid -->
+    <div class="tree-glow"></div>
 
     <!-- ══ DEPARTMENT PANELS ══ -->
 
@@ -315,7 +254,7 @@
           <div class="dept-icon" style="background:#fde8e8;color:#e84040;"><i class="fas fa-paint-brush"></i></div>
           <div>
             <div class="dept-title">Graphics Team</div>
-            <div class="dept-count">8 members</div>
+            <div class="dept-count">4 members</div>
           </div>
         </div>
         <button class="dept-close-btn" data-close="graphics"><i class="fas fa-times"></i></button>
@@ -332,7 +271,7 @@
           <div class="dept-icon" style="background:#fce4ec;color:#e8295e;"><i class="fas fa-hashtag"></i></div>
           <div>
             <div class="dept-title">Social Media Team</div>
-            <div class="dept-count">7 members</div>
+            <div class="dept-count">5 members</div>
           </div>
         </div>
         <button class="dept-close-btn" data-close="social"><i class="fas fa-times"></i></button>
@@ -364,7 +303,7 @@
           <div class="dept-icon" style="background:#e3f2fd;color:#0d47a1;"><i class="fas fa-users-cog"></i></div>
           <div>
             <div class="dept-title">HR Team</div>
-            <div class="dept-count">4 members</div>
+            <div class="dept-count">3 members</div>
           </div>
         </div>
         <button class="dept-close-btn" data-close="hr"><i class="fas fa-times"></i></button>
@@ -380,7 +319,7 @@
           <div class="dept-icon" style="background:var(--green-light);color:var(--green);"><i class="fas fa-book-open"></i></div>
           <div>
             <div class="dept-title">Resource Team</div>
-            <div class="dept-count">6 members</div>
+            <div class="dept-count">3 members</div>
           </div>
         </div>
         <button class="dept-close-btn" data-close="resource"><i class="fas fa-times"></i></button>
@@ -395,8 +334,8 @@
         <div class="dept-panel-head-left">
           <div class="dept-icon" style="background:#f3e5f5;color:#7c3aed;"><i class="fas fa-scroll"></i></div>
           <div>
-            <div class="dept-title">Secretary Team</div>
-            <div class="dept-count">2 members</div>
+            <div class="dept-title">Secretaries Team</div>
+            <div class="dept-count">3 members</div>
           </div>
         </div>
         <button class="dept-close-btn" data-close="secretary"><i class="fas fa-times"></i></button>
@@ -405,35 +344,19 @@
       </div>
     </div>
 
-    <!-- Partnerships & Events Team Panel -->
-    <div class="dept-panel" id="dept-partner">
+    <!-- Events Team Panel -->
+    <div class="dept-panel" id="dept-events">
       <div class="dept-panel-head">
         <div class="dept-panel-head-left">
-          <div class="dept-icon" style="background:var(--green-light);color:var(--green);"><i class="fas fa-handshake"></i></div>
+          <div class="dept-icon" style="background:#fff3e0;color:#b05000;"><i class="fas fa-calendar-alt"></i></div>
           <div>
-            <div class="dept-title">Partnerships & Events Team</div>
-            <div class="dept-count">4 members</div>
+            <div class="dept-title">Events Team</div>
+            <div class="dept-count">7 members</div>
           </div>
         </div>
-        <button class="dept-close-btn" data-close="partner"><i class="fas fa-times"></i></button>
+        <button class="dept-close-btn" data-close="events"><i class="fas fa-times"></i></button>
       </div>
-      <div class="dept-members-grid" id="members-partner">
-      </div>
-    </div>
-
-    <!-- Marketing Team Panel -->
-    <div class="dept-panel" id="dept-marketing">
-      <div class="dept-panel-head">
-        <div class="dept-panel-head-left">
-          <div class="dept-icon" style="background:#fff3e0;color:#f5a623;"><i class="fas fa-bullhorn"></i></div>
-          <div>
-            <div class="dept-title">Marketing Team</div>
-            <div class="dept-count">8 members</div>
-          </div>
-        </div>
-        <button class="dept-close-btn" data-close="marketing"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="dept-members-grid" id="members-marketing">
+      <div class="dept-members-grid" id="members-events">
       </div>
     </div>
 
@@ -495,13 +418,9 @@
     <i class="fas fa-calendar-alt"></i>
     <span>Events</span>
   </a>
-  <a href="chatbot.html">
-    <i class="fas fa-robot"></i>
-    <span>Aura</span>
-  </a>
-  <a href="team.html">
-    <i class="fas fa-users"></i>
-    <span>Team</span>
+  <a href="notes.html">
+    <i class="fas fa-book-open"></i>
+    <span>Notes</span>
   </a>
   <a href="dashboard.html" id="mobile-dash-link">
     <i class="fas fa-user-circle"></i>
@@ -512,20 +431,17 @@
 
 
 <!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-<script src="js/firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
 <script src="js/auth-guard.js"></script>
 <script src="js/pwa-handler.js"></script>
-<script src="js/team.js"></script>
+<script src="js/team.js?v=2.0"></script>
 
 <!-- AURA CHATBOT WIDGET -->
 <link rel="stylesheet" href="css/aura.css">
 <div class="aura-fab-container">
   <div class="aura-fab-label">Chat with Aura ✨</div>
-  <button id="aura-fab">
+  <button type="button" id="aura-fab" aria-label="Open Aura AI chat">
     <i class="fas fa-robot"></i>
   </button>
 </div>

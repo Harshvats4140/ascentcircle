@@ -1,30 +1,38 @@
 {
-  "name": "functions",
-  "description": "Cloud Functions for Firebase",
+  "name": "ascent-circle",
+  "description": "The Ascent Circle",
   "scripts": {
-    "lint": "eslint .",
-    "build": "echo 'No build step'",
-    "serve": "firebase emulators:start --only functions",
-    "shell": "firebase functions:shell",
-    "start": "npm run shell",
-    "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "start": "node server.js",
+    "start:cluster": "node cluster.js",
+    "start:worker": "node worker.js",
+    "test": "node --test tests/site.test.cjs tests/integration.test.cjs",
+    "test:unit": "node --test tests/site.test.cjs",
+    "test:integration": "node --test tests/integration.test.cjs",
+    "backup": "node scripts/backup.js",
+    "rollback:verify": "node scripts/rollback.js",
+    "deps:check": "npm outdated",
+    "deps:audit": "npm audit --omit=dev",
+    "dev": "nodemon server.js",
+    "convert:webp": "python scripts/convert-photos-to-webp.py",
+    "predeploy": "node scripts/generate-media-manifest.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.106.1",
     "axios": "^1.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "firebase-admin": "^13.4.0",
-    "firebase-functions": "^6.4.0",
+    "groq-sdk": "^0.5.0",
     "node-fetch": "^3.3.2",
-    "openai": "^5.8.2"
+    "pg": "^8.23.1",
+    "redis": "^6.4.0"
   },
   "devDependencies": {
-    "eslint": "^8.0.0"
+    "eslint": "^8.0.0",
+    "nodemon": "^3.1.0"
   },
   "engines": {
-    "node": "18"
+    "node": ">=18.0.0"
   },
   "version": "1.0.0",
   "main": "index.js",

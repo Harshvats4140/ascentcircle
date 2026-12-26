@@ -1,189 +1,272 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
-  <meta charset="UTF-8"/>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
-     crossorigin="anonymous"></script>
-  <title>Login | The Ascent Circle</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="css/login.css">
+    crossorigin="anonymous"></script>
+  <title>Log In | The Ascent Circle</title>
+  <meta name="description" content="Log in to your Ascent Circle account with email or Google to access notes, discussions, project teams, and your student dashboard.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/login.css?v=2.4">
   <link rel="stylesheet" href="css/pwa.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b2240">
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
+
 <body>
 
-<div id="page-loader">
-  <div class="loader-inner">
-    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'"></div>
-    <div class="loader-text">The Ascent Circle</div>
-    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
-  </div>
-</div>
-
-<!-- Theme Toggle -->
-<button class="theme-toggle-float" id="themeToggle" title="Toggle theme">
-  <i class="fas fa-moon" id="themeIcon"></i>
-</button>
-
-<!-- ══ FORGOT PASSWORD MODAL ══ -->
-<div class="fp-overlay" id="fpOverlay">
-  <div class="fp-box">
-    <button class="fp-close" id="fpClose"><i class="fas fa-times"></i></button>
-    <div class="fp-icon"><i class="fas fa-key"></i></div>
-    <div class="fp-title">Reset Password</div>
-    <p class="fp-sub">Choose how you registered and we'll send a reset link.</p>
-
-    <!-- Email panel -->
-    <div class="fp-panel active" id="fpPanelEmail">
-      <div class="fp-input-wrap">
-        <i class="fas fa-envelope fp-field-icon"></i>
-        <input type="email" id="fpEmail" placeholder="Enter your registered email" autocomplete="email">
+  <div id="page-loader">
+    <div class="loader-inner">
+      <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo"
+          onerror="this.style.background='#1a5fa8'"></div>
+      <div class="loader-text">The Ascent Circle</div>
+      <div class="loader-bar">
+        <div class="loader-bar-fill"></div>
       </div>
     </div>
-
-    <button class="fp-btn" id="fpSendBtn"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
-    <button class="fp-btn" id="fpVerifyBtn" style="display:none;"><i class="fas fa-check-circle"></i> Verify & Reset</button>
-    <div class="fp-msg" id="fpMsg"></div>
-    <button class="fp-back" id="fpBack"><i class="fas fa-arrow-left"></i> Back to Sign In</button>
   </div>
-</div>
 
-<!-- Left Panel -->
-<div class="auth-left">
-  <div class="left-mesh">
-    <span class="mesh-blob"></span>
-    <span class="mesh-blob"></span>
-    <span class="mesh-blob"></span>
-  </div>
-  <div class="left-top">
-    <a href="index.html" class="left-brand">
-      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
-      <span class="left-brand-name">The Ascent Circle</span>
-    </a>
-    <div class="left-hero-badge"><i class="fas fa-rocket"></i> Student Community</div>
-    <h2 class="left-heading">Welcome <em>Back</em></h2>
-    <p class="left-desc">Your hub for learning, collaboration, and growth. Connect with peers, access resources, and build your future.</p>
-  </div>
-  <div class="left-features">
-    <div class="left-feature"><div class="feat-icon"><i class="fas fa-comments"></i></div><div class="feat-text">Discussion Hub &amp; Q&amp;A Forum</div></div>
-    <div class="left-feature"><div class="feat-icon"><i class="fas fa-rocket"></i></div><div class="feat-text">Project Incubator &amp; Collaboration</div></div>
-    <div class="left-feature"><div class="feat-icon"><i class="fas fa-book-open"></i></div><div class="feat-text">Curated Resource Library</div></div>
-    <div class="left-feature"><div class="feat-icon"><i class="fas fa-trophy"></i></div><div class="feat-text">Wall of Fame &amp; Recognition</div></div>
-  </div>
-  <div class="left-stats">
-    <div class="left-stat"><div class="left-stat-num">5000+</div><div class="left-stat-label">Members</div></div>
-    <div class="left-stat"><div class="left-stat-num">100+</div><div class="left-stat-label">Projects</div></div>
-    <div class="left-stat"><div class="left-stat-num">50+</div><div class="left-stat-label">Events</div></div>
-  </div>
-</div>
-
-<!-- Right Panel -->
-<div class="auth-right">
-  <div class="auth-card">
-    <div class="auth-card-header">
-      <h2>Sign In</h2>
-      <p>Access your dashboard and community resources</p>
-    </div>
-
-    <!-- Google -->
-    <button class="google-btn" id="google-login-btn">
-      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-      Continue with Google
-    </button>
-
-    <div class="divider"><span>or sign in with email</span></div>
-
-    <!-- Form -->
-    <form id="login-form" novalidate>
-      <div class="form-group">
-        <label>Email Address <span class="req">*</span> <span style="color:var(--muted); font-size:0.75rem; margin-left:5px;">(Phone login disabled)</span></label>
-        <div class="input-wrap">
-          <i class="fas fa-envelope field-icon"></i>
-          <input type="email" id="login-identifier" placeholder="you@example.com" required autocomplete="email">
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Password <span class="req">*</span></label>
-        <div class="input-wrap">
-          <i class="fas fa-lock field-icon"></i>
-          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
-          <button type="button" class="pass-toggle" id="passToggle" title="Show/hide password">
-            <i class="fas fa-eye" id="passIcon"></i>
-          </button>
-        </div>
-        <div class="form-row-end">
-          <button type="button" class="forgot-link" id="forgotBtn">Forgot password?</button>
-        </div>
-      </div>
-
-      <div class="checkbox-row">
-        <input type="checkbox" id="rememberMe">
-        <label for="rememberMe">Remember me on this device</label>
-      </div>
-
-      <button type="submit" class="submit-btn" id="loginBtn">
-        <i class="fas fa-sign-in-alt"></i> Sign In
-      </button>
-    </form>
-
-    <div class="form-msg" id="formMsg"></div>
-
-    <div class="auth-switch">
-      Don't have an account? <a href="signup.html">Create one free</a>
-    </div>
-  </div>
-</div>
-
-
-
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="js/firebase-config.js"></script>
-
-<script src="js/pwa-handler.js"></script>
-<script src="js/login.js"></script>
-
-<!-- AURA CHATBOT WIDGET -->
-<link rel="stylesheet" href="css/aura.css">
-<div class="aura-fab-container">
-  <div class="aura-fab-label">Chat with Aura ✨</div>
-  <button id="aura-fab">
-    <i class="fas fa-robot"></i>
+  <!-- Theme Toggle -->
+  <button class="theme-toggle-float" id="themeToggle" title="Toggle theme">
+    <i class="fas fa-moon" id="themeIcon"></i>
   </button>
-</div>
 
-<div id="aura-widget">
-  <div class="widget-header">
-    <div class="wh-left">
-      <div class="wh-avatar">A</div>
-      <div class="wh-name">Aura</div>
-    </div>
-    <div class="wh-actions">
-      <button class="wh-btn" id="widgetFullBtn" style="background:none;border:none;color:#fff;cursor:pointer;"><i class="fas fa-expand"></i></button>
-      <button class="wh-btn" id="widgetCloseBtn" style="background:none;border:none;color:#fff;cursor:pointer;margin-left:5px;"><i class="fas fa-times"></i></button>
+  <!-- ══ FORGOT PASSWORD MODAL ══ -->
+  <div class="fp-overlay" id="fpOverlay">
+    <div class="fp-box">
+      <button class="fp-close" id="fpClose"><i class="fas fa-times"></i></button>
+      <div class="fp-icon"><i class="fas fa-key"></i></div>
+      <div class="fp-title">Reset Password</div>
+      <p class="fp-sub">Choose how you registered and we'll send a reset link.</p>
+
+      <!-- Email panel -->
+      <div class="fp-panel active" id="fpPanelEmail">
+        <div class="fp-input-wrap">
+          <i class="fas fa-envelope fp-field-icon"></i>
+          <input type="email" id="fpEmail" placeholder="Enter your registered email" autocomplete="email">
+        </div>
+      </div>
+
+      <button class="fp-btn" id="fpSendBtn"><i class="fas fa-lock"></i> Reset Password</button>
+      <button class="fp-btn" id="fpVerifyBtn" hidden><i class="fas fa-check-circle"></i> Verify & Reset</button>
+      <div class="fp-msg" id="fpMsg"></div>
+      <button class="fp-back" id="fpBack"><i class="fas fa-arrow-left"></i> Back to Sign In</button>
     </div>
   </div>
-  <div class="widget-messages" id="widgetMessages"></div>
-  <div class="widget-input-area">
-    <textarea id="widgetInput" class="w-textarea" placeholder="Ask me anything..." rows="1"></textarea>
-    <button id="widgetSendBtn" class="w-send-btn"><i class="fas fa-paper-plane"></i></button>
-  </div>
-</div>
 
-<script src="js/aura.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (typeof AuraUI !== 'undefined') {
-      AuraUI.init({ mode: 'widget' });
-    }
-  });
-</script>
+  <!-- ══ SET NEW PASSWORD MODAL ══ -->
+  <div class="fp-overlay" id="resetPasswordOverlay">
+    <div class="fp-box">
+      <div class="fp-icon" style="background: rgba(26, 95, 168, 0.15); color: var(--blue);"><i class="fas fa-lock"></i></div>
+      <div class="fp-title">Set New Password</div>
+      <p class="fp-sub">Please enter and confirm your new account password below.</p>
+
+      <form id="resetPasswordForm" onsubmit="return false;" style="margin-top: 1rem;">
+        <div class="form-group" style="text-align:left; margin-bottom: 1rem;">
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text); display:block; margin-bottom:0.4rem;">New Password <span class="req">*</span></label>
+          <div class="input-wrap" style="position:relative;">
+            <i class="fas fa-lock field-icon"></i>
+            <input type="password" id="resetNewPassword" placeholder="Minimum 6 characters" required autocomplete="new-password">
+            <button type="button" class="pass-toggle" id="resetPassToggle1" title="Show/hide password">
+              <i class="fas fa-eye" id="resetPassIcon1"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="text-align:left; margin-bottom: 1.2rem;">
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text); display:block; margin-bottom:0.4rem;">Confirm New Password <span class="req">*</span></label>
+          <div class="input-wrap" style="position:relative;">
+            <i class="fas fa-lock field-icon"></i>
+            <input type="password" id="resetConfirmPassword" placeholder="Re-enter new password" required autocomplete="new-password">
+            <button type="button" class="pass-toggle" id="resetPassToggle2" title="Show/hide password">
+              <i class="fas fa-eye" id="resetPassIcon2"></i>
+            </button>
+          </div>
+        </div>
+
+        <button class="fp-btn" id="saveResetPasswordBtn" type="button"><i class="fas fa-save"></i> Save New Password</button>
+        <div class="fp-msg" id="resetModalMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Left Panel -->
+  <div class="auth-left">
+    <div class="left-mesh">
+      <span class="mesh-blob"></span>
+      <span class="mesh-blob"></span>
+      <span class="mesh-blob"></span>
+    </div>
+    <div class="left-top">
+      <a href="index.html" class="left-brand">
+        <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+        <span class="left-brand-name">The Ascent Circle</span>
+      </a>
+      <div class="left-hero-badge"><i class="fas fa-rocket"></i> Student Community</div>
+      <h2 class="left-heading">Welcome <em>Back</em></h2>
+      <p class="left-desc">Your hub for learning, collaboration, and growth. Connect with peers, access resources, and
+        build your future.</p>
+    </div>
+    <div class="left-features">
+      <div class="left-feature">
+        <div class="feat-icon"><i class="fas fa-comments"></i></div>
+        <div class="feat-text">Discussion Hub &amp; Q&amp;A Forum</div>
+      </div>
+      <div class="left-feature">
+        <div class="feat-icon"><i class="fas fa-rocket"></i></div>
+        <div class="feat-text">Project Incubator &amp; Collaboration</div>
+      </div>
+      <div class="left-feature">
+        <div class="feat-icon"><i class="fas fa-book-open"></i></div>
+        <div class="feat-text">Curated Resource Library</div>
+      </div>
+      <div class="left-feature">
+        <div class="feat-icon"><i class="fas fa-trophy"></i></div>
+        <div class="feat-text">Wall of Fame &amp; Recognition</div>
+      </div>
+    </div>
+    <div class="left-stats">
+      <div class="left-stat">
+        <div class="left-stat-num">10000+</div>
+        <div class="left-stat-label">Members</div>
+      </div>
+      <div class="left-stat">
+        <div class="left-stat-num">100+</div>
+        <div class="left-stat-label">Projects</div>
+      </div>
+      <div class="left-stat">
+        <div class="left-stat-num">50+</div>
+        <div class="left-stat-label">Events</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <a href="index.html" class="mobile-brand-logo">
+          <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+          <span>The Ascent Circle</span>
+        </a>
+        <h2>Sign In</h2>
+        <p>Access your dashboard and community resources</p>
+      </div>
+
+      <!-- Google -->
+      <button type="button" class="google-btn" id="google-login-btn">
+        <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z" fill="#4285F4"/>
+          <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
+          <path d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/>
+          <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z" fill="#EA4335"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="divider"><span>or sign in with email</span></div>
+
+      <!-- Form -->
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label>Email Address <span class="req">*</span> <span
+              style="color:var(--muted); font-size:0.75rem; margin-left:5px;">(Phone login disabled)</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope field-icon"></i>
+            <input type="email" id="login-identifier" placeholder="Enter your email address" required autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-lock field-icon"></i>
+            <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="pass-toggle" id="passToggle" title="Show/hide password">
+              <i class="fas fa-eye" id="passIcon"></i>
+            </button>
+          </div>
+          <div class="form-row-end">
+            <button type="button" class="forgot-link" id="forgotBtn">Forgot password?</button>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="rememberMe">
+          <label for="rememberMe">Remember me on this device</label>
+        </div>
+
+        <button type="submit" class="submit-btn" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+
+      <div class="form-msg" id="formMsg"></div>
+
+      <div class="auth-switch">
+        Don't have an account? <a href="signup.html">Create one free</a>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Firebase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+
+  <script src="js/pwa-handler.js"></script>
+  <script src="js/login.js"></script>
+
+  <!-- AURA CHATBOT WIDGET -->
+  <link rel="stylesheet" href="css/aura.css">
+  <div class="aura-fab-container">
+    <div class="aura-fab-label">Chat with Aura ✨</div>
+    <button type="button" id="aura-fab" aria-label="Open Aura AI chat">
+      <i class="fas fa-robot"></i>
+    </button>
+  </div>
+
+  <div id="aura-widget">
+    <div class="widget-header">
+      <div class="wh-left">
+        <div class="wh-avatar">A</div>
+        <div class="wh-name">Aura</div>
+      </div>
+      <div class="wh-actions">
+        <button class="wh-btn" id="widgetFullBtn" style="background:none;border:none;color:#fff;cursor:pointer;"><i
+            class="fas fa-expand"></i></button>
+        <button class="wh-btn" id="widgetCloseBtn"
+          style="background:none;border:none;color:#fff;cursor:pointer;margin-left:5px;"><i
+            class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="widget-messages" id="widgetMessages"></div>
+    <div class="widget-input-area">
+      <textarea id="widgetInput" class="w-textarea" placeholder="Ask me anything..." rows="1"></textarea>
+      <button id="widgetSendBtn" class="w-send-btn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <script src="js/aura.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof AuraUI !== 'undefined') {
+        AuraUI.init({ mode: 'widget' });
+      }
+    });
+  </script>
 </body>
 
 </html>

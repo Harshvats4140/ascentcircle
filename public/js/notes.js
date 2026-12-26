@@ -54,7 +54,7 @@ tagInp.addEventListener('keydown', e => {
       tags.push(val);
       const chip = document.createElement('span');
       chip.className = 'tag-chip';
-      chip.innerHTML = `${val} <button class="tag-rm" type="button">&times;</button>`;
+      chip.innerHTML = `${acEscape(val)} <button class="tag-rm" type="button">&times;</button>`;
       chip.querySelector('.tag-rm').addEventListener('click', () => {
         tags.splice(tags.indexOf(val), 1);
         chip.remove();
@@ -162,6 +162,8 @@ function transformToEmbed(url) {
 }
 
 function openViewer(title, link) {
+  link = acWebUrl(link);
+  if (!link) { toast('This study link is unavailable.', 'err'); return; }
   viewerTitle.textContent = title;
   viewerExternal.href = link;
   viewerDownload.href = transformToDownload(link);
@@ -218,7 +220,10 @@ auth.onAuthStateChanged(async user => {
       setTimeout(() => { window.location.href = 'complete-profile.html'; }, 1500);
       return;
     }
-  } catch(e) { console.error('Notes gate error:', e); }
+  } catch {
+    toast('Could not load your profile. Please refresh to retry.', 'err');
+    return;
+  }
   document.getElementById('auth-gate').classList.remove('show');
   currentUid = user.uid;
   loadResources();
@@ -236,23 +241,26 @@ document.getElementById('upSubmitBtn').addEventListener('click', async () => {
   const type    = document.getElementById('up-type').value;
   const link    = document.getElementById('up-link').value.trim();
   if (!title || !subject || !year || !type || !link) { toast('Please fill in all fields.', 'err'); return; }
-  if (!link.startsWith('http')) { toast('Enter a valid URL.', 'err'); return; }
+  if (!acWebUrl(link)) { toast('Enter a valid URL.', 'err'); return; }
   const btn = document.getElementById('upSubmitBtn');
   btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting…';
   try {
     await db.collection('resources').add({
       title, subject, year, type, link,
+      description: [document.getElementById('up-desc').value.trim(), tags.map(tag => '#' + tag).join(' ')].filter(Boolean).join('\n'),
       uploaderId: auth.currentUser.uid,
       uploaderName: auth.currentUser.displayName || 'Anonymous',
-      status: 'pending', likes: [],
+      status: 'pending', likes: 0,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     await db.collection('users').doc(auth.currentUser.uid).update({
-      contributions: firebase.firestore.FieldValue.increment(1),
       activeness: firebase.firestore.FieldValue.increment(5)
     });
+    tags.length = 0;
+    tagsWrap.querySelectorAll('.tag-chip').forEach(chip => chip.remove());
+    tagInp.value = '';
     const ok = document.getElementById('upOk'); ok.style.display = 'block';
-    ['up-title','up-subject','up-link'].forEach(id => document.getElementById(id).value = '');
+    ['up-title','up-subject','up-link','up-desc'].forEach(id => document.getElementById(id).value = '');
     ['up-year','up-type'].forEach(id => document.getElementById(id).value = '');
     setTimeout(() => { ok.style.display = 'none'; }, 7000);
     toast('Submitted for review!', 'ok');
@@ -273,18 +281,37 @@ document.querySelectorAll('[data-ft]').forEach(b => {
     b.classList.add('active'); activeType = b.dataset.ft; render();
   });
 });
-document.getElementById('searchInp').addEventListener('input', function () { searchQ = this.value.toLowerCase(); render(); });
+let notesSearchTimer;
+document.getElementById('searchInp').addEventListener('input', function () {
+  const val = this.value.toLowerCase();
+  clearTimeout(notesSearchTimer);
+  notesSearchTimer = setTimeout(() => { searchQ = val; render(); }, 250);
+});
 document.getElementById('sortSel').addEventListener('change', function () { sortMode = this.value; render(); });
  
 /* ── Load ── */
 function loadResources() {
+  const wrap = document.getElementById('resourcesWrap');
+  if (wrap && window.acUI) {
+    wrap.innerHTML = window.acUI.skeletons('notes', 6);
+  }
   db.collection('resources').where('status', '==', 'approved').orderBy('createdAt', 'desc').get()
     .then(snap => {
-      allRes = snap.docs.map(d => ({ ...d.data(), id: d.id, likes: d.data().likes || [] }));
+      allRes = snap.docs.map(d => ({ ...d.data(), id: d.id, likes: d.data().likes ?? 0 }));
       updateStats(); render(); renderSaved();
     })
-    .catch(() => {
-      document.getElementById('resourcesWrap').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading resources. Please refresh.</p></div>';
+    .catch(err => {
+      const wrap = document.getElementById('resourcesWrap');
+      if (window.acUI?.renderErrorState) {
+        window.acUI.renderErrorState(wrap, {
+          title: 'Could not load resources',
+          description: err?.message || 'We ran into a connection issue while fetching the Notes Library.',
+          retryText: 'Retry Loading Notes',
+          onRetry: loadResources
+        });
+      } else if (wrap) {
+        wrap.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading resources. Please refresh.</p></div>';
+      }
     });
 }
  
@@ -300,24 +327,51 @@ function updateStats() {
 function render() {
   const wrap = document.getElementById('resourcesWrap');
   let filtered = [...allRes];
-  if (activeYear !== 'all') filtered = filtered.filter(r => r.year === activeYear);
+  if (activeYear !== 'all') filtered = filtered.filter(r => String(r.year) === activeYear);
   if (activeType !== 'all') filtered = filtered.filter(r => r.type === activeType);
-  if (searchQ) filtered = filtered.filter(r => [r.title, r.subject, r.type, r.uploaderName].some(f => f?.toLowerCase().includes(searchQ)));
+  if (searchQ) filtered = filtered.filter(r => [r.title, r.subject, r.type, r.uploaderName, r.description].some(f => f?.toLowerCase().includes(searchQ)));
  
   if (sortMode === 'oldest') filtered.sort((a,b) => (a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
   else if (sortMode === 'az') filtered.sort((a,b) => (a.title||'').localeCompare(b.title||''));
   else if (sortMode === 'za') filtered.sort((a,b) => (b.title||'').localeCompare(a.title||''));
-  else if (sortMode === 'liked') filtered.sort((a,b) => (b.likes?.length||0)-(a.likes?.length||0));
+  else if (sortMode === 'liked') filtered.sort((a,b) => likeCount(b.likes) - likeCount(a.likes));
+  filtered = [
+    ...filtered.filter(r => r.featured),
+    ...filtered.filter(r => !r.featured)
+  ];
  
   document.getElementById('resCount').textContent = `${filtered.length} resource${filtered.length !== 1 ? 's' : ''}`;
   wrap.innerHTML = '';
-  if (!filtered.length) { wrap.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>No resources match your filters.</p></div>'; return; }
- 
-  const grouped = {};
+  if (!filtered.length) {
+    const hasFilter = activeYear !== 'all' || activeType !== 'all' || !!searchQ;
+    wrap.innerHTML = window.acUI
+      ? window.acUI.emptyState({
+          icon: hasFilter ? 'fas fa-book-open' : 'fas fa-folder-open',
+          title: hasFilter ? 'No resources match your filters' : 'No study resources yet',
+          description: hasFilter
+            ? 'Try broadening your search keywords or resetting the year and type filters.'
+            : 'Be the first to share notes, past papers, or lab manuals and earn +10 Aura XP.',
+          actionText: hasFilter ? 'Reset Filters' : undefined,
+          actionIcon: hasFilter ? 'fas fa-rotate-left' : undefined,
+          actionId: hasFilter ? 'resetNotesFiltersBtn' : undefined
+        })
+      : '<div class="empty-state"><i class="fas fa-search"></i><p>No resources match your filters.</p></div>';
+    document.getElementById('resetNotesFiltersBtn')?.addEventListener('click', () => {
+      activeYear = 'all'; activeType = 'all'; searchQ = '';
+      const inp = document.getElementById('searchInp');
+      if (inp) inp.value = '';
+      document.querySelectorAll('[data-fy]').forEach(b => b.classList.toggle('active', b.dataset.fy === 'all'));
+      document.querySelectorAll('[data-ft]').forEach(b => b.classList.toggle('active', b.dataset.ft === 'all'));
+      render();
+    });
+    return;
+  }
+
+  const grouped = Object.create(null);
   filtered.forEach(r => {
-    const yr  = r.year || 'Other';
+    const yr = /^[1-4]$/.test(r.year) ? String(r.year) : 'Other';
     const sub = (r.subject || 'Miscellaneous').trim();
-    if (!grouped[yr]) grouped[yr] = {};
+    if (!grouped[yr]) grouped[yr] = Object.create(null);
     if (!grouped[yr][sub]) grouped[yr][sub] = [];
     grouped[yr][sub].push(r);
   });
@@ -351,7 +405,7 @@ function render() {
       const tab = document.createElement('button');
       tab.className = 'sub-tab' + (idx === 0 ? ' active' : '');
       tab.dataset.sub = sub;
-      tab.innerHTML = `<i class="fas fa-folder" style="font-size:.75rem;"></i>${sub}<span class="sub-badge">${items.length}</span>`;
+      tab.innerHTML = `<i class="fas fa-folder" style="font-size:.75rem;"></i>${acEscape(sub)}<span class="sub-badge">${items.length}</span>`;
       tabsWrap.appendChild(tab);
  
       const pane = document.createElement('div');
@@ -384,37 +438,38 @@ function render() {
     });
   });
  
-  wrap.addEventListener('click', handleCardActions);
+  wrap.onclick = handleCardActions;
 }
  
 /* ── Build a note card ── */
 function buildCard(r) {
-  const liked  = r.likes?.includes(currentUid);
+  const liked = memberLiked('resources', r.id, r.likes, currentUid);
   const isSaved = savedIds.includes(r.id);
   const card = document.createElement('div');
-  card.className = 'note-card';
+  card.className = 'note-card' + (r.featured ? ' featured-note' : '');
   card.dataset.rid = r.id;
   card.innerHTML = `
     <div class="note-top">
-      <span class="type-badge ${typeCls(r.type)}"><i class="${typeIc(r.type)}"></i>${r.type||'Resource'}</span>
-      <div class="note-title">${r.title||'Untitled'}</div>
-      <div class="note-uploader"><i class="fas fa-user-circle"></i>${r.uploaderName||'User'}</div>
+      ${r.featured ? '<span class="featured-note-badge"><i class="fas fa-star"></i> Featured</span>' : ''}
+      <span class="type-badge ${typeCls(r.type)}"><i class="${typeIc(r.type)}"></i>${acEscape(r.type||'Resource')}</span>
+      <div class="note-title">${acEscape(r.title||'Untitled')}</div>
+      <div class="note-uploader"><i class="fas fa-user-circle"></i>${acEscape(r.uploaderName||'User')}</div>
     </div>
     <div class="note-bot">
       <div class="note-actions">
-        <button class="icon-btn like-btn${liked?' liked':''}" data-id="${r.id}" title="Like">
+        <button class="icon-btn like-btn${liked?' liked':''}" data-id="${acEscape(r.id)}" title="Like">
           <i class="${liked?'fas':'far'} fa-heart"></i>
-          <span class="like-count">${r.likes?.length||0}</span>
+          <span class="like-count">${likeCount(r.likes)}</span>
         </button>
-        <button class="icon-btn save-btn${isSaved?' saved-active':''}" data-id="${r.id}" data-title="${(r.title||'').replace(/"/g,'&quot;')}" data-link="${r.link||'#'}" title="${isSaved?'Unsave':'Save'}">
+        <button class="icon-btn save-btn${isSaved?' saved-active':''}" data-id="${acEscape(r.id)}" data-title="${acEscape(r.title)}" data-link="${acEscape(acWebUrl(r.link || r.downloadURL))}" title="${isSaved?'Unsave':'Save'}">
           <i class="${isSaved?'fas':'far'} fa-bookmark"></i>
         </button>
       </div>
-      <button class="view-btn viewer-open-btn" data-link="${r.link||'#'}" data-title="${(r.title||'').replace(/"/g,'&quot;')}"><i class="fas fa-book-reader"></i> Study</button>
+      <button class="view-btn viewer-open-btn" data-link="${acEscape(acWebUrl(r.link || r.downloadURL))}" data-title="${acEscape(r.title)}"><i class="fas fa-book-reader"></i> Study</button>
     </div>`;
   return card;
 }
- 
+
 /* ── Handle like / save via delegation ── */
 const handled = new Set();
 function handleCardActions(e) {
@@ -437,36 +492,72 @@ function handleCardActions(e) {
  
 async function toggleLike(id, btn) {
   if (!currentUid) { toast('Log in to like.', 'err'); return; }
-  const ref = db.collection('resources').doc(id);
-  const res = allRes.find(r => r.id === id);
-  const liked = res.likes?.includes(currentUid);
+  const icon = btn.querySelector('i');
+  const countEl = btn.querySelector('.like-count');
+  const wasLiked = btn.classList.contains('liked');
+  const prevCount = parseInt(countEl?.textContent || '0', 10) || 0;
+  const nextLiked = !wasLiked;
+  const nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
+
+  // Optimistic UI update
+  btn.classList.toggle('liked', nextLiked);
+  if (icon) icon.className = nextLiked ? 'fas fa-heart' : 'far fa-heart';
+  if (countEl) countEl.textContent = nextCount;
+  window.acUI?.pop(btn);
+
+  btn.disabled = true;
   try {
-    if (liked) {
-      await ref.update({ likes: firebase.firestore.FieldValue.arrayRemove(currentUid) });
-      res.likes = res.likes.filter(x => x !== currentUid);
-      btn.classList.remove('liked'); btn.querySelector('i').className = 'far fa-heart';
-      toast('Like removed');
-    } else {
-      await ref.update({ likes: firebase.firestore.FieldValue.arrayUnion(currentUid) });
-      res.likes = [...(res.likes||[]), currentUid];
-      btn.classList.add('liked'); btn.querySelector('i').className = 'fas fa-heart';
-      toast('Liked!', 'ok');
-    }
-    btn.querySelector('.like-count').textContent = res.likes.length;
-  } catch (e) { toast('Error: ' + e.message, 'err'); }
+    const { liked, likes } = await toggleMemberLike('resources', id, currentUid);
+    const resource = allRes.find(r => r.id === id);
+    if (resource) resource.likes = likes;
+    btn.classList.toggle('liked', liked);
+    if (icon) icon.className = liked ? 'fas fa-heart' : 'far fa-heart';
+    if (countEl) countEl.textContent = likeCount(likes);
+    toast(liked ? 'Liked!' : 'Like removed', 'ok');
+  } catch (error) {
+    // Rollback on failure
+    btn.classList.toggle('liked', wasLiked);
+    if (icon) icon.className = wasLiked ? 'fas fa-heart' : 'far fa-heart';
+    if (countEl) countEl.textContent = prevCount;
+    toast(error.message, 'err');
+  }
+  finally { btn.disabled = false; }
 }
- 
+
+function restoreSavedNote(id, meta) {
+  if (!savedIds.includes(id)) savedIds.push(id);
+  if (meta) savedMeta[id] = meta;
+  localStorage.setItem('notes_saved', JSON.stringify(savedIds));
+  localStorage.setItem('notes_saved_meta', JSON.stringify(savedMeta));
+  const cardBtn = document.querySelector(`.save-btn[data-id="${id}"]`);
+  if (cardBtn) {
+    cardBtn.classList.add('saved-active');
+    const icon = cardBtn.querySelector('i');
+    if (icon) icon.className = 'fas fa-bookmark';
+  }
+  renderSaved();
+}
+
 function toggleSave(id, title, link, btn) {
   if (savedIds.includes(id)) {
+    const prevMeta = savedMeta[id] || { title, link };
     savedIds = savedIds.filter(x => x !== id);
     delete savedMeta[id];
     btn.classList.remove('saved-active'); btn.querySelector('i').className = 'far fa-bookmark';
-    toast('Removed from saved');
+    if (window.acUI?.toastWithUndo) {
+      window.acUI.toastWithUndo('Removed from saved notes', {
+        durationMs: 5000,
+        onUndo: () => restoreSavedNote(id, prevMeta)
+      });
+    } else {
+      toast('Removed from saved');
+    }
   } else {
     savedIds.push(id); savedMeta[id] = { title, link };
     btn.classList.add('saved-active'); btn.querySelector('i').className = 'fas fa-bookmark';
     toast('Saved!', 'ok');
   }
+  window.acUI?.pop(btn);
   localStorage.setItem('notes_saved', JSON.stringify(savedIds));
   localStorage.setItem('notes_saved_meta', JSON.stringify(savedMeta));
   renderSaved();
@@ -481,7 +572,7 @@ function renderSaved() {
   let html = '<div class="saved-chips">';
   savedIds.forEach(id => {
     const m = savedMeta[id]; if (!m) return;
-    html += `<span class="saved-chip"><i class="fas fa-bookmark" style="font-size:.75rem;"></i>${m.title}<button class="chip-x" data-id="${id}" title="Remove"><i class="fas fa-times"></i></button></span>`;
+    html += `<span class="saved-chip"><i class="fas fa-bookmark" style="font-size:.75rem;"></i>${acEscape(m.title)}<button class="chip-x" data-id="${id}" title="Remove"><i class="fas fa-times"></i></button></span>`;
   });
   html += '</div>';
   content.innerHTML = html;
@@ -497,6 +588,7 @@ function renderSaved() {
     btn.addEventListener('click', e => {
       e.stopPropagation();
       const id = btn.dataset.id;
+      const prevMeta = savedMeta[id];
       savedIds = savedIds.filter(x => x !== id);
       delete savedMeta[id];
       localStorage.setItem('notes_saved', JSON.stringify(savedIds));
@@ -504,16 +596,18 @@ function renderSaved() {
       renderSaved();
       const card = document.querySelector(`.save-btn[data-id="${id}"]`);
       if (card) { card.classList.remove('saved-active'); card.querySelector('i').className = 'far fa-bookmark'; }
-      toast('Removed from saved');
+      if (window.acUI?.toastWithUndo) {
+        window.acUI.toastWithUndo('Removed from saved notes', {
+          durationMs: 5000,
+          onUndo: () => restoreSavedNote(id, prevMeta)
+        });
+      } else {
+        toast('Removed from saved');
+      }
     });
   });
 }
  
-/* ── Saved panel toggle ── */
-document.getElementById('savedHead').addEventListener('click', () => {
-  document.getElementById('savedBody').classList.toggle('open');
-  document.getElementById('savedArrow').classList.toggle('open');
-});
 if (savedIds.length) {
   document.getElementById('savedBody').classList.add('open');
   document.getElementById('savedArrow').classList.add('open');

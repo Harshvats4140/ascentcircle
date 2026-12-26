@@ -1,5 +1,0 @@
-node_modules/
-*.local
-# Ignore all local environment files
-.env.local
-.env*

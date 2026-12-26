@@ -1,0 +1,1528 @@
+/* Shared mobile layout safety for all public pages. */
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    min-width: 0;
+  }
+
+  main,
+  section,
+  .main,
+  .container,
+  .main-shell,
+  .page-shell,
+  .content-shell,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .nav-inner,
+  .navbar,
+  .topbar,
+  .page-hero,
+  .hero,
+  .main,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    min-width: 0;
+  }
+
+  .grid,
+  .cards-grid,
+  .features-grid,
+  .roadmap-grid,
+  .events-grid,
+  .faq-grid,
+  .services-grid,
+  .stats-row,
+  .analytics-grid,
+  .settings-grid,
+  .two-col,
+  .three-col,
+  .form-grid,
+  .input-grid,
+  .form-row,
+  .info-grid,
+  .detail-grid,
+  .hero-stats,
+  .quick-grid,
+  .quick-actions,
+  .dept-members-grid,
+  .team-moments-grid {
+    min-width: 0;
+  }
+
+  table {
+    max-width: 100%;
+  }
+
+  .table-wrap,
+  .gpa-table-wrap,
+  .leaderboard-wrap,
+  .wof-table-wrap,
+  .overflow-x,
+  .table-scroll,
+  .admin-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select,
+  .search-input,
+  .filter-select,
+  .form-control,
+  .input,
+  .search-box,
+  .query-input,
+  .text-input {
+    font-size: 16px !important;
+  }
+
+  .modal,
+  .lightbox,
+  .dialog,
+  [role="dialog"] {
+    max-width: calc(100vw - 1.5rem) !important;
+  }
+
+  .modal-content,
+  .modal-body,
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .form-card,
+  .query-form-wrap {
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  .modal-body,
+  .modal-content,
+  .detail-body,
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .form-card,
+  .query-form-wrap {
+    overflow-wrap: anywhere;
+  }
+
+  .toast,
+  .notification,
+  .notif-dropdown,
+  #toast,
+  .pwa-install-banner {
+    max-width: calc(100vw - 1.5rem) !important;
+  }
+
+  .auth-left {
+    display: none !important;
+  }
+
+  .auth-right,
+  .signup-right,
+  .profile-right,
+  .complete-profile-right {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .auth-shell,
+  .signup-shell,
+  .complete-profile-shell {
+    min-height: 100dvh;
+  }
+
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .complete-profile-card {
+    width: 100% !important;
+  }
+
+  .footer,
+  .site-footer,
+  footer {
+    width: 100%;
+  }
+
+  .footer-inner,
+  .footer-content,
+  .footer-links,
+  .footer-contact {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-hero,
+  .hero,
+  .section,
+  .main,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .auth-right,
+  .signup-right,
+  .profile-right,
+  .complete-profile-right {
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+  }
+
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .complete-profile-card,
+  .modal-body,
+  .modal-content,
+  .query-form-wrap,
+  .form-card {
+    max-width: 100% !important;
+  }
+
+  .lightbox figure,
+  .wof-lightbox figure,
+  .team-gallery-lightbox figure {
+    max-width: calc(100vw - 1.5rem) !important;
+  }
+
+  .mobile-bottom-nav {
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+  }
+  .mobile-bottom-nav a {
+    width:25% !important;
+    max-width:25% !important;
+    min-width:0 !important;
+  }
+  .mobile-bottom-nav a.active {
+    transform:none !important;
+  }
+}
+
+/* ─── App-quality mobile behavior ─── */
+@media (max-width: 768px) {
+  :where(button, a, input, select, textarea, [role="button"], [tabindex="0"]) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(a, button, [role="button"]):focus-visible,
+  :where(input, textarea, select):focus-visible {
+    outline: 3px solid rgba(45, 141, 217, 0.32);
+    outline-offset: 2px;
+  }
+
+  .navbar,
+  .topbar {
+    width: 100%;
+  }
+
+  .nav-inner,
+  .topbar-inner {
+    min-height: 64px;
+  }
+
+  .navbar .nav-brand,
+  .topbar-brand,
+  .mobile-brand-logo {
+    min-width: 0;
+  }
+
+  .navbar .nav-brand .brand-name,
+  .topbar-brand span,
+  .mobile-brand-logo span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-toggle,
+  .theme-toggle,
+  .icon-btn,
+  .action-icon,
+  .close-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .nav-links.open,
+  .nav-menu.open {
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+  }
+
+  .page-hero,
+  .hero,
+  .section,
+  .main,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    min-width: 0;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+    line-height: 1.08;
+  }
+
+  h2 {
+    font-size: clamp(1.55rem, 7vw, 2.2rem);
+    line-height: 1.15;
+  }
+
+  h3 {
+    line-height: 1.25;
+  }
+
+  p,
+  li,
+  label,
+  .member-desc,
+  .sec-sub,
+  .hero p,
+  .page-hero p {
+    overflow-wrap: anywhere;
+  }
+
+  .card,
+  .team-card,
+  .event-card,
+  .project-card,
+  .resource-card,
+  .question-card,
+  .post-card,
+  .faq-item,
+  .stat-card,
+  .service-card,
+  .profile-card,
+  .mini-card {
+    min-width: 0;
+  }
+
+  .card img,
+  .team-card img,
+  .event-card img,
+  .project-card img,
+  .resource-card img,
+  .post-card img,
+  .profile-card img,
+  .mini-card img {
+    object-fit: cover;
+  }
+
+  .btn,
+  button,
+  .action-btn,
+  .submit-btn,
+  .primary-btn,
+  .secondary-btn,
+  .join-btn,
+  .cta,
+  .outline-btn,
+  .google-btn,
+  .fp-btn,
+  .method-btn,
+  .btn-next,
+  .btn-back,
+  .resend-btn {
+    min-height: 48px;
+  }
+
+  .btn-row,
+  .join-btns,
+  .action-row,
+  .card-actions,
+  .form-actions,
+  .footer-contact,
+  .hero-chips,
+  .filter-row,
+  .toolbar {
+    width: 100%;
+  }
+
+  .btn-row,
+  .join-btns,
+  .action-row,
+  .card-actions,
+  .form-actions {
+    flex-wrap: wrap;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select,
+  .search-input,
+  .filter-select,
+  .form-control,
+  .input,
+  .search-box,
+  .query-input,
+  .text-input {
+    min-height: 48px;
+  }
+
+  textarea {
+    min-height: 112px;
+  }
+
+  .search-wrap,
+  .filter-right,
+  .filter-left,
+  .toolbar,
+  .field-row,
+  .inline-fields,
+  .form-row,
+  .input-grid {
+    width: 100%;
+  }
+
+  .search-wrap,
+  .filter-right,
+  .filter-left,
+  .toolbar {
+    min-width: 0;
+  }
+
+  .modal,
+  .overlay,
+  .lightbox,
+  .fp-overlay,
+  [role="dialog"] {
+    padding: 0.75rem;
+  }
+
+  .modal-body,
+  .modal-content,
+  .detail-body,
+  .fp-box,
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .complete-profile-card,
+  .form-card,
+  .query-form-wrap {
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .auth-right,
+  .signup-right,
+  .profile-right,
+  .complete-profile-right {
+    min-height: 100dvh;
+  }
+
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .complete-profile-card {
+    margin: auto;
+  }
+
+  .aura-widget,
+  .aura-chat-window,
+  .chat-widget,
+  .chatbot-container,
+  .aura-fab-container,
+  .aura-fab {
+    max-width: calc(100vw - 1rem) !important;
+  }
+
+  .aura-fab-container {
+    right: 0.75rem !important;
+  }
+
+  .chat-window,
+  .aura-chat-window,
+  .chatbot-container,
+  .aura-widget {
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    width: auto !important;
+    max-width: none !important;
+    bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .aura-widget .widget-header,
+  .aura-widget .widget-messages,
+  .aura-widget .widget-input-area,
+  .aura-widget .widget-footer {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .aura-fab,
+  .chat-toggle,
+  .chatbot-toggle,
+  .aura-widget-toggle {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .footer,
+  .site-footer,
+  footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 15px;
+  }
+
+  .hero,
+  .page-hero,
+  .section,
+  .main,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner,
+  .main-shell,
+  .page-shell,
+  .content-shell {
+    padding-inline: 0.9rem;
+  }
+
+  .hero h1,
+  .page-hero h1 {
+    max-width: 100%;
+  }
+
+  .hero p,
+  .page-hero p,
+  .sec-sub {
+    max-width: 100%;
+  }
+
+  .grid,
+  .cards-grid,
+  .features-grid,
+  .roadmap-grid,
+  .events-grid,
+  .faq-grid,
+  .services-grid,
+  .stats-row,
+  .analytics-grid,
+  .settings-grid,
+  .two-col,
+  .three-col,
+  .form-grid,
+  .input-grid,
+  .form-row,
+  .info-grid,
+  .detail-grid,
+  .hero-stats,
+  .quick-grid,
+  .quick-actions,
+  .dept-members-grid,
+  .team-moments-grid,
+  .btn-row,
+  .join-btns,
+  .action-row,
+  .card-actions,
+  .form-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hero-chips,
+  .footer-contact,
+  .skill-tags,
+  .tag-list,
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-chip,
+  .skill-tag,
+  .tag,
+  .badge {
+    max-width: 100%;
+  }
+
+  .btn-row > *,
+  .join-btns > *,
+  .action-row > *,
+  .card-actions > *,
+  .form-actions > *,
+  .hero-chips > *,
+  .filter-row > * {
+    width: 100%;
+  }
+
+  .auth-right,
+  .signup-right,
+  .profile-right,
+  .complete-profile-right {
+    padding: 1.25rem 0.75rem calc(1.25rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .complete-profile-card {
+    min-width: 0;
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-radius: 14px;
+  }
+
+  .auth-card-header,
+  .signup-header,
+  .profile-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .divider {
+    margin: 1rem 0;
+  }
+
+  .checkbox-row {
+    align-items: flex-start;
+  }
+
+  .theme-toggle-float,
+  .pwa-theme-toggle {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .fp-box {
+    padding: 1.25rem 1rem;
+  }
+
+  .fp-phone-wrap {
+    align-items: stretch;
+  }
+
+  .fp-phone-prefix {
+    max-width: 92px;
+  }
+
+  .modal-content,
+  .modal-body,
+  .detail-body {
+    width: 100%;
+  }
+
+  .table-wrap table,
+  .gpa-table-wrap table,
+  .leaderboard-wrap table,
+  .wof-table-wrap table,
+  .admin-table-wrap table {
+    min-width: 680px;
+  }
+
+  .aura-chat-window,
+  .chat-window,
+  .chatbot-container {
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .aura-fab-container {
+    right: 0.5rem !important;
+  }
+}
+
+/* Page-specific auth polish: keep the complete sign-in card in view. */
+@media (max-width: 768px) {
+  body:has(.auth-card) {
+    min-height: 100dvh;
+  }
+
+  .auth-right {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .auth-card {
+    position: relative;
+    z-index: 2;
+  }
+
+  .aura-fab-container {
+    bottom: calc(0.65rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  #aura-widget {
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: none !important;
+    height: min(600px, calc(100dvh - 92px - env(safe-area-inset-bottom))) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-right {
+    min-height: 100dvh;
+    height: 100dvh;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .auth-card {
+    padding: 1.15rem 1rem !important;
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-bottom));
+  }
+
+  .auth-card-header {
+    margin-bottom: 1rem !important;
+  }
+
+  .auth-card-header h2 {
+    margin-bottom: 0.25rem;
+  }
+
+  .auth-card-header p {
+    line-height: 1.45;
+  }
+
+  .mobile-brand-logo {
+    margin-bottom: 0.75rem !important;
+  }
+
+  .divider {
+    margin: 0.85rem 0 !important;
+  }
+
+  .form-group {
+    margin-bottom: 0.75rem !important;
+  }
+
+  .checkbox-row {
+    margin-bottom: 0.75rem !important;
+  }
+
+  .auth-switch {
+    margin-top: 1rem !important;
+  }
+
+  body:has(.auth-card) .aura-fab-container,
+  body:has(.auth-card) #aura-widget {
+    display: none !important;
+  }
+
+  .auth-card .forgot-link {
+    width: auto !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    margin-left: auto;
+  }
+
+  .auth-card .pass-toggle {
+    width: 44px !important;
+    min-width: 44px !important;
+    min-height: 48px !important;
+    height: 100% !important;
+    padding: 0 !important;
+  }
+
+  .auth-card #login-password {
+    padding-right: 3.25rem !important;
+  }
+
+  #aura-fab {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  .theme-toggle-float {
+    top: 0.65rem !important;
+  }
+}
+
+/* Final auth-shell containment for login, signup, and password modals. */
+@media (max-width: 768px) {
+  body:has(.auth-card) {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  body:has(.auth-card) .auth-right {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    margin: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  body:has(.auth-card) .auth-card {
+    width: min(420px, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  body:has(.auth-card) .fp-overlay.open {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    align-items: center;
+  }
+
+  body:has(.auth-card) .fp-box {
+    width: min(420px, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  body:has(.auth-card) .fp-input-wrap input {
+    padding-left: 3.1rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  body:has(.auth-card) .auth-right {
+    padding: 0.75rem !important;
+  }
+
+  body:has(.auth-card) .auth-card {
+    margin: 0 !important;
+    padding: 1.15rem 1rem !important;
+  }
+
+  body:has(.auth-card) .auth-card-header h2,
+  body:has(.auth-card) .auth-card-header p {
+    overflow-wrap: anywhere;
+  }
+
+  body:has(.auth-card) .google-btn,
+  body:has(.auth-card) .submit-btn,
+  body:has(.auth-card) .btn-next,
+  body:has(.auth-card) .btn-back,
+  body:has(.auth-card) .fp-btn {
+    width: 100% !important;
+  }
+}
+
+/* Prevent shared PWA/mobile grid rules from merging auth fields. */
+@media (max-width: 768px) {
+  body:has(.auth-card) form,
+  body:has(.auth-card) .form-grid,
+  body:has(.auth-card) .form-row,
+  body:has(.auth-card) .input-grid {
+    display: block !important;
+  }
+
+  body:has(.auth-card) .form-group {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 0 0.75rem !important;
+  }
+
+  body:has(.auth-card) .input-wrap {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  body:has(.auth-card) .input-wrap input,
+  body:has(.auth-card) .input-wrap select {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  body:has(.auth-card) .input-wrap input[type="email"] {
+    padding-left: 2.5rem !important;
+    padding-right: 1rem !important;
+  }
+
+  body:has(.auth-card) .input-wrap input[type="password"] {
+    padding-left: 2.5rem !important;
+    padding-right: 52px !important;
+  }
+
+  body:has(.auth-card) #passToggle,
+  body:has(.auth-card) .pass-toggle {
+    position: absolute !important;
+    left: auto !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 44px !important;
+    max-width: 44px !important;
+    min-width: 44px !important;
+    height: 100% !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0 10px 10px 0;
+    background: transparent;
+    z-index: 5;
+  }
+
+  body:has(.auth-card) #login-password {
+    height: 48px !important;
+    line-height: 48px;
+  }
+
+  body:has(.auth-card) .input-wrap i.field-icon {
+    left: 0.9rem !important;
+    z-index: 6;
+  }
+
+  body:has(.auth-card) .form-row-end {
+    min-height: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 0.25rem !important;
+  }
+
+  body:has(.auth-card) .forgot-link {
+    min-height: 44px !important;
+    height: 44px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body:has(.auth-card) #login-password {
+    margin-bottom: 0 !important;
+  }
+
+  body:has(.auth-card) .checkbox-row {
+    min-height: 44px;
+    margin-top: 0.25rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  body:has(.auth-card) .form-group label {
+    line-height: 1.45;
+    white-space: normal;
+  }
+
+  body:has(.auth-card) .auth-card-header {
+    position: relative;
+    z-index: 2;
+  }
+
+  body:has(.auth-card) .mobile-brand-logo {
+    width: 100% !important;
+    min-height: 38px;
+  }
+
+  body:has(.auth-card) .auth-card-header h2,
+  body:has(.auth-card) .auth-card-header p,
+  body:has(.auth-card) .mobile-brand-logo span {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  body:has(.auth-card) .forgot-link {
+    position: static;
+    display: block;
+    width: auto !important;
+  }
+
+  body:has(.auth-card) .checkbox-row {
+    display: flex !important;
+    align-items: center;
+  }
+
+  body:has(.auth-card) .checkbox-row label {
+    display: inline;
+  }
+
+  body:has(.auth-card) .submit-btn,
+  body:has(.auth-card) .google-btn,
+  body:has(.auth-card) .btn-next,
+  body:has(.auth-card) .btn-back,
+  body:has(.auth-card) .fp-btn {
+    display: flex !important;
+  }
+
+  body:has(.auth-card) .fp-close {
+    width:44px !important;
+    max-width:44px !important;
+    min-width:44px !important;
+    height:44px !important;
+    min-height:44px !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+}
+
+/* ─── AURA CHAT MOBILE OVERRIDES ─── */
+@media (max-width: 768px) {
+  .aura-fab-container,
+  #aura-fab,
+  .aura-fab-label {
+    display:none !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+  }
+
+  body.chat-page #fullChatSendBtn,
+  body.chat-page .send-btn {
+    width:48px !important;
+    min-width:48px !important;
+    max-width:48px !important;
+    height:48px !important;
+    min-height:48px !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+
+  body.chat-page .chat-textarea {
+    width:auto !important;
+    max-width:none !important;
+    height:48px !important;
+    min-height:48px !important;
+    max-height:48px !important;
+  }
+
+  body.chat-page .input-row {
+    display:flex !important;
+    height:60px !important;
+    min-height:60px !important;
+    max-height:60px !important;
+  }
+}
+
+/* ─── FINAL SAAS NORMALIZATION ─── */
+@media (max-width: 768px) {
+  .nav-toggle,
+  .nav-theme-toggle,
+  .theme-toggle,
+  .theme-toggle-float,
+  .sidebar-toggle,
+  .modal-close,
+  .fp-close,
+  .dept-close-btn,
+  .team-gallery-close,
+  .wof-lightbox-close,
+  .chat-close,
+  .close-btn,
+  [aria-label="Close"] {
+    width:44px !important;
+    max-width:44px !important;
+    min-width:44px !important;
+    height:44px !important;
+    max-height:44px !important;
+    min-height:44px !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+
+  :root { --saas-radius: 10px; }
+
+  body { text-rendering: optimizeLegibility; }
+
+  .navbar { height: 64px; }
+  .nav-inner { height: 64px; }
+  .nav-brand { min-width: 0; }
+  .nav-brand img { width: 38px; height: 38px; }
+  .nav-brand span {
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hero { min-height: 420px; }
+  .page-hero:has(.page-hero-inner) { min-height: auto; }
+
+  .toolbar:has(.filter-wrap) .toolbar-left { width: 100%; }
+  .toolbar .filter-wrap {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+  }
+  .toolbar .filter-wrap label { white-space: nowrap; }
+  .toolbar .filter-wrap select { width: 100%; min-width: 0; }
+  .toolbar .search-wrap .search-input { padding-left: 2.6rem !important; }
+  .toolbar .toolbar-left .btn-create { width: 100%; justify-content: center; }
+  .page-hero h1,
+  .hero h1,
+  .hero-title {
+    max-width: 100%;
+    text-wrap: balance;
+  }
+  .page-hero p,
+  .hero p,
+  .hero-desc {
+    max-width: 560px;
+  }
+
+  .section,
+  .team-section,
+  .main,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    min-width: 0;
+  }
+
+  .sec-card,
+  .card,
+  .panel,
+  .form-card,
+  .profile-card,
+  .quick-card,
+  .feature-card,
+  .roadmap-card,
+  .team-card,
+  .event-card,
+  .project-card,
+  .resource-card,
+  .post-card,
+  .faq-item,
+  .inq-card,
+  .qa-card {
+    border-radius: var(--saas-radius) !important;
+  }
+
+  .sec-card-header,
+  .card-header,
+  .panel-header,
+  .modal-header {
+    min-width: 0;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select,
+  .search-input,
+  .filter-select,
+  .form-control {
+    border-radius: 8px !important;
+  }
+
+  button,
+  .btn,
+  .action-btn,
+  .submit-btn,
+  .primary-btn,
+  .secondary-btn,
+  .join-btn,
+  .cta,
+  .outline-btn {
+    border-radius: 8px !important;
+  }
+
+  .btn-row,
+  .join-btns,
+  .action-row,
+  .card-actions,
+  .form-actions,
+  .modal-footer,
+  .proposal-actions {
+    gap: 0.6rem;
+  }
+
+  .table-wrap,
+  .gpa-table-wrap,
+  .leaderboard-wrap,
+  .wof-table-wrap,
+  .admin-table-wrap {
+    border-radius: 10px;
+  }
+
+  .modal,
+  .overlay,
+  .lightbox,
+  .dialog,
+  [role="dialog"] {
+    overscroll-behavior: contain;
+  }
+
+  .modal-body,
+  .modal-content,
+  .detail-body,
+  .fp-box {
+    scrollbar-width: thin;
+  }
+
+  .footer-links,
+  .footer-contact {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-brand span { max-width: 145px; }
+
+  .section,
+  .team-section,
+  .main,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    padding-inline: 0.75rem;
+  }
+
+  .hero,
+  .page-hero { padding-inline: 0.75rem; }
+
+  .hero h1,
+  .page-hero h1 { font-size: clamp(1.9rem, 10vw, 2.4rem); }
+
+  .mobile-bottom-nav {
+    left: 0.4rem !important;
+    right: 0.4rem !important;
+    bottom: max(0.35rem, env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* ─── CROSS-PAGE MOBILE COMPLETE ─── */
+@media (max-width: 768px) {
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  body { min-width: 0; }
+
+  .navbar,
+  .topbar,
+  .nav-inner,
+  .topbar-inner { width: 100%; max-width: 100%; }
+
+  .page-hero,
+  .hero,
+  .main,
+  .page-wrap,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner,
+  .main-area,
+  .page-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .section,
+  .team-section,
+  .main,
+  .page-wrap,
+  .page-content,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    box-sizing: border-box;
+  }
+
+  .sec-card,
+  .card,
+  .panel,
+  .form-card,
+  .profile-card,
+  .query-form-wrap,
+  .faq-wrap,
+  .team-card,
+  .event-card,
+  .project-card,
+  .resource-card,
+  .post-card,
+  .feature-card,
+  .quick-card,
+  .roadmap-card,
+  .inq-card,
+  .qa-card,
+  .dept-panel,
+  .mini-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .table-wrap,
+  .gpa-table-wrap,
+  .leaderboard-wrap,
+  .wof-table-wrap,
+  .admin-table-wrap,
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .grid,
+  .cards-grid,
+  .features-grid,
+  .roadmap-grid,
+  .quick-grid,
+  .stats-row,
+  .analytics-grid,
+  .settings-grid,
+  .two-col,
+  .three-col,
+  .form-grid,
+  .form-row,
+  .input-grid,
+  .info-grid,
+  .detail-grid,
+  .hero-stats,
+  .events-grid,
+  .faq-grid,
+  .services-grid,
+  .dept-members-grid,
+  .inq-grid {
+    min-width: 0;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select,
+  .search-input,
+  .filter-select,
+  .form-control,
+  .input,
+  .search-box,
+  .query-input,
+  .text-input {
+    width:100%;
+    max-width:100%;
+    min-height:48px;
+    font-size:16px !important;
+    box-sizing:border-box;
+  }
+
+  textarea { min-height:112px; }
+
+  .modal,
+  .modal-overlay,
+  .overlay,
+  .lightbox,
+  .fp-overlay,
+  [role="dialog"] {
+    max-width:100vw;
+  }
+
+  .modal-box,
+  .modal-body,
+  .modal-content,
+  .detail-body,
+  .fp-box,
+  .auth-card,
+  .signup-card,
+  .profile-card,
+  .complete-profile-card,
+  .form-card,
+  .query-form-wrap {
+    max-height:calc(100dvh - 1.5rem);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+
+  .toast,
+  #toast,
+  .notif-dropdown,
+  .pwa-install-banner {
+    max-width:calc(100vw - 1.5rem) !important;
+  }
+
+  footer,
+  .site-footer,
+  .footer {
+    width:100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-bottom-nav {
+    left:0.4rem !important;
+    right:0.4rem !important;
+  }
+
+  .mobile-bottom-nav a {
+    width:25% !important;
+    max-width:25% !important;
+  }
+
+  .page-hero,
+  .hero,
+  .section,
+  .team-section,
+  .main,
+  .page-wrap,
+  .page-content,
+  .content-inner,
+  .team-inner,
+  .wall-inner,
+  .contact-inner,
+  .faq-inner,
+  .notes-inner,
+  .section-inner {
+    padding-inline:0.75rem;
+  }
+}
+
+/* Keep the sign-in form usable when the mobile keyboard reduces the viewport. */
+@media (max-width: 768px) {
+  body:has(.auth-card) {
+    display: block !important;
+    height: auto !important;
+    min-height: 100svh;
+    overflow-x: hidden !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+  }
+
+  body:has(.auth-card) .auth-right {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100svh;
+    margin: 0 !important;
+    padding: max(1rem, env(safe-area-inset-top)) clamp(0.75rem, 4vw, 1.5rem) max(1rem, env(safe-area-inset-bottom)) !important;
+    align-items: center;
+    justify-content: center;
+    overflow: visible !important;
+  }
+
+  body:has(.auth-card) .auth-card {
+    flex: 0 1 440px;
+    width: min(100%, 440px) !important;
+    max-width: 440px !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body:has(.auth-card) .google-btn {
+    flex-direction: row !important;
+    justify-content: center;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  body:has(.auth-card) .google-btn span {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) and (max-height: 680px) {
+  body:has(.auth-card) .auth-right {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 980px) {
+  body:has(.auth-card) .auth-left {
+    display: none !important;
+  }
+
+  body:has(.auth-card) .auth-right {
+    width: 100%;
+    margin-left: 0 !important;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+}
+
+@media (max-width: 768px) {
+  html:has(.mobile-bottom-nav) {
+    scroll-padding-block: 76px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.sidebar.open, .notif-panel.open, .modal-overlay.open) .mobile-bottom-nav {
+    display: none !important;
+  }
+
+  #notifPanel :is(.notif-close-btn, .notif-del) {
+    flex: 0 0 44px;
+    width: 44px !important;
+    height: 44px;
+    padding: 0;
+  }
+
+  #notifPanel .notif-item { overflow-wrap: anywhere; }
+  #pane-overview .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #pane-overview .stat-card { min-width: 0; gap: .55rem; padding: .8rem .65rem; }
+  #sidebar-user-role { width: auto !important; min-height: 30px !important; padding: .25rem .55rem !important; font-size: .72rem !important; }
+}

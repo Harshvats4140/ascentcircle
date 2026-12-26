@@ -72,3 +72,10 @@ node_modules/
 .env
 # Added by code-review-graph
 .code-review-graph/
+
+# Local migration artifacts containing PII
+raw_users.json
+public/*.xlsx
+
+# Automated local backup snapshots
+backups/

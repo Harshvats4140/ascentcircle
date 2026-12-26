@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found (404) | The Ascent Circle</title>
+  <meta name="description" content="The page you are looking for could not be found on The Ascent Circle. Navigate back to Home, Notes Library, Events, Discussion Hub, or Project Incubator.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
+  <style>
+    :root {
+      --bg: #f4f8fd;
+      --card-bg: #ffffff;
+      --text: #0d1f35;
+      --muted: #5a7490;
+      --blue: #1a5fa8;
+      --blue-light: #2d8dd9;
+      --gold: #f5a623;
+      --border: rgba(11, 34, 64, 0.1);
+      --border2: rgba(11, 34, 64, 0.16);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0d1826;
+      --card-bg: #152035;
+      --text: #dce8f8;
+      --muted: #7a9bbb;
+      --blue: #2d8dd9;
+      --blue-light: #5ba8f5;
+      --gold: #f5a623;
+      --border: rgba(255, 255, 255, 0.08);
+      --border2: rgba(125, 191, 255, 0.18);
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(45, 141, 217, 0.16), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(245, 166, 35, 0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    .e404-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem clamp(1rem, 4vw, 2.5rem);
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 24, 38, 0.72);
+      backdrop-filter: blur(12px);
+    }
+    .e404-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .e404-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .e404-main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 2.5rem 1.25rem;
+    }
+    .e404-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      border: 1px solid var(--border2);
+      border-radius: 24px;
+      padding: clamp(1.75rem, 5vw, 3rem);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .e404-code {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(4.2rem, 12vw, 6.8rem);
+      line-height: 1;
+      margin: 0;
+      background: linear-gradient(135deg, #7dbfff 0%, #f5a623 65%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .e404-title {
+      font-size: clamp(1.3rem, 3.2vw, 1.85rem);
+      margin: 0.75rem 0 0.6rem;
+    }
+    .e404-desc {
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 46ch;
+      margin: 0 auto 1.75rem;
+      font-size: 0.95rem;
+    }
+    .e404-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .e404-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.35rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .e404-btn.primary {
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      color: #fff;
+    }
+    .e404-btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border2);
+    }
+    .e404-btn:hover { transform: translateY(-2px); }
+    .e404-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+      gap: 0.65rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .e404-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--blue-light);
+      background: rgba(45, 141, 217, 0.1);
+      border: 1px solid rgba(91, 168, 245, 0.2);
+    }
+    .e404-footer {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .e404-footer a {
+      color: var(--blue-light);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="e404-nav">
+    <a href="index.html" class="e404-brand">
+      <img src="assets/images/ascentcirclelogo.png" alt="The Ascent Circle Logo" width="34" height="34">
+      <span>The Ascent Circle</span>
+    </a>
+    <button class="ac-mobile-menu-btn" id="acMobileMenuBtn" type="button" title="Open Menu" aria-label="Open navigation menu" aria-expanded="false">
+      <i class="fas fa-bars"></i>
+    </button>
+  </header>
+
+  <main class="e404-main">
+    <div class="e404-card">
+      <h1 class="e404-code">404</h1>
+      <h2 class="e404-title">This page drifted off the roadmap</h2>
+      <p class="e404-desc">The link you followed may be outdated or moved. Jump back to the homepage or explore one of our student community hubs below.</p>
+      <div class="e404-actions">
+        <a href="index.html" class="e404-btn primary"><i class="fas fa-home"></i> Back to Home</a>
+        <button type="button" class="e404-btn secondary" onclick="if (history.length > 1) history.back(); else window.location.href='index.html';">
+          <i class="fas fa-arrow-left"></i> Go Back
+        </button>
+      </div>
+      <div class="e404-links">
+        <a href="notes.html"><i class="fas fa-book-open"></i> Notes Library</a>
+        <a href="events.html"><i class="fas fa-calendar-alt"></i> Events</a>
+        <a href="forum.html"><i class="fas fa-comments"></i> Forum</a>
+        <a href="project.html"><i class="fas fa-rocket"></i> Projects</a>
+        <a href="chatbot.html"><i class="fas fa-robot"></i> Aura AI</a>
+        <a href="contact.html"><i class="fas fa-envelope"></i> Contact</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="e404-footer">
+    <p>
+      Need help? Email <a href="mailto:ascentcircle.community@gmail.com">ascentcircle.community@gmail.com</a>
+      &nbsp;·&nbsp; Call <a href="tel:+918708083952">+91 8708083952</a>
+    </p>
+    <p>&copy; 2026 The Ascent Circle. All Rights Reserved.</p>
+  </footer>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('ac-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+</body>
+</html>

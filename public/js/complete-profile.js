@@ -1,10 +1,18 @@
 /* ── Firebase initialized in js/firebase-config.js ── */
 
 /* ── Loader ── */
-window.addEventListener('load', () => {
-  setTimeout(() => document.getElementById('page-loader').classList.add('hide'), 900);
+function hideLoader() {
+  const loader = document.getElementById('page-loader');
+  if (loader) {
+    setTimeout(() => loader.classList.add('hide'), 900);
+  }
   document.body.classList.add('loaded');
-});
+}
+if (document.readyState === 'complete') {
+  hideLoader();
+} else {
+  window.addEventListener('load', hideLoader);
+}
 
 /* ── Theme ── */
 const htmlEl    = document.documentElement;
@@ -38,25 +46,6 @@ document.getElementById('college').addEventListener('change', function() {
   const inp  = document.getElementById('other-college');
   if (this.value === 'Other') { wrap.classList.remove('hidden'); inp.required = true; }
   else                         { wrap.classList.add('hidden');    inp.required = false; inp.value = ''; }
-  updateProgress();
-});
-
-/* ── Gender Avatar Sync ── */
-document.getElementById('gender').addEventListener('change', function() {
-  const preview = document.getElementById('avatarPreview');
-  const val = this.value;
-  // Only auto-update if it's currently a default/logo/placeholder
-  const currentSrc = preview.src.toLowerCase();
-  const isDefault = currentSrc.includes('male-avatar.png') || 
-                    currentSrc.includes('female-avatar.png') || 
-                    currentSrc.includes('avatar.jpg') ||
-                    currentSrc.includes('ascentcirclelogo.png') ||
-                    currentSrc.includes('ui-avatars.com');
-  
-  if (isDefault) {
-    if (val === 'male') preview.src = 'assets/images/male-avatar.png';
-    else if (val === 'female') preview.src = 'assets/images/female-avatar.png';
-  }
   updateProgress();
 });
 
@@ -113,14 +102,15 @@ REQUIRED_FIELDS.forEach(id => {
 });
 
 /* ── Form message ── */
-function showMsg(type, html) {
+function showMsg(type, message) {
   const el = document.getElementById('formMsg');
   if (!el) return;
   el.className = `form-msg show ${type}`;
-  el.innerHTML = `<i class="fas ${type==='error'?'fa-exclamation-circle':'fa-check-circle'}"></i><span>${html}</span>`;
+  el.innerHTML = `<i class="fas ${type==='error'?'fa-exclamation-circle':'fa-check-circle'}"></i><span></span>`;
+  el.querySelector("span").textContent = message;
 }
 
-/* ── Prefill from Firebase ── */
+/* ── Prefill account details ── */
 auth.onAuthStateChanged(async user => {
   if (!user) { window.location.href = 'login.html'; return; }
   
@@ -129,11 +119,10 @@ auth.onAuthStateChanged(async user => {
     return;
   }
 
-  if (user.photoURL) {
-    document.getElementById('avatarPreview').src = user.photoURL;
+  if (user.email) {
+    document.getElementById('email').value = user.email;
+    document.getElementById('email').readOnly = true;
   }
-
-  if (user.email) document.getElementById('email').value = user.email;
   if (user.displayName) document.getElementById('name').value = user.displayName;
 
   try {
@@ -141,14 +130,9 @@ auth.onAuthStateChanged(async user => {
     if (doc.exists) {
       const d = doc.data();
       if (d.name)   document.getElementById('name').value  = d.name;
-      if (d.email)  document.getElementById('email').value = d.email;
-      if (d.phone)  document.getElementById('phone').value = d.phone;
+      if (!user.email && d.email) document.getElementById('email').value = d.email;
+      if (d.phone) document.getElementById('phone').value = String(d.phone).replace(/^\+91(?=\d{10}$)/, '');
       if (d.gender) document.getElementById('gender').value = d.gender;
-      if (d.avatarURL) document.getElementById('avatarPreview').src = d.avatarURL;
-      else if (d.gender) {
-        if (d.gender === 'male') document.getElementById('avatarPreview').src = 'assets/images/male-avatar.png';
-        else if (d.gender === 'female') document.getElementById('avatarPreview').src = 'assets/images/female-avatar.png';
-      }
       if (d.year)   document.getElementById('year').value  = d.year;
       if (d.course) document.getElementById('course').value = d.course;
       if (d.bio)    { document.getElementById('bio').value = d.bio; document.getElementById('bioCount').textContent = d.bio.length; }
@@ -219,7 +203,6 @@ document.getElementById('profile-form').addEventListener('submit', async functio
       email,
       phone,
       gender,
-      photoURL:  user.photoURL || '',
       college,
       course,
       year,
@@ -234,24 +217,15 @@ document.getElementById('profile-form').addEventListener('submit', async functio
 
     await db.collection('users').doc(user.uid).set(data, { merge: true });
 
-    const isGoogleUser = user.providerData.some(p => p.providerId === 'google.com');
-
-    if (!user.emailVerified && !isGoogleUser) {
-       try {
-         if (!user.email || user.email !== email) {
-            await user.updateEmail(email);
-         }
-         await user.sendEmailVerification();
-         showMsg('success', 'Profile saved! But you MUST verify your email. Check your inbox for the link.');
-         setTimeout(() => window.location.href = 'signup.html', 3000);
-         return;
-       } catch (authErr) {
-         console.warn('Auth email update failed:', authErr);
-       }
+    if (!user.emailVerified) {
+      if (!user.email) await user.updateEmail(email);
+      showMsg('success', 'Profile saved. Check your inbox to verify your email.');
+      setTimeout(() => window.location.href = 'verify-email.html', 1800);
+      return;
     }
 
     showMsg('success', 'Profile saved! Taking you to your dashboard…');
-    setTimeout(() => window.location.href = 'index.html', 1800);
+    setTimeout(() => window.location.href = 'dashboard.html', 1800);
   } catch (err) {
     console.error('Profile Save Error:', err);
     let msg = 'Could not save profile. Please try again.';

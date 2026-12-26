@@ -1,0 +1,48 @@
+name: Deploy & Verify with Automated Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_url:
+        description: 'Deployed base URL to verify (e.g. https://ascentcircle.example.com)'
+        required: true
+      previous_ref:
+        description: 'Last known healthy git SHA or tag for rollback'
+        required: true
+
+jobs:
+  verify-and-rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies & run integration tests
+        run: |
+          npm ci
+          npm test
+
+      - name: Verify live health, error rate & p95 latency SLO
+        id: verify
+        continue-on-error: true
+        env:
+          DEPLOY_BASE_URL: ${{ inputs.deploy_url }}
+          P95_LATENCY_SLO_MS: '500'
+          ROLLBACK_TARGET_REF: ${{ inputs.previous_ref }}
+          ROLLBACK_DRY_RUN: 'true'
+        run: npm run rollback:verify
+
+      - name: Automated Rollback on SLO / Health Failure
+        if: steps.verify.outcome == 'failure'
+        run: |
+          echo "Deployment failed health or p95 latency SLO gate. Rolling back to ${{ inputs.previous_ref }}..."
+          git checkout "${{ inputs.previous_ref }}"
+          echo "Rollback checkout complete; trigger hosting redeploy hook here."
+          exit 1

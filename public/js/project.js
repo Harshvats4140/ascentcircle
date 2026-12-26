@@ -130,12 +130,39 @@ function renderProjects(projects) {
   grid.innerHTML = '';
 
   if (!projects.length) {
-    grid.innerHTML = `
+    const q = (document.getElementById('searchInput')?.value || '').trim();
+    const skillVal = document.getElementById('skillFilter')?.value || 'all';
+    const statusVal = document.getElementById('statusFilter')?.value || 'all';
+    const hasFilter = !!q || skillVal !== 'all' || statusVal !== 'all';
+    grid.innerHTML = window.acUI
+      ? window.acUI.emptyState({
+          icon: hasFilter ? 'fas fa-filter-circle-xmark' : 'fas fa-rocket',
+          title: hasFilter ? 'No matching projects found' : 'No projects published yet',
+          description: hasFilter
+            ? 'Try clearing your search or skill and status filters to explore open collaborations.'
+            : 'Be the first to pitch a project idea and recruit teammates across campus!',
+          actionText: hasFilter ? 'Reset Filters' : 'Pitch a Project',
+          actionIcon: hasFilter ? 'fas fa-rotate-left' : 'fas fa-plus',
+          actionId: hasFilter ? 'resetProjectFiltersBtn' : 'focusProjectTitleBtn'
+        })
+      : `
       <div class="empty-state">
         <div class="empty-icon"><i class="fas fa-rocket"></i></div>
         <h3>No projects found</h3>
         <p>Be the first to post a project idea and find your collaborators!</p>
       </div>`;
+    document.getElementById('resetProjectFiltersBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('searchInput');
+      const sk = document.getElementById('skillFilter');
+      const st = document.getElementById('statusFilter');
+      if (inp) inp.value = '';
+      if (sk) sk.value = 'all';
+      if (st) st.value = 'all';
+      loadProjects();
+    });
+    document.getElementById('focusProjectTitleBtn')?.addEventListener('click', () => {
+      document.getElementById('project-title')?.focus();
+    });
     return;
   }
 
@@ -216,7 +243,16 @@ async function loadProjects() {
     applySearch();
   } catch (err) {
     console.error(err);
-    grid.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-exclamation-triangle"></i></div><h3>Could not load projects</h3><p>${escHtml(err.message)}</p></div>`;
+    if (window.acUI?.renderErrorState) {
+      window.acUI.renderErrorState(grid, {
+        title: 'Could not load projects',
+        description: err?.message || 'Unable to reach the Project Incubator right now.',
+        retryText: 'Retry Projects',
+        onRetry: loadProjects
+      });
+    } else {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-exclamation-triangle"></i></div><h3>Could not load projects</h3><p>${escHtml(err.message)}</p></div>`;
+    }
   }
 }
 

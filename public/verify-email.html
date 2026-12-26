@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Verify Your Email | The Ascent Circle</title>
+  <meta name="description" content="Verify your email address to activate your Ascent Circle student account and unlock full community access.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <style>
@@ -189,6 +194,9 @@
       opacity: 0.1;
     }
   </style>
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
 <body>
 
@@ -227,11 +235,8 @@
     </div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
   <script>
     const resendBtn = document.getElementById('resend-btn');
     const checkBtn = document.getElementById('check-btn');
@@ -259,8 +264,8 @@
     // AUTOMATION: Poll for verification status every 4 seconds
     const pollInterval = setInterval(async () => {
       const user = auth.currentUser;
-      if (user) {
-        await user.reload();
+      if (user && !document.hidden) {
+        try { await user.reload(); } catch { return; }
         if (user.emailVerified) {
           clearInterval(pollInterval);
           window.location.href = 'index.html';
@@ -291,7 +296,11 @@
       const user = auth.currentUser;
       if (!user) return;
       checkBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Checking...';
-      await user.reload();
+      try { await user.reload(); } catch {
+        checkBtn.textContent = 'Try again';
+        alert('Unable to check verification. Please sign in again.');
+        return;
+      }
       if (user.emailVerified) {
         window.location.href = 'index.html';
       } else {

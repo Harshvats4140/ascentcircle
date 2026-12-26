@@ -843,6 +843,7 @@
 
   /* FAB Container Adjustments */
   .aura-fab-container {
+    display: none !important;
     bottom: 25px;
     right: 20px;
     z-index: 99999;

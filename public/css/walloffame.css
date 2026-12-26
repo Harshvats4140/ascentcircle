@@ -212,8 +212,8 @@
     .tabs-inner {
       max-width: 1160px; margin: 0 auto;
       padding: 0 1.5rem;
-      display: flex; gap: 0;
-      overflow-x: auto; scrollbar-width: none;
+      display: flex; flex-wrap: wrap; gap: 0;
+      overflow-x: hidden;
     }
     .tabs-inner::-webkit-scrollbar { display: none; }
     .tab-btn {
@@ -304,6 +304,21 @@
     .ac-photo.gold-ring   { border-color: #f5a623; box-shadow: 0 0 0 4px rgba(245,166,35,0.18); }
     .ac-photo.silver-ring { border-color: #adb5bd; box-shadow: 0 0 0 4px rgba(173,181,189,0.18); }
     .ac-photo.bronze-ring { border-color: #cd7f32; box-shadow: 0 0 0 4px rgba(205,127,50,0.18); }
+    .wof-photo-gallery { display: flex; flex-wrap: wrap; gap: 0.35rem; overflow-x: hidden; padding: 0.15rem 0 0.75rem; }
+    .wof-photo-gallery img { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: 7px; border: 1px solid var(--border2); }
+    .achiever-card .wof-photo-gallery { justify-content: center; }
+    .ac-photo, .wof-photo-gallery img, .award-img, .award-thumb, .contributor-photo, .org-card-img { cursor: zoom-in; }
+    .wof-lightbox { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 4rem 4.5rem; background: rgba(3, 10, 20, 0.92); }
+    .wof-lightbox.open { display: flex; }
+    .wof-lightbox figure { max-width: min(1100px, 90vw); max-height: 88vh; margin: 0; text-align: center; }
+    .wof-lightbox-image { max-width: 100%; max-height: 80vh; width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 16px 60px rgba(0,0,0,.45); }
+    .wof-lightbox-caption { margin-top: .8rem; color: #fff; font-size: .85rem; }
+    .wof-lightbox-close, .wof-lightbox-prev, .wof-lightbox-next { position: absolute; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; font-size: 1rem; }
+    .wof-lightbox-close { top: 1.2rem; right: 1.2rem; }
+    .wof-lightbox-prev { left: 1.2rem; top: 50%; transform: translateY(-50%); }
+    .wof-lightbox-next { right: 1.2rem; top: 50%; transform: translateY(-50%); }
+    .wof-lightbox-close:hover, .wof-lightbox-prev:hover, .wof-lightbox-next:hover { background: var(--gold); color: var(--navy); }
+    @media (max-width: 600px) { .wof-lightbox { padding: 3.5rem 2.8rem 2rem; } .wof-lightbox-prev { left: .45rem; } .wof-lightbox-next { right: .45rem; } .wof-lightbox-close { top: .7rem; right: .7rem; } }
     .ac-fallback {
       width: 100px; height: 100px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
@@ -344,6 +359,10 @@
     .award-card:hover .award-img { transform: scale(1.02); }
     .award-img-wrap { overflow: hidden; height: 260px; background: #111c2b; display: flex; align-items: center; justify-content: center; }
     .award-img-placeholder { font-size: 3rem; color: var(--blue-light); }
+    .award-photo-count { position: absolute; right: 0.8rem; bottom: 0.8rem; padding: 0.35rem 0.6rem; border-radius: 999px; background: rgba(8, 20, 35, 0.82); color: #fff; font-size: 0.72rem; font-weight: 700; }
+    .award-img-wrap { position: relative; }
+    .award-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; padding: 0.45rem; background: var(--bg); }
+    .award-thumb { width: 100%; height: 56px; object-fit: cover; border-radius: 6px; display: block; }
     .award-body { padding: 1.3rem 1.4rem 1.5rem; }
     .prize-badge {
       display: inline-flex; align-items: center; gap: 0.3rem;

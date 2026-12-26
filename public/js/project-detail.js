@@ -48,7 +48,7 @@ document.getElementById('shareBtn').addEventListener('click', () => {
 
 /* ── Helpers ── */
 function escHtml(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return acEscape(s);
 }
 function getProjectId() {
   return new URLSearchParams(window.location.search).get('id');
@@ -81,28 +81,35 @@ function cardSkillTag(s) {
 /* ── Load Project ── */
 auth.onAuthStateChanged(async user => {
   if (!user) { window.location.href = 'login.html'; return; }
-  try {
-    const uDoc = await db.collection('users').doc(user.uid).get();
+  currentUser = user;
+  projectId   = getProjectId();
+
+  // Fetch user profile and project document in parallel
+  const [userRes, projectRes] = await Promise.allSettled([
+    db.collection('users').doc(user.uid).get(),
+    projectId ? db.collection('projects').doc(projectId).get() : Promise.resolve(null)
+  ]);
+
+  if (userRes.status === 'fulfilled' && userRes.value) {
+    const uDoc = userRes.value;
     if (!uDoc.exists) { window.location.href = 'complete-profile.html'; return; }
     const d = uDoc.data();
     if (!d.name || !d.phone || !d.year) { window.location.href = 'complete-profile.html'; return; }
-  } catch(e) {}
+  }
 
-  currentUser = user;
-  projectId   = getProjectId();
   if (!projectId) { showError('No project ID provided.'); return; }
 
-  try {
-    const doc = await db.collection('projects').doc(projectId).get();
-    if (!doc.exists) { showError('Project not found.'); return; }
-    projectData = doc.data();
-    renderProject(projectData);
-    loadOwner(projectData.ownerId);
-    determineApplyState();
-  } catch (err) {
-    console.error(err);
+  if (projectRes.status === 'rejected' || !projectRes.value) {
+    console.error(projectRes.reason);
     showError('Could not load project. Please try again.');
+    return;
   }
+
+  const doc = projectRes.value;
+  if (!doc.exists) { showError('Project not found.'); return; }
+  projectData = doc.data();
+  renderProject(projectData);
+  await Promise.all([loadOwner(projectData.ownerId), determineApplyState()]);
 });
 
 function showError(msg) {
@@ -159,11 +166,11 @@ async function loadOwner(ownerId) {
 
     // Social links
     const socials = [];
-    if (d.linkedin)  socials.push(`<a class="soc-chip li" href="${escHtml(d.linkedin)}" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i> LinkedIn</a>`);
-    if (d.github)    socials.push(`<a class="soc-chip gh" href="${escHtml(d.github)}" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a>`);
+    if (acWebUrl(d.linkedin))  socials.push(`<a class="soc-chip li" href="${escHtml(d.linkedin)}" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i> LinkedIn</a>`);
+    if (acWebUrl(d.github))    socials.push(`<a class="soc-chip gh" href="${escHtml(d.github)}" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a>`);
     if (d.instagram) {
       const igHref = d.instagram.startsWith('http') ? d.instagram : `https://instagram.com/${d.instagram.replace(/^@/,'')}`;
-      socials.push(`<a class="soc-chip ig" href="${escHtml(igHref)}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>`);
+      socials.push(`<a class="soc-chip ig" href="${escHtml(acWebUrl(igHref))}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>`);
     }
     document.getElementById('ownerSocials').innerHTML = socials.join('');
 
@@ -181,19 +188,18 @@ async function determineApplyState() {
         <i class="fas fa-crown"></i>
         <div class="state-card-body">
           <h4>Your Project</h4>
-          <p>You posted this project. <a href="project-responses.html?id=${projectId}" style="color:var(--blue);font-weight:700">View all applications →</a></p>
+          <p>You posted this project. <a href="project-responses.html?id=${encodeURIComponent(projectId)}" style="color:var(--blue);font-weight:700">View all applications →</a></p>
         </div>
       </div>`;
     return;
   }
 
-  // Check if already applied (by uid as doc ID, from project-additions.js pattern)
+  // The same member may apply to multiple projects. Include older application IDs.
   try {
-    const appDoc = await db.collection('projects').doc(projectId)
-      .collection('applications').doc(currentUser.uid).get();
-
-    if (appDoc.exists) {
-      const appData = appDoc.data();
+    const previous = await db.collection('projects').doc(projectId).collection('applications')
+      .where('applicantId', '==', currentUser.uid).limit(1).get();
+    if (!previous.empty) {
+      const appData = previous.docs[0].data();
       const statusText = appData.status === 'accepted' ? '🎉 Accepted'
                        : appData.status === 'rejected' ? '❌ Not Selected'
                        : '⏳ Under Review';
@@ -207,24 +213,10 @@ async function determineApplyState() {
         </div>`;
       return;
     }
-  } catch {}
-
-  // Also check legacy applications (where('userId', '==', uid))
-  try {
-    const legacySnap = await db.collection('projects').doc(projectId)
-      .collection('applications').where('applicantId', '==', currentUser.uid).get();
-    if (!legacySnap.empty) {
-      section.innerHTML = `
-        <div class="state-card success" style="animation:fadeUp .5s ease .2s both">
-          <i class="fas fa-check-circle"></i>
-          <div class="state-card-body">
-            <h4>Application Submitted</h4>
-            <p>You've already applied. The owner will reach out if interested.</p>
-          </div>
-        </div>`;
-      return;
-    }
-  } catch {}
+  } catch {
+    section.textContent = 'Could not check your application. Please refresh to retry.';
+    return;
+  }
 
   // Completed project — no applications
   if (projectData.status === 'Completed') {
@@ -325,6 +317,7 @@ function renderApplyForm(container) {
       msgEl.innerHTML = `<i class="fas ${type==='error'?'fa-exclamation-circle':'fa-check-circle'}"></i><span>${text}</span>`;
     }
 
+    if (portfolio && !acWebUrl(portfolio)) { showApplyMsg('error', 'Enter a valid portfolio URL.'); return; }
     if (!role)    { showApplyMsg('error','Please enter or select your role.'); return; }
     if (!message) { showApplyMsg('error','Please write a message to the owner.'); return; }
 
@@ -359,26 +352,17 @@ function renderApplyForm(container) {
         appliedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
-      // Use uid as doc ID → prevents duplicate applications at DB level
-      await db.collection('projects').doc(projectId)
-        .collection('applications').doc(currentUser.uid).set(applicationData);
-
-      // Send notification to owner (idempotent — doc ID prevents duplicates)
-      const notifId  = `proj_${projectId}_app_${currentUser.uid}`;
-      const notifRef = db.collection('notifications').doc(notifId);
-      const notifSnap = await notifRef.get();
-      if (!notifSnap.exists) {
-        await notifRef.set({
-          type:      'project_application',
-          to:        projectData.ownerId,
-          from:      currentUser.uid,
-          fromName:  applicationData.applicantName,
-          projectId,
-          projectTitle: projectData.title,
-          message:   `${applicationData.applicantName} applied for your project "${projectData.title}"`,
-          read:      false,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      // Insert once per project and applicant. Never overwrite a reviewed application.
+      const id = encodeURIComponent(projectId) + ':' + encodeURIComponent(currentUser.uid);
+      await db.collection('projects').doc(projectId).collection('applications').add({ ...applicationData, id });
+      try {
+        await db.collection('notifications').doc('proj_' + projectId + '_app_' + currentUser.uid).set({
+          type: 'project_application', to: projectData.ownerId,
+          message: applicationData.applicantName + ' applied for your project “' + projectData.title + '”',
+          read: false, timestamp: firebase.firestore.FieldValue.serverTimestamp()
         });
+      } catch {
+        console.warn('Application saved but the project notification could not be sent.');
       }
 
       showToast('Application submitted successfully!', 'success');
@@ -394,7 +378,7 @@ function renderApplyForm(container) {
         </div>`;
 
     } catch (err) {
-      if (err.code === 'permission-denied' || err.message?.includes('already')) {
+      if (err.code === '23505' || err.message?.includes('already')) {
         showApplyMsg('error', 'You have already applied to this project.');
       } else {
         showApplyMsg('error', 'Failed to submit. Please try again.');

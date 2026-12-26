@@ -1,0 +1,39 @@
+name: Dependency Security & Freshness Check
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  pull_request:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-and-outdated:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Audit production dependencies (high & critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Report outdated packages
+        continue-on-error: true
+        run: npm outdated
+
+      - name: Run automated test suite
+        run: npm test

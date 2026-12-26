@@ -445,17 +445,43 @@ function timeAgo(ts) {
 /* ═══════════════════════════════════════════════════════════════
    RENDER POSTS
 ═══════════════════════════════════════════════════════════════ */
+const replySubscriptions = [];
 function renderPosts(posts) {
+  replySubscriptions.splice(0).forEach(unsubscribe => unsubscribe());
   const list = document.getElementById("postsList");
   if (!list) return;
   list.innerHTML = "";
 
   if (!posts.length) {
-    list.innerHTML = `<div class="empty-state">
+    const searchVal = (document.getElementById("searchInput")?.value || "").trim();
+    const catVal = document.getElementById("categoryFilter")?.value || "all";
+    const hasFilter = !!searchVal || catVal !== "all";
+    list.innerHTML = window.acUI
+      ? window.acUI.emptyState({
+          icon: hasFilter ? "fas fa-search" : "fas fa-comments",
+          title: hasFilter ? "No discussions match your search" : "No discussions yet",
+          description: hasFilter
+            ? "Try a different keyword or reset the category filter to view all community threads."
+            : "Start the first thread, ask a question, or share insights with your peers.",
+          actionText: hasFilter ? "Clear Filters" : "Start a Discussion",
+          actionIcon: hasFilter ? "fas fa-rotate-left" : "fas fa-pen-to-square",
+          actionId: hasFilter ? "resetForumFiltersBtn" : "focusNewPostBtn"
+        })
+      : `<div class="empty-state">
       <i class="fas fa-comment-slash"></i>
       <h3>No discussions yet</h3>
       <p>Be the first to start a conversation!</p>
     </div>`;
+    document.getElementById("resetForumFiltersBtn")?.addEventListener("click", () => {
+      const inp = document.getElementById("searchInput");
+      const cat = document.getElementById("categoryFilter");
+      if (inp) inp.value = "";
+      if (cat && cat.value !== "all") { cat.value = "all"; loadPosts(); }
+      else applySearch();
+    });
+    document.getElementById("focusNewPostBtn")?.addEventListener("click", () => {
+      document.getElementById("post-title")?.focus();
+    });
     return;
   }
 
@@ -465,7 +491,7 @@ function renderPosts(posts) {
     const showAdmin = isOwner || isAdmin;
     const isFlagged = !!data.flagged;
     const showFlagged = isFlagged && (isAdmin || isOwner);
-    const liked = currentUser && Array.isArray(data.upvotes) && data.upvotes.includes(currentUser.uid);
+    const liked = memberLiked('posts', id, data.likes, currentUser?.uid);
     const initials = (data.authorName || "A").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
     const score = typeof data.moderationScore === "number" ? data.moderationScore.toFixed(3) : "0.000";
 
@@ -498,7 +524,7 @@ function renderPosts(posts) {
           <div class="post-stats">
             <button class="stat-btn like-btn ${liked ? "liked" : ""}" data-action="like" data-id="${id}">
               <i class="fas fa-thumbs-up"></i>
-              <span class="like-count">${Array.isArray(data.upvotes) ? data.upvotes.length : 0}</span>
+              <span class="like-count">${likeCount(data.likes)}</span>
             </button>
             <button class="stat-btn toggle-replies-btn" data-action="toggle-replies" data-id="${id}">
               <i class="fas fa-comment"></i>
@@ -532,9 +558,10 @@ function renderPosts(posts) {
         });
       }
     });
-
-    loadReplies(id);
   });
+
+  // Batch-load replies for all visible posts (avoids N+1 queries and N realtime channels)
+  subscribeRepliesForPosts(posts.map(p => p.id));
 
   // Update hero stat
   const statEl = document.getElementById("stat-posts");
@@ -546,20 +573,35 @@ function renderPosts(posts) {
 ═══════════════════════════════════════════════════════════════ */
 function loadPosts() {
   if (unsubFn) unsubFn();
+  const listEl = document.getElementById("postsList");
+  if (listEl && window.acUI) {
+    listEl.innerHTML = window.acUI.skeletons("forum", 4);
+  }
 
   const filterVal = document.getElementById("categoryFilter")?.value || "all";
   let q = db.collection("posts").orderBy("createdAt", "desc");
-  if (filterVal !== "all") q = q.where("category", "==", filterVal);
   // Non-admins only see non-flagged posts
   if (!isAdmin) q = q.where("flagged", "==", false);
 
   unsubFn = q.onSnapshot(snapshot => {
-    allPosts = snapshot.docs.map(d => ({ id: d.id, data: d.data() }));
+    allPosts = snapshot.docs.map(d => {
+      const data = d.data();
+      return { id: d.id, data: { ...data, category: data.category || data.tags?.[0] || "General" } };
+    }).filter(post => filterVal === "all" || post.data.category === filterVal);
     applySearch();
   }, err => {
     console.error("Posts load error:", err);
     const list = document.getElementById("postsList");
-    if (list) list.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><h3>Could not load posts</h3><p>${escHtml(err.message)}</p></div>`;
+    if (window.acUI?.renderErrorState) {
+      window.acUI.renderErrorState(list, {
+        title: "Could not load discussions",
+        description: err?.message || "Connection interrupted while loading forum posts.",
+        retryText: "Retry Forum",
+        onRetry: loadPosts
+      });
+    } else if (list) {
+      list.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><h3>Could not load posts</h3><p>${escHtml(err.message)}</p></div>`;
+    }
   });
 }
 
@@ -583,33 +625,51 @@ function applySearch() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   LOAD REPLIES
+   LOAD REPLIES (Batched — eliminates N+1 queries)
 ═══════════════════════════════════════════════════════════════ */
-function loadReplies(postId) {
-  db.collection("posts").doc(postId).collection("replies")
-    .orderBy("createdAt")
-    .onSnapshot(snap => {
-      const ul = document.getElementById(`rlist-${postId}`);
-      const countEl = document.getElementById(`rcount-${postId}`);
-      if (!ul) return;
-      ul.innerHTML = "";
-      snap.forEach(doc => {
-        const r = doc.data();
-        const rid = doc.id;
-        const canDel = isAdmin || (currentUser && r.userId === currentUser.uid);
-        const li = document.createElement("li");
-        li.className = "reply-item";
-        li.innerHTML = `
-          <div class="reply-text-wrap">
-            <div class="reply-author">${escHtml(r.user || "User")}</div>
-            <div class="reply-text">${escHtml(r.text)}</div>
-          </div>
-          ${canDel ? `<button class="reply-del-btn" data-action="delete-reply" data-postid="${postId}" data-replyid="${rid}" title="Delete"><i class="fas fa-times"></i></button>` : ""}
-        `;
-        ul.appendChild(li);
+function renderRepliesForPost(postId, replies) {
+  const ul = document.getElementById(`rlist-${postId}`);
+  const countEl = document.getElementById(`rcount-${postId}`);
+  if (!ul) return;
+  ul.innerHTML = "";
+  replies.forEach(item => {
+    const r = item.data;
+    const rid = item.id;
+    const canDel = isAdmin || (currentUser && (r.authorId || r.userId) === currentUser.uid);
+    const li = document.createElement("li");
+    li.className = "reply-item";
+    li.innerHTML = `
+      <div class="reply-text-wrap">
+        <div class="reply-author">${escHtml(r.authorName || r.user || "User")}</div>
+        <div class="reply-text">${escHtml(r.text || r.content || "")}</div>
+      </div>
+      ${canDel ? `<button class="reply-del-btn" data-action="delete-reply" data-postid="${postId}" data-replyid="${rid}" title="Delete"><i class="fas fa-times"></i></button>` : ""}
+    `;
+    ul.appendChild(li);
+  });
+  if (countEl) countEl.textContent = replies.length;
+}
+
+function subscribeRepliesForPosts(postIds) {
+  if (!postIds || !postIds.length) return;
+  const CHUNK_SIZE = 100;
+  for (let i = 0; i < postIds.length; i += CHUNK_SIZE) {
+    const chunk = postIds.slice(i, i + CHUNK_SIZE);
+    const unsub = db.collection("post_replies")
+      .where("postId", "in", chunk)
+      .orderBy("createdAt")
+      .onSnapshot(snap => {
+        const grouped = new Map();
+        chunk.forEach(pid => grouped.set(pid, []));
+        snap.forEach(doc => {
+          const data = doc.data();
+          const pid = data.postId;
+          if (grouped.has(pid)) grouped.get(pid).push({ id: doc.id, data });
+        });
+        grouped.forEach((replies, pid) => renderRepliesForPost(pid, replies));
       });
-      if (countEl) countEl.textContent = snap.size;
-    });
+    replySubscriptions.push(unsub);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -622,15 +682,26 @@ document.getElementById("postsList")?.addEventListener("click", async function (
 
   if (action === "like") {
     if (!currentUser) { showToast("Log in to like posts.", "warning"); return; }
-    const ref  = db.collection("posts").doc(postId);
-    const snap = await ref.get();
-    if (!snap.exists) return;
-    const upvotes = snap.data().upvotes || [];
-    await ref.update(
-      upvotes.includes(currentUser.uid)
-        ? { upvotes: firebase.firestore.FieldValue.arrayRemove(currentUser.uid) }
-        : { upvotes: firebase.firestore.FieldValue.arrayUnion(currentUser.uid) }
-    );
+    const countEl = btn.querySelector(".like-count");
+    const wasLiked = btn.classList.contains("liked");
+    const prevCount = parseInt(countEl?.textContent || "0", 10) || 0;
+
+    // Optimistic UI update
+    btn.classList.toggle("liked", !wasLiked);
+    if (countEl) countEl.textContent = Math.max(0, prevCount + (wasLiked ? -1 : 1));
+    window.acUI?.pop(btn);
+
+    btn.disabled = true;
+    try {
+      const { liked, likes } = await toggleMemberLike('posts', postId, currentUser.uid);
+      btn.classList.toggle("liked", liked);
+      if (countEl) countEl.textContent = likeCount(likes);
+    } catch (error) {
+      // Rollback on failure
+      btn.classList.toggle("liked", wasLiked);
+      if (countEl) countEl.textContent = prevCount;
+      showToast(error.message, 'error');
+    } finally { btn.disabled = false; }
     return;
   }
 
@@ -644,30 +715,69 @@ document.getElementById("postsList")?.addEventListener("click", async function (
     const input = document.getElementById(`rinput-${postId}`);
     const text  = input?.value.trim();
     if (!text) return;
+
+    // Optimistic reply insertion
+    const ul = document.getElementById(`rlist-${postId}`);
+    const countEl = document.getElementById(`rcount-${postId}`);
+    const prevCount = parseInt(countEl?.textContent || "0", 10) || 0;
+    const tempLi = document.createElement("li");
+    tempLi.className = "reply-item ac-optimistic-pending";
+    tempLi.innerHTML = `
+      <div class="reply-text-wrap">
+        <div class="reply-author">${escHtml(currentUser.displayName || "Anonymous")}</div>
+        <div class="reply-text">${escHtml(text)}</div>
+      </div>`;
+    if (ul) ul.appendChild(tempLi);
+    if (countEl) countEl.textContent = prevCount + 1;
+    if (input) input.value = "";
+
     btn.disabled = true;
     try {
       await db.collection("posts").doc(postId).collection("replies").add({
         text,
-        userId:    currentUser.uid,
-        user:      currentUser.displayName || "Anonymous",
+        authorId: currentUser.uid,
+        authorName: currentUser.displayName || "Anonymous",
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      if (input) input.value = "";
-    } catch { showToast("Could not post reply.", "error"); }
-    finally { btn.disabled = false; }
+    } catch {
+      // Rollback optimistic reply on failure
+      tempLi.remove();
+      if (countEl) countEl.textContent = prevCount;
+      if (input && !input.value) input.value = text;
+      showToast("Could not post reply.", "error");
+    } finally { btn.disabled = false; }
     return;
   }
 
   if (action === "delete-post") {
-    if (!confirm("Delete this post and all its replies? This cannot be undone.")) return;
-    try {
-      const replies = await db.collection("posts").doc(postId).collection("replies").get();
-      const batch   = db.batch();
-      replies.forEach(d => batch.delete(d.ref));
-      await batch.commit();
-      await db.collection("posts").doc(postId).delete();
+    const card = btn.closest(".post-card");
+    const performDelete = async () => {
+      try {
+        const replies = await db.collection("posts").doc(postId).collection("replies").get();
+        const batch   = db.batch();
+        replies.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        await db.collection("posts").doc(postId).delete();
+      } catch {
+        if (card) { card.style.display = ""; card.classList.remove("ac-optimistic-removing"); }
+        showToast("Could not delete post.", "error");
+      }
+    };
+    if (window.acUI?.toastWithUndo) {
+      if (card) { card.classList.add("ac-optimistic-removing"); card.style.display = "none"; }
+      window.acUI.toastWithUndo("Post deleted", {
+        durationMs: 5000,
+        onUndo: () => {
+          if (card) { card.style.display = ""; card.classList.remove("ac-optimistic-removing"); }
+        },
+        onCommit: performDelete
+      });
+    } else {
+      if (!confirm("Delete this post and all its replies?")) return;
+      card?.classList.add("ac-optimistic-removing");
+      await performDelete();
       showToast("Post deleted.", "success");
-    } catch { showToast("Could not delete.", "error"); }
+    }
     return;
   }
 
@@ -679,8 +789,28 @@ document.getElementById("postsList")?.addEventListener("click", async function (
 
   if (action === "delete-reply") {
     const { postid, replyid } = btn.dataset;
-    if (!confirm("Delete this reply?")) return;
-    await db.collection("posts").doc(postid).collection("replies").doc(replyid).delete();
+    const replyEl = btn.closest(".reply-item");
+    const performReplyDelete = async () => {
+      try {
+        await db.collection("posts").doc(postid).collection("replies").doc(replyid).delete();
+      } catch {
+        if (replyEl) { replyEl.style.display = ""; replyEl.classList.remove("ac-optimistic-removing"); }
+        showToast("Could not delete reply.", "error");
+      }
+    };
+    if (window.acUI?.toastWithUndo) {
+      if (replyEl) { replyEl.classList.add("ac-optimistic-removing"); replyEl.style.display = "none"; }
+      window.acUI.toastWithUndo("Reply deleted", {
+        durationMs: 5000,
+        onUndo: () => {
+          if (replyEl) { replyEl.style.display = ""; replyEl.classList.remove("ac-optimistic-removing"); }
+        },
+        onCommit: performReplyDelete
+      });
+    } else {
+      if (!confirm("Delete this reply?")) return;
+      await performReplyDelete();
+    }
     return;
   }
 });
@@ -709,11 +839,11 @@ document.getElementById("create-post-form")?.addEventListener("submit", async fu
     await db.collection("posts").add({
       title,
       content,
-      category,
+      tags: [category],
       authorId:        currentUser.uid,
       authorName:      currentUser.displayName || "Anonymous Member",
       createdAt:       firebase.firestore.FieldValue.serverTimestamp(),
-      upvotes:         [],
+      likes:           0,
       flagged:         mod.flagged,
       moderationScore: mod.score,
       modSource:       mod.source

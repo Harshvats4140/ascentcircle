@@ -1,190 +1,262 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
-  <meta charset="UTF-8"/>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
-     crossorigin="anonymous"></script>
-  <title>Sign Up | The Ascent Circle</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-   <link rel="stylesheet" href="css/signup.css">
+    crossorigin="anonymous"></script>
+  <title>Create Account | The Ascent Circle</title>
+  <meta name="description" content="Create your free Ascent Circle student account to access curated notes, project collaboration, hackathons, and community mentorship.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/signup.css">
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
+
 <body>
 
-<div id="page-loader">
-  <div class="loader-inner">
-    <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'"></div>
-    <div class="loader-text">The Ascent Circle</div>
-    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
-  </div>
-</div>
-
-<button class="theme-toggle-float" id="themeToggle" title="Toggle theme">
-  <i class="fas fa-moon" id="themeIcon"></i>
-</button>
-
-<!-- Left Panel -->
-<div class="auth-left">
-  <div class="left-mesh"><span class="mesh-blob"></span><span class="mesh-blob"></span><span class="mesh-blob"></span></div>
-  <div class="left-top">
-    <a href="index.html" class="left-brand">
-      <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
-      <span class="left-brand-name">The Ascent Circle</span>
-    </a>
-    <div class="left-hero-badge"><i class="fas fa-users"></i> Join 5000+ Members</div>
-    <h2 class="left-heading">Start Your <em>Journey</em></h2>
-    <p class="left-desc">Create your free account and unlock a full ecosystem of learning, collaboration, and recognition.</p>
-  </div>
-  <div class="left-steps">
-    <div class="left-step"><div class="step-num">1</div><div class="step-text">Fill in your basic details</div></div>
-    <div class="left-step"><div class="step-num">2</div><div class="step-text">Set your academic profile</div></div>
-    <div class="left-step"><div class="step-num">3</div><div class="step-text">Verify email &amp; join the community</div></div>
-  </div>
-  <div class="left-footer">
-    <div class="left-stat-row">
-      <div><div class="left-stat-num">5000+</div><div class="left-stat-label">Members</div></div>
-      <div><div class="left-stat-num">100+</div><div class="left-stat-label">Projects</div></div>
-      <div><div class="left-stat-num">50+</div><div class="left-stat-label">Events</div></div>
+  <div id="page-loader">
+    <div class="loader-inner">
+      <div class="loader-logo"><img src="assets/images/ascentcirclelogo.png" alt="Logo"
+          onerror="this.style.background='#1a5fa8'"></div>
+      <div class="loader-text">The Ascent Circle</div>
+      <div class="loader-bar">
+        <div class="loader-bar-fill"></div>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Right Panel -->
-<div class="auth-right">
-  <div class="auth-card">
-    <div class="auth-card-header">
-      <h2>Join Ascent Circle</h2>
-      <p>Complete your profile to join our student community</p>
+  <button class="theme-toggle-float" id="themeToggle" title="Toggle theme">
+    <i class="fas fa-moon" id="themeIcon"></i>
+  </button>
+
+  <!-- Left Panel -->
+  <div class="auth-left">
+    <div class="left-mesh"><span class="mesh-blob"></span><span class="mesh-blob"></span><span class="mesh-blob"></span>
     </div>
-
-    <!-- PROGRESS -->
-    <div class="progress-steps">
-      <div class="prog-step"><div class="prog-circle active" id="p1">1</div><div class="prog-label">Basic</div></div>
-      <div class="prog-line" id="l1"></div>
-      <div class="prog-step"><div class="prog-circle" id="p2">2</div><div class="prog-label">Academic</div></div>
-      <div class="prog-line" id="l2"></div>
-      <div class="prog-step"><div class="prog-circle" id="p3">3</div><div class="prog-label">Account</div></div>
+    <div class="left-top">
+      <a href="index.html" class="left-brand">
+        <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+        <span class="left-brand-name">The Ascent Circle</span>
+      </a>
+      <div class="left-hero-badge"><i class="fas fa-users"></i> Join 10000+ Members</div>
+      <h2 class="left-heading">Start Your <em>Journey</em></h2>
+      <p class="left-desc">Create your free account and unlock a full ecosystem of learning, collaboration, and
+        recognition.</p>
     </div>
-
-    <div id="sMsg" class="form-msg"></div>
-
-    <form id="signupForm" novalidate>
-      <!-- Step 1: Basic -->
-      <div class="form-step active" id="step1">
-        <div class="form-group">
-          <label>Full Name <span class="req">*</span></label>
-          <div class="input-wrap"><i class="fas fa-user input-icon"></i><input type="text" id="s-name" placeholder="Priya Sharma" required maxlength="60"></div>
-        </div>
-        <div class="form-group">
-          <label>Email Address <span class="req">*</span></label>
-          <div class="input-wrap"><i class="fas fa-envelope input-icon"></i><input type="email" id="s-email" placeholder="priya@example.com" required></div>
-        </div>
-        <div class="form-group">
-          <label>Phone Number <span class="req">*</span></label>
-          <div class="input-wrap"><i class="fas fa-phone input-icon"></i><input type="tel" id="s-phone" placeholder="9876543210" maxlength="10" required></div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn-next" style="width:100%" id="next1">Continue <i class="fas fa-arrow-right"></i></button>
-        </div>
+    <div class="left-steps">
+      <div class="left-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Fill in your basic details</div>
       </div>
-
-      <!-- Step 2: Academic -->
-      <div class="form-step" id="step2">
-        <div class="form-group">
-          <label>College / University <span class="req">*</span></label>
-          <div class="input-wrap"><i class="fas fa-university input-icon"></i>
-            <select id="s-college" required>
-              <option value="" disabled selected>Select college…</option>
-              <option>Chandigarh University</option>
-              <option>Chitkara University</option>
-              <option>PEC Chandigarh</option>
-              <option>Panjab University</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="input-wrap other-college-input" id="s-other-wrap">
-            <i class="fas fa-university input-icon"></i>
-            <input type="text" id="s-other-college" placeholder="Enter your college name" maxlength="100">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Course / Major <span class="req">*</span></label>
-          <div class="input-wrap"><i class="fas fa-graduation-cap input-icon"></i>
-            <select id="s-course" required>
-              <option value="" disabled selected>Select course…</option>
-              <option>Computer Science &amp; Engineering</option>
-              <option>Information Technology</option>
-              <option>Electronics &amp; Communication</option>
-              <option>Mechanical Engineering</option>
-              <option>Other</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Academic Year <span class="req">*</span></label>
-          <div class="input-wrap"><i class="fas fa-calendar input-icon"></i>
-            <select id="s-year" required>
-              <option value="" disabled selected>Select year…</option>
-              <option value="1">1st Year</option>
-              <option value="2">2nd Year</option>
-              <option value="3">3rd Year</option>
-              <option value="4">4th Year</option>
-            </select>
-          </div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn-back" id="back1"><i class="fas fa-arrow-left"></i> Back</button>
-          <button type="button" class="btn-next" id="next2">Continue <i class="fas fa-arrow-right"></i></button>
-        </div>
+      <div class="left-step">
+        <div class="step-num">2</div>
+        <div class="step-text">Set your academic profile</div>
       </div>
-
-      <!-- Step 3: Security -->
-      <div class="form-step" id="step3">
-        <div class="form-group">
-          <label>Create Password <span class="req">*</span></label>
-          <div class="input-wrap"><i class="fas fa-lock input-icon"></i>
-            <input type="password" id="s-password" placeholder="Min. 6 characters" required minlength="6">
-            <button type="button" class="pass-toggle" data-target="s-password"><i class="fas fa-eye"></i></button>
-          </div>
-          <div class="strength-row"><div class="strength-seg" id="s1"></div><div class="strength-seg" id="s2"></div><div class="strength-seg" id="s3"></div><div class="strength-seg" id="s4"></div><div class="strength-seg" id="s5"></div></div>
-        </div>
-        <div id="recaptcha-container"></div>
-        <div class="fg" style="display:none !important;"><label>Security Field</label><input type="text" name="b_address" tabindex="-1" autocomplete="off"></div>
-        <div class="form-msg" id="sMsg"></div>
-        <div class="btn-row">
-          <button type="button" class="btn-back" id="back2"><i class="fas fa-arrow-left"></i> Back</button>
-          <button type="submit" class="submit-btn" id="sSubmit"><i class="fas fa-user-plus"></i> Create Account</button>
-        </div>
+      <div class="left-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Verify email &amp; join the community</div>
       </div>
-    </form>
-    
-    <div id="success-screen" class="hidden">
-      <div style="text-align:center; padding: 2rem 0;">
-        <div style="font-size: 3.5rem; color: var(--green); margin-bottom: 1rem;"><i class="fas fa-envelope-circle-check"></i></div>
-        <h2 style="font-family:var(--f-display); margin-bottom:0.5rem;">Verify Your Email</h2>
-        <p style="color:var(--muted); line-height:1.6; margin-bottom:1.5rem;">
-          We've sent a verification link to <strong id="sent-email"></strong>.<br>
-          Please check your inbox (and spam) and click the link to verify your account.
-        </p>
-        <button id="check-verify-btn" class="submit-btn" style="width:100%; border:none; cursor:pointer;">I've Verified, Log In</button>
-        <div class="resend-row">
-          Didn't get the email? <button type="button" class="resend-btn" id="resend-btn">Resend Link</button>
+    </div>
+    <div class="left-footer">
+      <div class="left-stat-row">
+        <div>
+          <div class="left-stat-num">10000+</div>
+          <div class="left-stat-label">Members</div>
+        </div>
+        <div>
+          <div class="left-stat-num">100+</div>
+          <div class="left-stat-label">Projects</div>
+        </div>
+        <div>
+          <div class="left-stat-num">50+</div>
+          <div class="left-stat-label">Events</div>
         </div>
       </div>
     </div>
-
-    <div class="auth-switch">Already have an account? <a href="login.html">Sign In</a></div>
   </div>
-</div>
 
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="js/firebase-config.js"></script>
-<script src="https://www.google.com/recaptcha/api.js?render=explicit"></script>
-<script src="js/signup.js"></script>
+  <!-- Right Panel -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <a href="index.html" class="mobile-brand-logo">
+          <img src="assets/images/ascentcirclelogo.png" alt="Logo" onerror="this.style.background='#1a5fa8'">
+          <span>The Ascent Circle</span>
+        </a>
+        <h2>Join Ascent Circle</h2>
+        <p>Complete your profile to join our student community</p>
+      </div>
+
+      <!-- GOOGLE SIGNUP -->
+      <button type="button" class="google-btn" id="google-signup-btn">
+        <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z" fill="#4285F4"/>
+          <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
+          <path d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/>
+          <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z" fill="#EA4335"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="divider"><span>OR SIGN UP WITH EMAIL</span></div>
+
+      <!-- PROGRESS -->
+      <div class="progress-steps">
+        <div class="prog-step">
+          <div class="prog-circle active" id="p1">1</div>
+          <div class="prog-label">Basic</div>
+        </div>
+        <div class="prog-line" id="l1"></div>
+        <div class="prog-step">
+          <div class="prog-circle" id="p2">2</div>
+          <div class="prog-label">Academic</div>
+        </div>
+        <div class="prog-line" id="l2"></div>
+        <div class="prog-step">
+          <div class="prog-circle" id="p3">3</div>
+          <div class="prog-label">Account</div>
+        </div>
+      </div>
+
+      <div id="sMsg" class="form-msg" role="status"></div>
+
+      <form id="signupForm" novalidate>
+        <!-- Step 1: Basic -->
+        <div class="form-step active" id="step1">
+          <div class="form-group">
+            <label>Full Name <span class="req">*</span></label>
+            <div class="input-wrap"><i class="fas fa-user input-icon"></i><input type="text" id="s-name"
+                placeholder="Priya Sharma" required maxlength="60"></div>
+          </div>
+          <div class="form-group">
+            <label>Email Address <span class="req">*</span></label>
+            <div class="input-wrap"><i class="fas fa-envelope input-icon"></i><input type="email" id="s-email"
+                placeholder="Enter your email address" required></div>
+          </div>
+          <div class="form-group">
+            <label>Phone Number <span class="req">*</span></label>
+            <div class="input-wrap"><i class="fas fa-phone input-icon"></i><input type="tel" id="s-phone"
+                placeholder="10-digit mobile number" maxlength="10" required></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-next" style="width:100%" id="next1">Continue <i
+                class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Step 2: Academic -->
+        <div class="form-step" id="step2">
+          <div class="form-group">
+            <label>College / University <span class="req">*</span></label>
+            <div class="input-wrap"><i class="fas fa-university input-icon"></i>
+              <select id="s-college" required>
+                <option value="" disabled selected>Select college…</option>
+                <option>Chandigarh University</option>
+                <option>Chitkara University</option>
+                <option>PEC Chandigarh</option>
+                <option>Panjab University</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="input-wrap other-college-input" id="s-other-wrap">
+              <i class="fas fa-university input-icon"></i>
+              <input type="text" id="s-other-college" placeholder="Enter your college name" maxlength="100">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Course / Major <span class="req">*</span></label>
+            <div class="input-wrap"><i class="fas fa-graduation-cap input-icon"></i>
+              <select id="s-course" required>
+                <option value="" disabled selected>Select course…</option>
+                <option>Computer Science &amp; Engineering</option>
+                <option>Information Technology</option>
+                <option>Electronics &amp; Communication</option>
+                <option>Mechanical Engineering</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Academic Year <span class="req">*</span></label>
+            <div class="input-wrap"><i class="fas fa-calendar input-icon"></i>
+              <select id="s-year" required>
+                <option value="" disabled selected>Select year…</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-back" id="back1"><i class="fas fa-arrow-left"></i> Back</button>
+            <button type="button" class="btn-next" id="next2">Continue <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Step 3: Security -->
+        <div class="form-step" id="step3">
+          <div class="form-group">
+            <label>Create Password <span class="req">*</span></label>
+            <div class="input-wrap"><i class="fas fa-lock input-icon"></i>
+              <input type="password" id="s-password" placeholder="Min. 6 characters" required minlength="6">
+              <button type="button" class="pass-toggle" data-target="s-password"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="strength-row">
+              <div class="strength-seg" id="s1"></div>
+              <div class="strength-seg" id="s2"></div>
+              <div class="strength-seg" id="s3"></div>
+              <div class="strength-seg" id="s4"></div>
+              <div class="strength-seg" id="s5"></div>
+            </div>
+          </div>
+          <div id="recaptcha-container"></div>
+          <div class="fg" style="display:none !important;"><label>Security Field</label><input type="text"
+              name="b_address" tabindex="-1" autocomplete="off"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-back" id="back2"><i class="fas fa-arrow-left"></i> Back</button>
+            <button type="submit" class="submit-btn" id="sSubmit"><i class="fas fa-user-plus"></i> Create
+              Account</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="success-screen" class="hidden">
+        <div style="text-align:center; padding: 2rem 0;">
+          <div style="font-size: 3.5rem; color: var(--green); margin-bottom: 1rem;"><i
+              class="fas fa-envelope-circle-check"></i></div>
+          <h2 style="font-family:var(--f-display); margin-bottom:0.5rem;">Verify Your Email</h2>
+          <p style="color:var(--muted); line-height:1.6; margin-bottom:1.5rem;">
+            We've sent a verification link to <strong id="sent-email"></strong>.<br>
+            Please check your inbox (and spam) and click the link to verify your account.
+          </p>
+          <button id="check-verify-btn" class="submit-btn" style="width:100%; border:none; cursor:pointer;">I've
+            Verified, Log In</button>
+          <div class="resend-row">
+            Didn't get the email? <button type="button" class="resend-btn" id="resend-btn">Resend Link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-switch">Already have an account? <a href="login.html">Sign In</a></div>
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="https://www.google.com/recaptcha/api.js?render=explicit"></script>
+  <script src="js/signup.js"></script>
 </body>
+
 </html>

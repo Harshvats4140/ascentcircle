@@ -3,60 +3,144 @@
     ═══════════════════════════════════════════ */
 // firebase.initializeApp(...) removed
 // const auth and const db removed, defined in js/firebase-config.js
-const OWNERS = ["fY8BjXzhc9PEauNmGidzhOO9oGA2", "6z6xAMU032bdNHhiqsavrsB2ByA2"]; // Ascent Circle & Harsh Vats
-const isPlatformOwner = () => auth.currentUser && OWNERS.includes(auth.currentUser.uid);
+const OWNERS = ["d2e5aff9-cbbc-40a2-8a6f-8c87f80766dc", "35ab5b76-da1b-4087-b881-74f566f93863"]; // Ascent Circle & Harsh Vats
+const isPlatformOwner = () => _role === 'admin' || (auth.currentUser && OWNERS.includes(auth.currentUser.uid));
 let _role = '', _name = '';
 
 window.revokeAccess = async (uid, name) => {
-  if (!isPlatformOwner()) { toast('Permission denied', 'err'); return; }
+  if (_role !== 'admin' && !isPlatformOwner()) { toast('Permission denied', 'err'); return; }
   if (OWNERS.includes(uid)) { toast('Cannot revoke an Owner', 'err'); return; }
-  if (!confirm(`Revoke administrative access for ${name}?`)) return;
+  if (!await customConfirm(`Revoke administrative access for ${name}?`)) return;
   try {
     await db.collection('users').doc(uid).update({ role: 'user', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    const localU = allUsers.find(x => x.id === uid);
+    if (localU) localU.role = 'user';
     toast(`Access revoked for ${name}`, 'ok');
     await audit('Revoke Access', `Demoted ${name} (${uid}) to user role`);
+    renderUsers();
+    updateSecurityAlert();
   } catch (err) { toast(err.message, 'err'); }
 };
 
-window.verifyUserEmail = async (uid, name) => {
-  if (_role !== 'admin' && !isPlatformOwner()) { toast('Permission denied', 'err'); return; }
-  if (!confirm(`Manually verify email for ${name}?`)) return;
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-revoke-user]');
+  if (button) window.revokeAccess(button.dataset.revokeUser, button.dataset.name);
+});
+
+async function resendVerification(user, button) {
+  if (!isPlatformOwner() || !user.email || user.emailVerified) return;
+  if (!await customConfirm('Send a new verification email to ' + user.email + '?')) return;
+  button.disabled = true;
   try {
-    await db.collection('users').doc(uid).update({ emailVerified: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    toast(`Email verified for ${name}`, 'ok');
-    await audit('Verify Email', `Manually verified email for ${name} (${uid})`);
-    
-    // Update local state and refresh modal if open
-    const u = allUsers.find(x => x.id === uid);
-    if (u) {
-      u.emailVerified = true;
-      // Re-trigger view button to refresh modal content
-      const viewBtn = document.querySelector(`.view-user-btn[data-id="${uid}"]`);
-      if (viewBtn) viewBtn.click();
-    }
-  } catch (err) { toast(err.message, 'err'); }
-};
+    const { error } = await supabaseClient.auth.resend({ type: 'signup', email: user.email });
+    if (error) throw error;
+    toast('Verification email requested', 'ok');
+    await audit('Request verification email', user.id);
+  } catch {
+    toast('Could not request verification. Please try again later.', 'err');
+  } finally { button.disabled = false; }
+}
 
 /* ═══════════════════════════════════════════
    HELPERS
 ═══════════════════════════════════════════ */
 const $ = id => document.getElementById(id);
 function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function parseDate(d) {
+  if (!d) return null;
+  if (d && typeof d === 'object') {
+    if (typeof d.toDate === 'function') return d.toDate().getTime();
+    if (d.seconds) return d.seconds * 1000;
+  }
+  if (typeof d === 'number') return d;
+  const t = new Date(d).getTime();
+  return isNaN(t) ? null : t;
+}
+function syncResponsiveTableLabels(table) {
+  if (!table) return;
+  const labels = Array.from(table.querySelectorAll(':scope > thead th'), th => th.textContent.trim());
+  table.querySelectorAll(':scope > tbody > tr').forEach(row => {
+    Array.from(row.cells).forEach((cell, index) => {
+      if (cell.hasAttribute('colspan')) {
+        cell.removeAttribute('data-label');
+        return;
+      }
+      const label = labels[index] || '';
+      if (cell.dataset.label !== label) cell.dataset.label = label;
+    });
+  });
+}
+function setupResponsiveTableLabels() {
+  const root = document.querySelector('.page-content') || document.body;
+  root.querySelectorAll('.pane .table-wrap > table').forEach(syncResponsiveTableLabels);
+  const observer = new MutationObserver(records => {
+    const changedTables = new Set();
+    records.forEach(record => {
+      const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+      const tbody = target?.closest('tbody');
+      const table = tbody?.closest('.table-wrap > table');
+      if (table) changedTables.add(table);
+    });
+    changedTables.forEach(syncResponsiveTableLabels);
+  });
+  observer.observe(root, { childList: true, subtree: true });
+}
+setupResponsiveTableLabels();
+function fmtForInput(d) {
+  const ms = parseDate(d);
+  if (!ms) return '';
+  const date = new Date(ms);
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+function triggerUIUpdate() {
+  if (typeof loadStats === 'function') loadStats();
+  if (typeof updateSecurityAlert === 'function') updateSecurityAlert();
+}
 function toast(msg, type = 'info') {
   const t = $('toast'), icons = { ok: 'check-circle', err: 'times-circle', info: 'info-circle' };
   t.querySelector('i').className = `fas fa-${icons[type] || 'info-circle'}`;
   $('toast-text').textContent = msg; t.className = `show ${type}`;
   clearTimeout(t._t); t._t = setTimeout(() => t.className = '', 3800);
+  if (type === 'ok') {
+    triggerUIUpdate();
+  }
 }
 async function audit(action, details) {
   const u = auth.currentUser; if (!u) return;
   try { await db.collection('auditLogs').add({ userId: u.uid, userName: _name || u.email, userRole: _role, actionType: action, details: details || '', timestamp: firebase.firestore.FieldValue.serverTimestamp() }); } catch (e) { }
 }
 
-function customConfirm(msg) {
+function customConfirm(msg, title = 'Confirm Action') {
   return new Promise(resolve => {
-    if (confirm(msg)) resolve(true);
-    else resolve(false);
+    const modal = $('confirmModal');
+    const okBtn = $('confirmOk');
+    const cancelBtn = $('confirmCancel');
+    const msgEl = $('confirmMsg');
+    const titleEl = $('confirmTitle');
+    
+    if (!modal || !okBtn || !cancelBtn) {
+      resolve(confirm(msg));
+      return;
+    }
+    
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = msg;
+    
+    modal.classList.add('open');
+    
+    function cleanup(result) {
+      modal.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      resolve(result);
+    }
+    
+    function onOk() { cleanup(true); }
+    function onCancel() { cleanup(false); }
+    
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
   });
 }
 
@@ -120,13 +204,24 @@ $('themeToggle').addEventListener('click', () => applyTheme(document.documentEle
    SIDEBAR
 ═══════════════════════════════════════════ */
 const sidebar = $('sidebar'), sOverlay = $('sidebarOverlay');
-$('menuToggle').addEventListener('click', () => { sidebar.classList.toggle('open'); sOverlay.classList.toggle('open'); });
-sOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sOverlay.classList.remove('open'); });
+function setMenuOpen(open) {
+  sidebar.classList.toggle('open', open);
+  sOverlay.classList.toggle('open', open);
+  $('menuToggle').setAttribute('aria-expanded', String(open));
+}
+$('menuToggle').addEventListener('click', () => setMenuOpen(!sidebar.classList.contains('open')));
+sOverlay.addEventListener('click', () => setMenuOpen(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+    setMenuOpen(false);
+    $('menuToggle').focus();
+  }
+});
 
 /* ═══════════════════════════════════════════
    NAV PANES
 ═══════════════════════════════════════════ */
-const PANE_NAMES = { overview: 'Dashboard', users: 'Users', queries: 'User Queries', qa: 'Q&A Board', forum: 'Forum Moderation', contact: 'Contact Inbox', announcements: 'Announcements', 'resources-pending': 'Pending Resources', 'resources-approved': 'Approved Resources', events: 'Events', walloffame: 'Wall of Fame', faq: 'FAQs', contributions: 'Contributions', projects: 'Projects', audit: 'Audit Log', notifications: 'Send Notification' };
+const PANE_NAMES = { overview: 'Dashboard', analytics: 'Growth Analytics', users: 'Users', queries: 'User Queries', qa: 'Q&A Board', forum: 'Forum Moderation', contact: 'Contact Inbox', announcements: 'Announcements', 'resources-pending': 'Pending Resources', 'resources-approved': 'Approved Resources', events: 'Events', walloffame: 'Wall of Fame', 'team-gallery': 'Team Gallery', faq: 'FAQs', contributions: 'Contributions', projects: 'Projects', audit: 'Audit Log', notifications: 'Send Notification' };
 document.querySelectorAll('.nav-item[data-pane]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -134,6 +229,7 @@ document.querySelectorAll('.nav-item[data-pane]').forEach(btn => {
     btn.classList.add('active');
     const p = $('pane-' + btn.dataset.pane); if (p) p.classList.add('active');
     const tt = $('topbarTitle'); if (tt) tt.textContent = PANE_NAMES[btn.dataset.pane] || btn.dataset.pane;
+    if (btn.dataset.pane === 'team-gallery') loadAdminTeamGallery();
 
     // Hide event detail modal when switching away from events
     const evDetail = $('eventDetailModal');
@@ -141,7 +237,7 @@ document.querySelectorAll('.nav-item[data-pane]').forEach(btn => {
       evDetail.classList.remove('open');
     }
 
-    if (window.innerWidth <= 900) { sidebar.classList.remove('open'); sOverlay.classList.remove('open'); }
+    setMenuOpen(false);
   });
 });
 
@@ -287,7 +383,7 @@ auth.onAuthStateChanged(async user => {
 /* ═══════════════════════════════════════════
    LOAD ALL
 ═══════════════════════════════════════════ */
-function loadAll() { loadStats(); loadUsers(); loadQueries(); loadQA(); loadForum(); loadContact(); loadAnnouncements(); loadPendingResources(); loadApprovedResources(); loadEvents(); loadPendingEvents(); loadWof(); loadFaqs(); loadContributions(); loadProjects(); loadAudit(); updateSecurityAlert(); loadAnalytics(); }
+function loadAll() { loadStats(); loadUsers(); loadQueries(); loadQA(); loadForum(); loadContact(); loadAnnouncements(); loadPendingResources(); loadApprovedResources(); loadEvents(); loadPendingEvents(); loadPendingWof(); loadWof(); loadFaqs(); loadContributions(); loadProjects(); loadAudit(); updateSecurityAlert(); loadAnalytics(); }
 
 /* ANALYTICS */
 let growthChart, peakTimeChart;
@@ -360,7 +456,7 @@ async function loadAnalytics() {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(255,255,255,0.05)' } },
           x: { grid: { display: false } }
         }
       }
@@ -402,7 +498,7 @@ async function loadAnalytics() {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(255,255,255,0.05)' } },
           x: { grid: { display: false } }
         }
       }
@@ -434,13 +530,12 @@ async function updateSecurityAlert() {
     adminSnap.docs.forEach(doc => {
       const u = doc.data();
       const isOwner = OWNERS.includes(doc.id);
-      const uName = (u.name || 'Unknown').replace(/'/g, "\\'");
       html += `<li style="padding:8px 12px; border-bottom:1px solid var(--bg3); display:flex; justify-content:space-between; align-items:center; ${isOwner ? 'background:rgba(var(--blue-rgb),0.1)' : ''}">
             <div>
               <div style="font-weight:600">${esc(u.name || 'Unknown')} ${isOwner ? '<span class="badge badge-blue" style="font-size:0.6rem">Owner</span>' : ''}</div>
               <div style="font-size:0.7rem; color:var(--muted)">${esc(u.email || 'No email')} | Role: ${esc(u.role)}</div>
             </div>
-            ${!isOwner ? `<button class="btn btn-danger btn-sm" onclick="window.revokeAccess('${doc.id}', '${uName}')"><i class="fas fa-user-slash"></i></button>` : ''}
+            ${!isOwner ? `<button class="btn btn-danger btn-sm" aria-label="Revoke access" data-revoke-user="${esc(doc.id)}" data-name="${esc(u.name)}"><i class="fas fa-user-slash"></i></button>` : ''}
           </li>`;
     });
     html += `</ul></div>`;
@@ -457,9 +552,14 @@ async function updateSecurityAlert() {
       html += `<ul style="font-size:0.85rem; color:var(--text); list-style:none; padding:0;">`;
       recentSnap.docs.slice(0, 10).forEach(doc => {
         const u = doc.data();
+        let dateStr = 'N/A';
+        if (u.createdAt) {
+          const t = parseDate(u.createdAt);
+          if (t) dateStr = new Date(t).toLocaleTimeString();
+        }
         html += `<li style="padding:4px 0; border-bottom:1px solid var(--bg2); display:flex; justify-content:space-between;">
               <span>${esc(u.name || 'Anonymous')} (${esc(u.email || 'No Email')})</span>
-              <span style="color:var(--muted)">${u.createdAt ? u.createdAt.toDate().toLocaleTimeString() : 'N/A'}</span>
+              <span style="color:var(--muted)">${dateStr}</span>
             </li>`;
       });
       if (count > 10) html += `<li style="padding:4px 0; text-align:center; color:var(--muted);">+ ${count - 10} more...</li>`;
@@ -469,21 +569,10 @@ async function updateSecurityAlert() {
     }
 
     el.innerHTML = html;
-  } catch (e) { console.error(e); el.innerHTML = `< div style = "color:var(--muted)" > Unable to load security stats.</div > `; }
+  } catch (e) { console.error(e); el.innerHTML = `<div style="color:var(--muted)">Unable to load security stats.</div>`; }
 }
 
-// Explicitly define revokeAccess on window
-window.revokeAccess = async (uid, name) => {
-  if (!confirm(`CRITICAL: Remove admin / team privileges for ${name} ? `)) return;
-  try {
-    await db.collection('users').doc(uid).update({ role: 'user' });
-    toast(`Privileges revoked for ${name}`, 'ok');
-    await updateSecurityAlert();
-  } catch (e) {
-    console.error(e);
-    toast('Error revoking role. Make sure you are an Admin.', 'err');
-  }
-};
+// Note: window.revokeAccess is defined at the top of this file.
 
 /* STATS */
 async function loadStats() {
@@ -499,56 +588,87 @@ async function loadStats() {
 
 /* USERS */
 let allUsers = [];
+let usersLimit = 50;
+let prevUserSearch = '';
+
+window.loadMoreUsers = () => {
+  usersLimit += 50;
+  renderUsers();
+};
+
 function loadUsers() { db.collection('users').onSnapshot(snap => { allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); }); }
+
 function renderUsers() {
   const tbody = $('usersTbody'); if (!tbody) return;
   const q = (($('userSearch') || {}).value || '').toLowerCase(), sort = (($('userSort') || {}).value) || 'name';
-  let f = allUsers.filter(u => [u.name, u.email, u.phone, u.course, u.college].some(v => (v || '').toLowerCase().includes(q)));
+  const showIncomplete = ($('showIncompleteUsers') || {}).checked;
+  if (q !== prevUserSearch) {
+    usersLimit = 50;
+    prevUserSearch = q;
+  }
+  let f = allUsers.filter(u => [u.id, u.name, u.email, u.phone, u.course, u.college, u.year, u.role]
+    .some(v => (v || '').toString().toLowerCase().includes(q)));
+  if (showIncomplete) {
+    f = f.filter(u => !(u.email && u.phone && u.name && u.role));
+  }
   f.sort((a, b) => {
     if (sort === 'createdAt') {
-      const da = a.createdAt ? a.createdAt.toMillis() : 0;
-      const db = b.createdAt ? b.createdAt.toMillis() : 0;
+      const da = a.createdAt ? parseDate(a.createdAt) : 0;
+      const db = b.createdAt ? parseDate(b.createdAt) : 0;
       return db - da; // Newest first
     }
     return (a[sort] || '').toString().localeCompare((b[sort] || '').toString());
   });
-  const st = $('userStats'); if (st) st.textContent = `Total:${f.length} | Admin:${f.filter(u => u.role === 'admin').length} | Team:${f.filter(u => u.role === 'team').length} | User:${f.filter(u => u.role === 'user').length} `;
-  if (!f.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No users found</td></tr>'; return; }
-  tbody.innerHTML = f.map(u => {
-    const joined = u.createdAt ? u.createdAt.toDate().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '—';
-    
-    // Provider Icon Logic
-    let providerIcon = '<i class="fas fa-envelope" title="Email/Password"></i>';
-    if (u.providerId === 'google.com' || (u.email && u.email.includes('gmail.com') && !u.providerId)) {
-        providerIcon = '<i class="fab fa-google" style="color:#4285F4" title="Google"></i>';
-    } else if (u.phone && u.phone.includes('@phoneuser')) {
-        providerIcon = '<i class="fas fa-phone" title="Phone"></i>';
-    }
+  
+  const incompleteCount = allUsers.filter(u => !(u.email && u.phone && u.name && u.role)).length;
+  const st = $('userStats'); if (st) st.textContent = `Total:${f.length} | Incomplete:${incompleteCount} | Admin:${f.filter(u => u.role === 'admin').length} | Team:${f.filter(u => u.role === 'team').length} | User:${f.filter(u => u.role === 'user').length}`;
+  
+  if (!f.length) {
+    if (typeof tbody._acVirtualCleanup === 'function') tbody._acVirtualCleanup();
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No users found</td></tr>';
+    return;
+  }
 
-    const verifiedStatus = u.emailVerified ? 
-        '<i class="fas fa-check-circle" style="color:var(--green)" title="Verified"></i>' : 
-        '<i class="fas fa-times-circle" style="color:var(--red)" title="Unverified"></i>';
+  const renderUserRow = u => {
+    const verifiedStatus = u.emailVerified
+      ? '<i class="fas fa-check-circle" style="color:var(--green)" title="Verified"></i>'
+      : '<i class="fas fa-times-circle" style="color:var(--red)" title="Unverified"></i>';
 
     return `<tr>
-    <td style="text-align:center;">${providerIcon}</td>
-    <td><input class="table-input eu-name" value="${esc(u.name || '')}"></td>
-    <td style="font-size:0.75rem; color:var(--muted)">${esc(u.email || '—')} ${verifiedStatus}</td>
-    <td style="font-size:0.72rem; color:var(--muted); opacity:0.8;">${joined}</td>
-    <td><input class="table-input eu-phone" value="${esc(u.phone || '')}"></td>
-    <td><input class="table-input eu-course" value="${esc(u.course || '')}"></td>
-    <td><input class="table-input eu-college" value="${esc(u.college || '')}"></td>
-    <td><input class="table-input eu-year" value="${esc(u.year || '')}" style="width:50px;"></td>
-    <td><select class="table-input eu-role" ${!isPlatformOwner() ? 'disabled title="Only Owners can change roles"' : ''}><option value="user" ${u.role === 'user' ? 'selected' : ''}>User</option><option value="team" ${u.role === 'team' ? 'selected' : ''}>Team</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option></select></td>
-    <td style="white-space:nowrap; display:flex; gap:0.6rem; justify-content:center; align-items:center;">
-      <button class="action-btn view view-user-btn" data-uid="${u.id}" title="View Full Profile"><i class="fas fa-eye"></i></button>
-      <button class="action-btn save save-user-btn" data-uid="${u.id}" title="Save Changes"><i class="fas fa-save"></i></button>
-      ${!OWNERS.includes(u.id) ? `<button class="action-btn delete del-user-btn" data-uid="${u.id}" title="Delete User"><i class="fas fa-trash-alt"></i></button>` : ''}
+    <td><input class="table-input eu-name" aria-label="Name" value="${esc(u.name || '')}"></td>
+    <td class="user-email-cell"><span class="user-email-text">${esc(u.email || '—')}</span>${verifiedStatus}</td>
+    <td><input class="table-input eu-phone" aria-label="Phone" type="tel" value="${esc(u.phone || '')}"></td>
+    <td style="white-space:nowrap; text-align:center;">
+      <div style="display:inline-flex; gap:0.5rem; justify-content:center; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="action-btn save save-user-btn" data-uid="${u.id}" title="Save Changes"><i class="fas fa-save"></i> Save</button>
+        <button type="button" class="action-btn view view-user-btn" data-uid="${u.id}" title="View Full Profile"><i class="fas fa-eye"></i> View</button>
+        ${!OWNERS.includes(u.id) ? `<button type="button" class="action-btn delete del-user-btn" data-uid="${u.id}" title="Delete User"><i class="fas fa-trash-alt"></i> Delete</button>` : ''}
+      </div>
     </td></tr>`;
-  }).join('');
+  };
+
+  if (window.acUI?.mountVirtualList) {
+    window.acUI.mountVirtualList(tbody, {
+      items: f,
+      mode: 'table',
+      colSpan: 4,
+      itemHeight: 62,
+      overscan: 8,
+      threshold: 30,
+      renderItem: renderUserRow
+    });
+  } else {
+    tbody.innerHTML = f.slice(0, usersLimit).map(renderUserRow).join('');
+  }
 }
-const us = $('userSearch'), ust = $('userSort');
-if (us) us.addEventListener('input', renderUsers);
+const us = $('userSearch'), ust = $('userSort'), incUsers = $('showIncompleteUsers');
+let userSearchTimer;
+if (us) us.addEventListener('input', () => {
+  clearTimeout(userSearchTimer);
+  userSearchTimer = setTimeout(renderUsers, 250);
+});
 if (ust) ust.addEventListener('change', renderUsers);
+if (incUsers) incUsers.addEventListener('change', renderUsers);
 
 /* QUERIES */
 function loadQueries() {
@@ -558,12 +678,14 @@ function loadQueries() {
     tbody.innerHTML = snap.docs.map(doc => {
       const q = doc.data(); return `<tr>
       <td>${esc(q.name || '')}</td><td>${esc(q.phone || '')}</td><td>${esc(q.course || '')}</td>
-      <td style="max-width:190px;">${esc(q.query || q.question || '')}</td>
-      <td><input class="table-input qans" value="${esc(q.answer || '')}" placeholder="Type answer…"></td>
-      <td style="white-space:nowrap; display:flex; gap:0.6rem; align-items:center;">
-        <button class="action-btn save save-query-btn" data-id="${doc.id}" title="Save Answer"><i class="fas fa-save"></i></button>
-        <button class="action-btn view approve-faq-btn" data-id="${doc.id}" title="Approve as FAQ"><i class="fas fa-check"></i> FAQ</button>
-        <button class="action-btn delete del-query-btn" data-id="${doc.id}" title="Delete Query"><i class="fas fa-trash"></i></button>
+      <td>${esc(q.query || q.question || '')}</td>
+      <td><textarea class="table-input qans" rows="3" placeholder="Write an answer…">${esc(q.answer || '')}</textarea></td>
+      <td>
+        <div class="table-actions">
+          <button class="action-btn save save-query-btn" data-id="${doc.id}" title="Save Answer"><i class="fas fa-save"></i> Save</button>
+          <button class="action-btn view approve-faq-btn" data-id="${doc.id}" title="Approve as FAQ"><i class="fas fa-check"></i> FAQ</button>
+          <button class="action-btn delete del-query-btn" data-id="${doc.id}" title="Delete Query"><i class="fas fa-trash"></i> Delete</button>
+        </div>
       </td></tr>`;
     }).join('');
   });
@@ -576,13 +698,15 @@ function loadQA() {
     if (snap.empty) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No Q&A entries.</td></tr>'; return; }
     tbody.innerHTML = snap.docs.map(doc => {
       const q = doc.data(); return `<tr>
-      <td style="max-width:190px;">${esc(q.question || '')}</td>
+      <td>${esc(q.question || '')}</td>
       <td>${esc(q.user || '')}</td>
       <td><span class="badge badge-blue">${q.replyCount || 0}</span></td>
-      <td><input class="table-input qaans" value="${esc(q.answer || '')}" placeholder="Admin answer…"></td>
-      <td style="white-space:nowrap; display:flex; gap:0.6rem; align-items:center;">
-        <button class="action-btn save save-qa-btn" data-id="${doc.id}" title="Save Answer"><i class="fas fa-save"></i></button>
-        <button class="action-btn delete del-qa-btn" data-id="${doc.id}" title="Delete Entry"><i class="fas fa-trash"></i></button>
+      <td><textarea class="table-input qaans" rows="3" placeholder="Write an answer…">${esc(q.answer || '')}</textarea></td>
+      <td style="white-space:nowrap; text-align:center;">
+        <div class="table-actions">
+        <button class="action-btn save save-qa-btn" data-id="${doc.id}" title="Save Answer"><i class="fas fa-save"></i> Save</button>
+        <button class="action-btn delete del-qa-btn" data-id="${doc.id}" title="Delete Entry"><i class="fas fa-trash"></i> Delete</button>
+        </div>
       </td></tr>`;
     }).join('');
   });
@@ -601,9 +725,11 @@ function loadForum() {
         <td><strong>${esc(p.title || '')}</strong><br><small style="color:var(--muted)">${esc((p.content || '').slice(0, 80))}…</small></td>
         <td><span class="badge ${p.moderationScore > 0.8 ? 'badge-red' : 'badge-green'}">${score}</span></td>
         <td><span class="badge ${p.flagged ? 'badge-red' : 'badge-green'}">${p.flagged ? 'Flagged' : 'OK'}</span></td>
-        <td style="white-space:nowrap; display:flex; gap:0.6rem; align-items:center;">
-          ${p.flagged ? `<button class="action-btn save forum-approve" data-id="${id}" title="Approve Post"><i class="fas fa-check"></i></button>` : `<button class="action-btn view forum-flag" data-id="${id}" title="Flag Post"><i class="fas fa-flag"></i></button>`}
-          <button class="action-btn delete forum-del" data-id="${id}" title="Delete Post"><i class="fas fa-trash"></i></button>
+        <td style="white-space:nowrap; text-align:center;">
+          <div class="table-actions">
+          ${p.flagged ? `<button class="action-btn save forum-approve" data-id="${id}" title="Approve Post"><i class="fas fa-check"></i> Approve</button>` : `<button class="action-btn view forum-flag" data-id="${id}" title="Flag Post"><i class="fas fa-flag"></i> Flag</button>`}
+          <button class="action-btn delete forum-del" data-id="${id}" title="Delete Post"><i class="fas fa-trash"></i> Delete</button>
+          </div>
         </td></tr>`;
     }).join('');
   });
@@ -621,11 +747,13 @@ function loadContact() {
       <td>${esc(m.name || m.pocName || '—')}</td>
       <td>${esc(m.email || '—')}</td>
       <td>${esc(m.phone || '—')}</td>
-      <td style="max-width:170px;">${esc((m.message || m.details || '').slice(0, 80))}</td>
+      <td style="max-width:300px; white-space:normal; word-break:break-word;">${esc(m.message || m.details || '')}</td>
       <td><input class="table-input ireply" value="${esc(m.reply || '')}" placeholder="Reply…"></td>
-      <td style="white-space:nowrap; display:flex; gap:0.6rem; align-items:center;">
-        <button class="action-btn save save-inq-btn" data-id="${doc.id}" title="Save Reply"><i class="fas fa-save"></i></button>
-        <button class="action-btn delete del-inq-btn" data-id="${doc.id}" title="Delete Inquiry"><i class="fas fa-trash"></i></button>
+      <td style="white-space:nowrap; text-align:center;">
+        <div style="display:inline-flex; gap:0.5rem; justify-content:center; align-items:center;">
+          <button class="action-btn save save-inq-btn" data-id="${doc.id}" title="Save Reply"><i class="fas fa-save"></i> Save</button>
+          <button class="action-btn delete del-inq-btn" data-id="${doc.id}" title="Delete Inquiry"><i class="fas fa-trash"></i> Delete</button>
+        </div>
       </td></tr>`;
     }).join('');
   });
@@ -636,47 +764,54 @@ setupBulkDelete('selectAllInquiries', 'contactTbody', 'deleteSelectedInquiries',
 /* ═══════════════════════════════════════════
    ANNOUNCEMENTS
 ═══════════════════════════════════════════ */
+function renderAnnGrid(snap) {
+  const grid = $('annGrid'); if (!grid) return;
+  if (snap.empty) { grid.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem 0;">No announcements yet.</p>'; return; }
+  window._annDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const typeCls = { info: 'ann-type-info', event: 'ann-type-event', urgent: 'ann-type-urgent' };
+  const typeLbl = { info: 'ℹ️ Info', event: '📅 Event', urgent: '🚨 Urgent' };
+  const audMap = { all: 'All', '1st': '1st Year', '2nd': '2nd Year', '3rd': '3rd Year', '4th': '4th Year', members: 'Members' };
+  const audCls = { all: 'aud-all', '1st': 'aud-1st', '2nd': 'aud-2nd', '3rd': 'aud-3rd', '4th': 'aud-4th', members: 'aud-all' };
+  grid.innerHTML = snap.docs.map(doc => {
+    const a = doc.data(), id = doc.id;
+    const imgSrc = getAnnImage({ ...a, id });
+    const imgHTML = imgSrc ? `<img class="ann-card-img" src="${esc(imgSrc)}" alt="Banner" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=ann-card-img-placeholder><i class=fas fa-bullhorn style=color:rgba(255,255,255,.5)></i></div>'">` : `<div class="ann-card-img-placeholder"><i class="fas fa-bullhorn" style="color:rgba(255,255,255,.5);"></i></div>`;
+    const aud = a.audience || 'all';
+    return `<div class="ann-card${a.pinned ? ' border-gold' : ''}">
+      ${imgHTML}
+      <div class="ann-card-body">
+        <div style="display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.55rem;">
+          <div class="ann-type-badge ${typeCls[a.type] || 'ann-type-info'}">${typeLbl[a.type] || 'Info'}</div>
+          <span class="audience-badge ${audCls[aud] || 'aud-all'}">${audMap[aud] || aud}</span>
+          ${a.pinned ? '<span class="badge badge-gold" style="font-size:.63rem;">📌 Pinned</span>' : ''}
+          ${a.priority > 0 ? `<span class="badge badge-blue" style="font-size:.63rem;">P${a.priority}</span>` : ''}
+        </div>
+        <div class="ann-title">${esc(a.title || '')}</div>
+        <div class="ann-msg">${esc(a.message || '')}</div>
+        ${a.btnText ? `<div style="margin-bottom:.6rem;"><a href="${esc(acWebUrl(a.btnLink, true) || '#')}" target="_blank" class="btn btn-primary btn-sm">${esc(a.btnText)}</a></div>` : ''}
+        <div class="ann-meta">
+          <span style="font-weight:700;${a.active ? 'color:var(--green)' : 'color:var(--muted)'}">${a.active ? '● Active' : '○ Inactive'}</span>
+          <span>${a.expiry ? `Exp: ${a.expiry}` : 'No expiry'}</span>
+          <div class="read-stats"><i class="fas fa-eye"></i>${a.readCount || 0} views</div>
+        </div>
+      </div>
+      <div class="ann-actions">
+        <button class="btn btn-ghost btn-sm edit-ann-btn" data-id="${id}"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-ghost btn-sm dup-ann-btn" data-id="${id}" title="Duplicate"><i class="fas fa-copy"></i></button>
+        <button class="btn btn-ghost btn-sm toggle-ann-btn" data-id="${id}" data-active="${!!a.active}">${a.active ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>'}</button>
+        <button class="btn btn-danger btn-sm del-ann-btn" data-id="${id}"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
 function loadAnnouncements() {
-  db.collection('announcements').orderBy('priority', 'desc').onSnapshot(snap => {
-    const grid = $('annGrid'); if (!grid) return;
-    if (snap.empty) { grid.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem 0;">No announcements yet.</p>'; return; }
-    window._annDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    const typeCls = { info: 'ann-type-info', event: 'ann-type-event', urgent: 'ann-type-urgent' };
-    const typeLbl = { info: 'ℹ️ Info', event: '📅 Event', urgent: '🚨 Urgent' };
-    const audMap = { all: 'All', '1st': '1st Year', '2nd': '2nd Year', '3rd': '3rd Year', '4th': '4th Year', members: 'Members' };
-    const audCls = { all: 'aud-all', '1st': 'aud-1st', '2nd': 'aud-2nd', '3rd': 'aud-3rd', '4th': 'aud-4th', members: 'aud-all' };
-    grid.innerHTML = snap.docs.map(doc => {
-      const a = doc.data(), id = doc.id;
-      const imgSrc = getAnnImage({ ...a, id });
-      const imgHTML = imgSrc ? `<img class="ann-card-img" src="${esc(imgSrc)}" alt="Banner" onerror="this.outerHTML='<div class=ann-card-img-placeholder><i class=fas fa-bullhorn style=color:rgba(255,255,255,.5)></i></div>'">` : `<div class="ann-card-img-placeholder"><i class="fas fa-bullhorn" style="color:rgba(255,255,255,.5);"></i></div>`;
-      const aud = a.audience || 'all';
-      return `<div class="ann-card${a.pinned ? ' border-gold' : ''}">
-        ${imgHTML}
-        <div class="ann-card-body">
-          <div style="display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.55rem;">
-            <div class="ann-type-badge ${typeCls[a.type] || 'ann-type-info'}">${typeLbl[a.type] || 'Info'}</div>
-            <span class="audience-badge ${audCls[aud] || 'aud-all'}">${audMap[aud] || aud}</span>
-            ${a.pinned ? '<span class="badge badge-gold" style="font-size:.63rem;">📌 Pinned</span>' : ''}
-            ${a.priority > 0 ? `<span class="badge badge-blue" style="font-size:.63rem;">P${a.priority}</span>` : ''}
-          </div>
-          <div class="ann-title">${esc(a.title || '')}</div>
-          <div class="ann-msg">${esc(a.message || '')}</div>
-          ${a.btnText ? `<div style="margin-bottom:.6rem;"><a href="${esc(a.btnLink || '#')}" target="_blank" class="btn btn-primary btn-sm">${esc(a.btnText)}</a></div>` : ''}
-          <div class="ann-meta">
-            <span style="font-weight:700;${a.active ? 'color:var(--green)' : 'color:var(--muted)'}">${a.active ? '● Active' : '○ Inactive'}</span>
-            <span>${a.expiry ? `Exp: ${a.expiry}` : 'No expiry'}</span>
-            <div class="read-stats"><i class="fas fa-eye"></i>${a.readCount || 0} views</div>
-          </div>
-        </div>
-        <div class="ann-actions">
-          <button class="btn btn-ghost btn-sm edit-ann-btn" data-id="${id}"><i class="fas fa-edit"></i></button>
-          <button class="btn btn-ghost btn-sm dup-ann-btn" data-id="${id}" title="Duplicate"><i class="fas fa-copy"></i></button>
-          <button class="btn btn-ghost btn-sm toggle-ann-btn" data-id="${id}" data-active="${!!a.active}">${a.active ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>'}</button>
-          <button class="btn btn-danger btn-sm del-ann-btn" data-id="${id}"><i class="fas fa-trash"></i></button>
-        </div>
-      </div>`;
-    }).join('');
-  }, err => { db.collection('announcements').onSnapshot(snap => {/* fallback without orderBy */ }); });
+  db.collection('announcements').orderBy('priority', 'desc').onSnapshot(
+    snap => renderAnnGrid(snap),
+    err => {
+      db.collection('announcements').orderBy('createdAt', 'desc').onSnapshot(snap => renderAnnGrid(snap));
+    }
+  );
 }
 function clearAnnModal() {
   $('annDocId').value = ''; $('annModalTitle').innerHTML = '<i class="fas fa-bullhorn" style="margin-right:.5rem;opacity:.8;"></i> New Announcement';
@@ -734,7 +869,7 @@ function loadPendingResources() {
       const r = doc.data(); return `<div class="pending-item">
       <h4>${esc(r.title || 'Untitled')} <span class="badge badge-blue">${esc(r.type || '')}</span> <span class="badge badge-muted">Year ${esc(r.year || '?')}</span></h4>
       <div class="meta">By <strong>${esc(r.uploaderName || 'User')}</strong> · Subject: ${esc(r.subject || '—')} · ${r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString() : ''}</div>
-      <a href="${esc(r.link || '#')}" target="_blank" class="pending-link">${esc(r.link || '#')}</a>
+      <a href="${esc(acWebUrl(r.link) || '#')}" target="_blank" class="pending-link">${esc(r.link || '#')}</a>
       <div class="pending-actions">
         <button class="btn btn-success btn-sm approve-res-btn" data-id="${doc.id}"><i class="fas fa-check"></i> Approve</button>
         <button class="btn btn-danger btn-sm reject-res-btn" data-id="${doc.id}"><i class="fas fa-times"></i> Reject</button>
@@ -797,25 +932,95 @@ function loadPendingEvents() {
   });
 }
 
-/* APPROVED RESOURCES */
-function loadApprovedResources() {
-  db.collection('resources').where('status', '==', 'approved').orderBy('createdAt', 'desc').onSnapshot(snap => {
-    const tbody = $('approvedTbody'); if (!tbody) return;
-    if (snap.empty) { tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No approved resources.</td></tr>'; return; }
-    tbody.innerHTML = snap.docs.map(doc => {
-      const r = doc.data(); return `<tr>
-      <td><input class="table-input ar-title" value="${esc(r.title || '')}"></td>
-      <td>${esc(r.subject || '—')}</td>
-      <td><span class="badge badge-blue">Y${esc(r.year || '?')}</span></td>
-      <td><span class="badge badge-muted">${esc(r.type || '—')}</span></td>
-      <td>${esc(r.uploaderName || '—')}</td>
-      <td><input class="table-input ar-link" value="${esc(r.link || '')}"></td>
-      <td style="white-space:nowrap; display:flex; gap:0.6rem; align-items:center;">
-        <button class="action-btn save save-ar-btn" data-id="${doc.id}" title="Save Changes"><i class="fas fa-save"></i></button>
-        <button class="action-btn delete del-ar-btn" data-id="${doc.id}" title="Delete Resource"><i class="fas fa-trash"></i></button>
-      </td></tr>`;
+/* ═══════════════════════════════════════════
+   PENDING WALL OF FAME NOMINATIONS
+═══════════════════════════════════════════ */
+function loadPendingWof() {
+  db.collection('walloffame-proposals').orderBy('createdAt', 'desc').onSnapshot(snap => {
+    const el = $('pendingWofList'); if (!el) return;
+    const countEl = $('pendingWofCount'); if (countEl) countEl.textContent = snap.size;
+    if (snap.empty) { el.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem 0;">No pending Wall of Fame nominations.</p>'; return; }
+    el.innerHTML = snap.docs.map(doc => {
+      const p = doc.data(); const value = p.cgpa || p.prize || '';
+      return `<div class="pending-item">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem;"><h4 style="margin:0;">${esc(p.name || 'Untitled')}</h4><span class="badge badge-gold">${esc(p.category || 'General')}</span></div>
+        <div class="meta">Proposed by <strong>${esc(p.proposedBy || 'Member')}</strong>${value ? ` · ${esc(value)}` : ''}${p.year ? ` · ${esc(p.year)}` : ''}${p.course ? ` · ${esc(p.course)}` : ''}</div>
+        ${p.photo ? `<div class="pending-link" style="margin-top:.7rem;"><i class="fas fa-image" style="opacity:.6;"></i> ${esc(p.photo)}</div>` : ''}
+        ${p.description ? `<div class="meta" style="margin-top:.5rem;line-height:1.5;">${esc(p.description.slice(0, 180))}${p.description.length > 180 ? '...' : ''}</div>` : ''}
+        <div class="pending-actions" style="margin-top:1rem;"><button class="btn btn-gold btn-sm approve-wof-proposal-btn" data-id="${doc.id}"><i class="fas fa-check"></i> Approve & Publish</button><button class="btn btn-danger btn-sm reject-wof-proposal-btn" data-id="${doc.id}"><i class="fas fa-times"></i> Reject</button></div>
+      </div>`;
     }).join('');
   });
+}
+
+/* APPROVED RESOURCES */
+let allApprovedResources = [];
+
+function loadApprovedResources() {
+  db.collection('resources').where('status', '==', 'approved').orderBy('createdAt', 'desc').onSnapshot(snap => {
+    allApprovedResources = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    renderApprovedResources();
+  });
+}
+
+function renderApprovedResources() {
+  const tbody = $('approvedTbody'); if (!tbody) return;
+  const search = ($('approvedSearch') ? $('approvedSearch').value : '').toLowerCase().trim();
+  const fYear = $('approvedFilterYear') ? $('approvedFilterYear').value : 'all';
+  const fType = $('approvedFilterType') ? $('approvedFilterType').value : 'all';
+
+  let filtered = allApprovedResources.filter(r => {
+    const title = (r.title || '').toLowerCase();
+    const subject = (r.subject || '').toLowerCase();
+    const uploader = (r.uploaderName || '').toLowerCase();
+    const link = (r.link || '').toLowerCase();
+    const matchesSearch = !search || title.includes(search) || subject.includes(search) || uploader.includes(search) || link.includes(search);
+    const matchesYear = fYear === 'all' || String(r.year) === String(fYear);
+    const matchesType = fType === 'all' || (r.type || '') === fType;
+    return matchesSearch && matchesYear && matchesType;
+  });
+
+  const stats = $('approvedStats');
+  if (stats) stats.textContent = `Showing ${filtered.length} of ${allApprovedResources.length} resources`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No approved resources found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const featureButton = `<button class="action-btn save feature-ar-btn" data-id="${r.id}" title="${r.featured ? 'Remove from featured resources' : 'Feature this resource'}" aria-label="${r.featured ? 'Remove from featured resources' : 'Feature this resource'}" aria-pressed="${!!r.featured}"><i class="fas fa-star"></i> ${r.featured ? 'Featured' : 'Feature'}</button>`;
+    return `<tr data-id="${r.id}">
+      <td><input class="table-input ar-title" value="${esc(r.title || '')}" placeholder="Title"></td>
+      <td><input class="table-input ar-subject" value="${esc(r.subject || '')}" placeholder="Subject"></td>
+      <td>
+        <select class="table-input ar-year" style="padding:2px 4px; font-size:0.8rem; border-radius:6px;">
+          <option value="1" ${String(r.year) === '1' ? 'selected' : ''}>Year 1</option>
+          <option value="2" ${String(r.year) === '2' ? 'selected' : ''}>Year 2</option>
+          <option value="3" ${String(r.year) === '3' ? 'selected' : ''}>Year 3</option>
+          <option value="4" ${String(r.year) === '4' ? 'selected' : ''}>Year 4</option>
+        </select>
+      </td>
+      <td>
+        <select class="table-input ar-type" style="padding:2px 4px; font-size:0.8rem; border-radius:6px;">
+          <option value="Notes" ${r.type === 'Notes' ? 'selected' : ''}>Notes</option>
+          <option value="Past Paper" ${r.type === 'Past Paper' ? 'selected' : ''}>Past Paper</option>
+          <option value="Assignment" ${r.type === 'Assignment' ? 'selected' : ''}>Assignment</option>
+          <option value="Lab Manual" ${r.type === 'Lab Manual' ? 'selected' : ''}>Lab Manual</option>
+          <option value="Project Report" ${r.type === 'Project Report' ? 'selected' : ''}>Project Report</option>
+          <option value="Other" ${r.type === 'Other' ? 'selected' : ''}>Other</option>
+        </select>
+      </td>
+      <td>${esc(r.uploaderName || '—')}</td>
+      <td><input class="table-input ar-link" value="${esc(r.link || '')}" placeholder="Link"></td>
+      <td style="white-space:nowrap; text-align:center;">
+        <div class="table-actions">
+        ${featureButton}
+        <button class="action-btn save save-ar-btn" data-id="${r.id}" title="Save Changes"><i class="fas fa-save"></i> Save</button>
+        <button class="action-btn delete del-ar-btn" data-id="${r.id}" title="Delete Resource"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+      </td></tr>`;
+  }).join('');
 }
 
 /* ═══════════════════════════════════════════
@@ -834,13 +1039,62 @@ function buildDateText(mode, start, end, month, year, custom) {
   if (mode === 'custom') return custom || '—';
   return '—';
 }
-function evTs(ev) { if (ev.startDate) return new Date(ev.startDate).getTime(); if (ev.dateYear && ev.dateMonth) return new Date(`${ev.dateYear} -${String(ev.dateMonth).padStart(2, '0')}-01`).getTime(); if (ev.dateYear) return new Date(`${ev.dateYear}-01-01`).getTime(); return 0; }
-function evEndTs(ev) { if (ev.endDate) return new Date(ev.endDate).getTime(); if (ev.dateYear && ev.dateMonth) return new Date(`${ev.dateYear} -${String(ev.dateMonth).padStart(2, '0')} -28`).getTime(); if (ev.dateYear) return new Date(`${ev.dateYear} -12 - 31`).getTime(); return evTs(ev); }
+function evTs(ev) {
+  if (ev.startDate) return parseDate(ev.startDate);
+  if (ev.dateYear && ev.dateMonth) return new Date(`${ev.dateYear}-${String(ev.dateMonth).padStart(2, '0')}-01`).getTime();
+  if (ev.dateYear) return new Date(`${ev.dateYear}-01-01`).getTime();
+  const text = ev.dateText || ev.customDateText || ev.date || '';
+  if (text) {
+    const matchYear = text.match(/\b(20\d\d)\b/);
+    if (matchYear) {
+      const yr = parseInt(matchYear[1]);
+      const months = ['january','february','march','april','may','june','july','august','september','october','november','december',
+                      'jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      for (let i = 0; i < months.length; i++) {
+        if (text.toLowerCase().includes(months[i])) {
+          const m = (i % 12) + 1;
+          return new Date(`${yr}-${String(m).padStart(2, '0')}-01`).getTime();
+        }
+      }
+      return new Date(`${yr}-01-01`).getTime();
+    }
+  }
+  return 0;
+}
+function evEndTs(ev) {
+  if (ev.endDate) return parseDate(ev.endDate);
+  if (ev.dateYear && ev.dateMonth) return new Date(`${ev.dateYear}-${String(ev.dateMonth).padStart(2, '0')}-28`).getTime();
+  if (ev.dateYear) return new Date(`${ev.dateYear}-12-31`).getTime();
+  const text = ev.dateText || ev.customDateText || ev.date || '';
+  if (text) {
+    const matchYear = text.match(/\b(20\d\d)\b/);
+    if (matchYear) {
+      const yr = parseInt(matchYear[1]);
+      const months = ['january','february','march','april','may','june','july','august','september','october','november','december',
+                      'jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      let foundM = -1;
+      for (let i = months.length - 1; i >= 0; i--) {
+        if (text.toLowerCase().includes(months[i])) {
+          foundM = (i % 12) + 1;
+          break;
+        }
+      }
+      if (foundM !== -1) {
+        return new Date(`${yr}-${String(foundM).padStart(2, '0')}-28`).getTime();
+      }
+      return new Date(`${yr}-12-31`).getTime();
+    }
+  }
+  return evTs(ev);
+}
 function deriveStatus(ev) {
   if (ev.statusOverride) return ev.statusOverride;
-  const now = Date.now(), end = evEndTs(ev), start = evTs(ev);
-  if (end && end + 86400000 < now) return 'completed';
-  if (start && start <= now && (!end || end + 86400000 >= now)) return 'live';
+  const now = Date.now();
+  const end = evEndTs(ev);
+  if (!end) return ev.status === 'upcoming' ? 'upcoming' : 'completed';
+  if (end + 86400000 < now) return 'completed';
+  const start = evTs(ev);
+  if (start && start <= now && end + 86400000 >= now) return 'live';
   return 'upcoming';
 }
 let allEventsCache = [];
@@ -931,7 +1185,7 @@ $('saveEventBtn').addEventListener('click', async () => {
   if (mode === 'custom' && !evCustom) { toast('Custom date text required', 'err'); return; }
   const tags = (($('evTags') || {}).value || '').split(',').map(t => t.trim()).filter(Boolean);
   const dateText = buildDateText(mode, evStart, evEnd, evMonth, evMYear || evYOnly, evCustom);
-  const statusOverride = ($('evStatusOverride') || {}).value || null;
+  const statusOverride = ($('evStatusOverride') || {}).value?.trim() || null;
   const imgPathRef = ($('evImgPathRef') || {}).value?.trim() || null;
   const imageUrl = ($('evImgUrl') || {}).value?.trim() || imgPathRef || null;
   const data = {
@@ -947,9 +1201,10 @@ $('saveEventBtn').addEventListener('click', async () => {
     prize: ($('evPrize') || {}).value?.trim() || null,
     maxParticipants: ($('evMaxPart') || {}).value ? parseInt(($('evMaxPart') || {}).value) : null,
     featured: ($('evFeatured') || {}).checked || false,
-    statusOverride, imgPathRef, imageUrl,
+    imgPathRef, imageUrl,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
+  if (statusOverride) data.statusOverride = statusOverride;
   const docId = ($('eventDocId') || {}).value;
   $('saveEventBtn').disabled = true; $('saveEventBtn').innerHTML = '<i class="fas fa-spinner spin"></i> Saving…';
   try {
@@ -957,12 +1212,18 @@ $('saveEventBtn').addEventListener('click', async () => {
       await db.collection('events').doc(docId).update(data);
       toast('Event updated!', 'ok');
       await audit('Update Event', title);
+      // Sync local cache immediately for instant UI update
+      const cachedIdx = allEventsCache.findIndex(x => x.id === docId);
+      if (cachedIdx !== -1) Object.assign(allEventsCache[cachedIdx], { ...data, id: docId });
     } else {
       data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
       const ref = await db.collection('events').add(data);
-      toast(`Event added! Doc ID: ${ref.id} `, 'ok');
+      toast('Event added!', 'ok');
       await audit('Add Event', title);
+      // Sync local cache with new event
+      allEventsCache.unshift({ ...data, id: ref.id, createdAt: new Date().toISOString() });
     }
+    renderEventsGrid(); loadStats();
     $('eventModal').classList.remove('open');
   } catch (e) { toast('Error: ' + e.message, 'err'); }
   $('saveEventBtn').disabled = false; $('saveEventBtn').innerHTML = '<i class="fas fa-save"></i> Save Event';
@@ -971,6 +1232,223 @@ $('saveEventBtn').addEventListener('click', async () => {
 /* ═══════════════════════════════════════════
    WALL OF FAME
 ═══════════════════════════════════════════ */
+const wofPhotoInput = $('wofPhoto');
+const wofPhotosInput = $('wofPhotos');
+const MEDIA_BUCKET = 'media-library';
+async function fetchPaginatedApiMedia(limit = 100) {
+  const collected = [];
+  let page = 1;
+  while (page <= 20) {
+    const res = await fetch(`/api/media?page=${page}&limit=${limit}`);
+    if (!res.ok) break;
+    const body = await res.json();
+    if (Array.isArray(body.images)) collected.push(...body.images);
+    if (!body.pagination || !body.pagination.hasNext) break;
+    page = body.pagination.nextPage || (page + 1);
+  }
+  return collected;
+}
+async function getPhotoLibraryImages() {
+  const run = async () => {
+    const doFetch = url => (window.acUI?.fetchDedup ? window.acUI.fetchDedup(url) : fetch(url));
+    const [staticImages, uploadedImages] = await Promise.all([
+      (async () => {
+        try {
+          const response = await doFetch(`media-library.json?v=${Date.now()}`);
+          if (response.ok) {
+            const list = (await response.json()).images || [];
+            if (list.length) return list;
+          }
+        } catch (error) { }
+        try { return await fetchPaginatedApiMedia(100); } catch (error) { return []; }
+      })(),
+      (async () => {
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return [];
+        try {
+          const { data } = await supabaseClient.storage.from(MEDIA_BUCKET).list('admin-uploads', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+          return (data || []).filter(file => file.name).map(file => supabaseClient.storage.from(MEDIA_BUCKET).getPublicUrl(`admin-uploads/${file.name}`).data.publicUrl);
+        } catch (error) { return []; }
+      })()
+    ]);
+    return [...new Set([...staticImages, ...uploadedImages])];
+  };
+  return window.acUI?.dedup ? window.acUI.dedup('admin-photo-library', run) : run();
+}
+function isUploadedMediaUrl(url) { return String(url).includes('/storage/v1/object/public/media-library/admin-uploads/'); }
+function mediaDeleteButton(url) {
+  return isUploadedMediaUrl(url) ? '<span class="photo-library-delete" title="Delete uploaded photo"><i class="fas fa-trash"></i></span>' : '';
+}
+async function deleteUploadedMedia(url) {
+  if (!isUploadedMediaUrl(url) || typeof supabaseClient === 'undefined' || !supabaseClient) return;
+  const marker = '/storage/v1/object/public/media-library/';
+  const path = decodeURIComponent(url.substring(url.indexOf(marker) + marker.length));
+  const { error } = await supabaseClient.storage.from(MEDIA_BUCKET).remove([path]);
+  if (error) throw error;
+}
+function bindMediaDeleteControls(library, reload) {
+  library.querySelectorAll('.photo-library-delete').forEach(button => button.addEventListener('click', async event => {
+    event.stopPropagation();
+    const option = button.closest('.photo-library-option');
+    const url = option?.dataset.photo;
+    if (!url || !await customConfirm('Delete this uploaded photo from the media library?')) return;
+    try { await deleteUploadedMedia(url); await reload(); } catch (error) { toast(error.message, 'err'); }
+  }));
+}
+function setupPhotoUploadControls(library, onUploaded) {
+  if (!library || library.querySelector('.photo-library-upload')) return;
+  const upload = document.createElement('div');
+  upload.className = 'photo-library-upload';
+  upload.innerHTML = '<input type="file" accept="image/*" multiple><button type="button" class="btn btn-primary btn-sm"><i class="fas fa-upload"></i> Upload photos</button><span class="photo-library-upload-status"></span>';
+  library.prepend(upload);
+  const input = upload.querySelector('input');
+  const button = upload.querySelector('button');
+  const status = upload.querySelector('.photo-library-upload-status');
+  button.addEventListener('click', async () => {
+    const files = [...input.files];
+    if (!files.length) { status.textContent = 'Choose one or more images first.'; return; }
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) { status.textContent = 'Storage is unavailable.'; return; }
+    button.disabled = true; status.textContent = 'Uploading…';
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) continue;
+        const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+        const path = `admin-uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+        const { error } = await supabaseClient.storage.from(MEDIA_BUCKET).upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+        if (!error) uploaded.push(supabaseClient.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl);
+      }
+      if (!uploaded.length) throw new Error('No valid images were uploaded. Use images up to 10 MB.');
+      await onUploaded(uploaded);
+      input.value = '';
+      status.textContent = `${uploaded.length} photo${uploaded.length === 1 ? '' : 's'} uploaded.`;
+    } catch (error) { status.textContent = error.message; }
+    button.disabled = false;
+  });
+}
+async function loadAdminEventPhotoLibrary() {
+  const library = $('adminEventPhotoLibrary');
+  if (!library) return;
+  library.hidden = false;
+  library.innerHTML = '<div style="padding:.7rem;color:var(--muted);">Loading photo library…</div>';
+  try {
+    const images = await getPhotoLibraryImages();
+    library.innerHTML = images.length ? `<div class="photo-library-grid">${images.map(image => `<button type="button" class="photo-library-option" data-photo="${esc(image)}" title="${esc(image)}"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"><span><i class="fas fa-check"></i></span>${mediaDeleteButton(image)}</button>`).join('')}</div>` : '<div style="padding:.7rem;color:var(--muted);">No image assets found.</div>';
+    setupPhotoUploadControls(library, async uploaded => { const last = uploaded[uploaded.length - 1]; $('evImgPathRef').value = last; $('evImgUrl').value = last; await loadAdminEventPhotoLibrary(); });
+    library.querySelectorAll('.photo-library-option').forEach(option => option.addEventListener('click', () => {
+      const input = $('evImgPathRef');
+      const preview = $('evImgPreview');
+      if (input) input.value = option.dataset.photo;
+      if (preview) { preview.src = option.dataset.photo; preview.style.display = 'block'; }
+      if ($('evImgUrl')) $('evImgUrl').value = option.dataset.photo;
+      if ($('evImgPreviewWrap')) $('evImgPreviewWrap').style.display = 'block';
+      library.querySelectorAll('.photo-library-option').forEach(item => item.classList.toggle('selected', item === option));
+    }));
+    bindMediaDeleteControls(library, loadAdminEventPhotoLibrary);
+  } catch (error) { library.innerHTML = `<div style="padding:.7rem;color:var(--red);">${esc(error.message)}</div>`; }
+}
+if ($('openAdminEventPhotoLibrary')) $('openAdminEventPhotoLibrary').addEventListener('click', loadAdminEventPhotoLibrary);
+function getWofPhotos(value) {
+  const values = Array.isArray(value) ? value : String(value || '').split(/[\n,]/);
+  return [...new Set(values.map(photo => String(photo).trim()).filter(Boolean))];
+}
+function setWofPhotoFields(photos) {
+  const uniquePhotos = getWofPhotos(photos);
+  if (wofPhotoInput) wofPhotoInput.value = uniquePhotos.shift() || '';
+  if (wofPhotosInput) wofPhotosInput.value = uniquePhotos.join('\n');
+  if (wofPhotoInput) wofPhotoInput.dispatchEvent(new Event('input'));
+}
+async function loadWofPhotoLibrary() {
+  const library = $('wofPhotoLibrary');
+  if (!library) return;
+  library.hidden = false;
+  library.innerHTML = '<div style="padding:.7rem;color:var(--muted);">Loading photo library…</div>';
+  try {
+    const images = await getPhotoLibraryImages();
+    if (!images.length) {
+      library.innerHTML = '<div style="padding:.7rem;color:var(--muted);">No image assets found.</div>';
+      return;
+    }
+    const selected = new Set(getWofPhotos(`${wofPhotoInput?.value || ''}\n${wofPhotosInput?.value || ''}`));
+    library.innerHTML = `<div class="photo-library-grid">${images.map(image => `<button type="button" class="photo-library-option${selected.has(image) ? ' selected' : ''}" data-photo="${esc(image)}" title="${esc(image)}"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"><span><i class="fas fa-check"></i></span>${mediaDeleteButton(image)}</button>`).join('')}</div>`;
+    setupPhotoUploadControls(library, async uploaded => { setWofPhotoFields([...getWofPhotos(`${wofPhotoInput?.value || ''}\n${wofPhotosInput?.value || ''}`), ...uploaded]); await loadWofPhotoLibrary(); });
+    library.querySelectorAll('.photo-library-option').forEach(option => option.addEventListener('click', () => {
+      const current = new Set(getWofPhotos(`${wofPhotoInput?.value || ''}\n${wofPhotosInput?.value || ''}`));
+      const photo = option.dataset.photo;
+      if (current.has(photo)) {
+        current.delete(photo);
+        option.classList.remove('selected');
+      } else {
+        current.add(photo);
+        option.classList.add('selected');
+      }
+      setWofPhotoFields([...current]);
+    }));
+    bindMediaDeleteControls(library, loadWofPhotoLibrary);
+  } catch (error) {
+    library.innerHTML = `<div style="padding:.7rem;color:var(--red);">${esc(error.message)}</div>`;
+  }
+}
+if ($('openWofPhotoLibrary')) $('openWofPhotoLibrary').addEventListener('click', loadWofPhotoLibrary);
+
+function adminTeamGalleryPhotos(value) { return [...new Set(String(value || '').split(/[\n,]/).map(item => item.trim()).filter(Boolean))]; }
+function renderAdminTeamGallery(photos) {
+  const preview = $('adminTeamGalleryPreview');
+  if (preview) preview.innerHTML = photos.map(photo => `<img class="team-gallery-admin-preview-image" src="${esc(photo)}" alt="Team gallery preview" loading="lazy" decoding="async" onerror="this.remove()">`).join('');
+}
+async function loadAdminTeamGallery() {
+  const input = $('adminTeamGalleryPhotos');
+  if (!input || input.dataset.loaded) return;
+  input.dataset.loaded = 'true';
+  try {
+    const snap = await db.collection('teamGallery').doc('main').get();
+    const photos = snap.exists ? snap.data().photos || [] : [];
+    input.value = photos.join('\n');
+    renderAdminTeamGallery(photos);
+  } catch (error) { toast(error.message || 'Unable to load team gallery', 'err'); }
+}
+async function openAdminTeamGalleryLibrary() {
+  const library = $('adminTeamGalleryLibrary');
+  const input = $('adminTeamGalleryPhotos');
+  if (!library || !input) return;
+  library.hidden = false;
+  library.innerHTML = '<div style="padding:.7rem;color:var(--muted);">Loading media library…</div>';
+  const images = await getPhotoLibraryImages();
+  const selected = new Set(adminTeamGalleryPhotos(input.value));
+  library.innerHTML = images.length ? `<div class="photo-library-grid">${images.map(image => `<button type="button" class="photo-library-option${selected.has(image) ? ' selected' : ''}" data-photo="${esc(image)}"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"><span><i class="fas fa-check"></i></span>${mediaDeleteButton(image)}</button>`).join('')}</div>` : '<div style="padding:.7rem;color:var(--muted);">No photos found.</div>';
+  setupPhotoUploadControls(library, async uploaded => { input.value = [...new Set([...adminTeamGalleryPhotos(input.value), ...uploaded])].join('\n'); renderAdminTeamGallery(adminTeamGalleryPhotos(input.value)); await openAdminTeamGalleryLibrary(); });
+  library.querySelectorAll('.photo-library-option').forEach(option => option.addEventListener('click', () => {
+    const photos = new Set(adminTeamGalleryPhotos(input.value));
+    if (photos.has(option.dataset.photo)) { photos.delete(option.dataset.photo); option.classList.remove('selected'); } else { photos.add(option.dataset.photo); option.classList.add('selected'); }
+    input.value = [...photos].join('\n'); renderAdminTeamGallery([...photos]);
+  }));
+  bindMediaDeleteControls(library, openAdminTeamGalleryLibrary);
+}
+if ($('openAdminTeamGalleryLibrary')) $('openAdminTeamGalleryLibrary').addEventListener('click', openAdminTeamGalleryLibrary);
+if ($('saveAdminTeamGallery')) $('saveAdminTeamGallery').addEventListener('click', async () => {
+  const photos = adminTeamGalleryPhotos($('adminTeamGalleryPhotos').value);
+  const status = $('adminTeamGalleryStatus');
+  try {
+    await db.collection('teamGallery').doc('main').set({ photos, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    status.textContent = `${photos.length} team photo${photos.length === 1 ? '' : 's'} saved.`; status.style.display = 'block'; status.style.color = 'var(--green)';
+    toast('Team gallery saved', 'ok');
+  } catch (error) { status.textContent = error.message; status.style.display = 'block'; status.style.color = 'var(--red)'; }
+});
+if (wofPhotoInput) wofPhotoInput.addEventListener('input', () => {
+  const wrap = $('wofPhotoPreviewWrap'), img = $('wofPhotoPreview'), path = wofPhotoInput.value.trim();
+  if (!path) { wrap.style.display = 'none'; return; }
+  img.onload = () => { wrap.style.display = 'block'; };
+  img.onerror = () => { wrap.style.display = 'none'; };
+  img.src = path;
+});
+
+function updateWofAdminFields() {
+  const category = $('wofCategory')?.value || 'academic';
+  document.querySelectorAll('.wof-field').forEach(field => {
+    field.style.display = field.dataset.categories.split(',').includes(category) ? '' : 'none';
+  });
+}
+if ($('wofCategory')) $('wofCategory').addEventListener('change', updateWofAdminFields);
+
 function loadWof() {
   const wcf = $('wofCatFilter'); if (wcf) wcf.addEventListener('change', renderWof);
   db.collection('walloffame').onSnapshot(snap => { window._wofDocs = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderWof(); });
@@ -985,35 +1463,64 @@ function renderWof() {
   tbody.innerHTML = docs.map(d => `<tr>
     <td><strong>${esc(d.name || '—')}</strong></td>
     <td>${catB[d.category] || d.category}</td>
-    <td>${esc(d.cgpa || d.prize || '—')}</td>
+    <td>${esc(d.cgpa || d.prize || d.points || d.awardName || '—')}</td>
     <td>${esc(d.course || d.organisation || d.org || '—')}</td>
-    <td style="white-space:nowrap; display:flex; gap:0.6rem; align-items:center;">
+    <td style="white-space:nowrap; text-align:center;">
+      <div class="table-actions">
       <button class="action-btn view edit-wof-btn" data-id="${d.id}" title="Edit Entry"><i class="fas fa-edit"></i></button>
       <button class="action-btn delete del-wof-btn" data-id="${d.id}" title="Delete Entry"><i class="fas fa-trash"></i></button>
+      </div>
     </td></tr>`).join('');
 }
 $('openWofModal').addEventListener('click', () => {
-  ['wofDocId', 'wofName', 'wofCgpa', 'wofCourse', 'wofDesc', 'wofPhoto', 'wofYear'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+  ['wofDocId', 'wofName', 'wofCgpa', 'wofCourse', 'wofAwardName', 'wofPrize', 'wofTeam', 'wofAwardNameContributor', 'wofPoints', 'wofAwardNameCommunity', 'wofOrganisation', 'wofDesc', 'wofPhoto', 'wofPhotos', 'wofYear'].forEach(id => { const el = $(id); if (el) el.value = ''; });
   $('wofModalTitle').innerHTML = '<i class="fas fa-trophy" style="margin-right:.5rem;opacity:.8;"></i> Add Wall of Fame Entry';
-  $('wofCategory').value = 'academic'; $('wofModal').classList.add('open');
+  $('wofCategory').value = 'academic'; updateWofAdminFields(); $('wofModal').classList.add('open');
 });
 ['closeWofModal', 'closeWofModal2'].forEach(id => { const el = $(id); if (el) el.addEventListener('click', () => $('wofModal').classList.remove('open')); });
 $('wofModal').addEventListener('click', e => { if (e.target === $('wofModal')) $('wofModal').classList.remove('open'); });
 $('saveWofBtn').addEventListener('click', async () => {
   const name = ($('wofName') || {}).value?.trim();
   if (!name) { toast('Name/Title required', 'err'); return; }
+  const category = ($('wofCategory') || {}).value || 'academic';
   const cgpa = ($('wofCgpa') || {}).value?.trim();
+  const awardName = category === 'event' ? ($('wofAwardName') || {}).value?.trim() : category === 'contributor' ? ($('wofAwardNameContributor') || {}).value?.trim() : ($('wofAwardNameCommunity') || {}).value?.trim();
+  const course = ($('wofCourse') || {}).value?.trim();
+  const prize = ($('wofPrize') || {}).value?.trim();
+  const organisation = ($('wofOrganisation') || {}).value?.trim();
+  const photos = getWofPhotos(`${($('wofPhoto') || {}).value || ''}\n${($('wofPhotos') || {}).value || ''}`);
+  if (category === 'academic' && (!cgpa || !course)) { toast('Academic entries require CGPA and course', 'err'); return; }
+  if (category === 'event' && (!awardName || !prize)) { toast('Event awards require event name and prize/position', 'err'); return; }
+  if (category === 'contributor' && !awardName) { toast('Contributor entries require a contribution or role', 'err'); return; }
+  if (category === 'community' && (!awardName || !organisation)) { toast('Community honours require the honour and awarding organisation', 'err'); return; }
   const data = {
-    name, category: ($('wofCategory') || {}).value || 'academic', cgpa: cgpa || null, prize: cgpa || null,
-    course: ($('wofCourse') || {}).value?.trim() || null, organisation: ($('wofCourse') || {}).value?.trim() || null,
+    name, title: category === 'academic' ? name : awardName || name, category, cgpa: category === 'academic' ? cgpa || null : null,
+    prize: category === 'event' ? ($('wofPrize') || {}).value?.trim() || null : null, awardName: awardName || null,
+    team: category === 'event' ? ($('wofTeam') || {}).value?.trim() || null : null,
+    points: category === 'contributor' ? Number(($('wofPoints') || {}).value || 0) : 0,
+    course: category === 'academic' ? course || null : null,
+    organisation: category === 'community' ? organisation || null : null,
     description: ($('wofDesc') || {}).value?.trim() || null, quote: ($('wofDesc') || {}).value?.trim() || null,
-    photo: ($('wofPhoto') || {}).value?.trim() || null, year: ($('wofYear') || {}).value?.trim() || null,
+    photos, photo: photos[0] || null, imageUrl: photos[0] || null,
+    imgPathRef: photos[0] || null, year: ($('wofYear') || {}).value?.trim() || null,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   const docId = ($('wofDocId') || {}).value;
   try {
-    if (docId) { await db.collection('walloffame').doc(docId).update(data); toast('Entry updated', 'ok'); }
-    else { data.createdAt = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('walloffame').add(data); toast('Entry added', 'ok'); await audit('Add WoF', name); }
+    if (docId) {
+      await db.collection('walloffame').doc(docId).update(data);
+      toast('Entry updated', 'ok');
+      await audit('Update WoF', name);
+      const localW = (window._wofDocs || []).find(x => x.id === docId);
+      if (localW) Object.assign(localW, { ...data, id: docId });
+    } else {
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      const ref = await db.collection('walloffame').add(data);
+      toast('Entry added', 'ok');
+      await audit('Add WoF', name);
+      if (window._wofDocs) window._wofDocs.unshift({ ...data, id: ref.id, createdAt: new Date().toISOString() });
+    }
+    renderWof();
     $('wofModal').classList.remove('open');
   } catch (e) { toast(e.message, 'err'); }
 });
@@ -1027,7 +1534,12 @@ function loadFaqs() {
       const f = doc.data(); return `<tr>
       <td>${esc(f.question || '')}</td><td>${esc(f.answer || '')}</td>
       <td>${esc(f.askedBy || 'Admin')}</td>
-      <td><button class="action-btn delete del-faq-btn" data-id="${doc.id}" title="Delete FAQ"><i class="fas fa-trash"></i></button></td>
+      <td style="white-space:nowrap; text-align:center;">
+        <div class="table-actions">
+        <button class="action-btn view edit-faq-btn" data-id="${doc.id}" title="Edit FAQ"><i class="fas fa-edit"></i> Edit</button>
+        <button class="action-btn delete del-faq-btn" data-id="${doc.id}" title="Delete FAQ"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+      </td>
     </tr>`;
     }).join('');
   });
@@ -1036,22 +1548,49 @@ const aff = $('addFaqForm');
 if (aff) aff.addEventListener('submit', async e => {
   e.preventDefault();
   const q = ($('faqQuestion') || {}).value?.trim(), a = ($('faqAnswer') || {}).value?.trim();
+  const docId = ($('faqDocId') || {}).value?.trim();
   if (!q || !a) { toast('Fill both fields', 'err'); return; }
-  try { await db.collection('faqs').add({ question: q, answer: a, askedBy: _name, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); e.target.reset(); toast('FAQ added', 'ok'); await audit('Add FAQ', q); } catch (err) { toast(err.message, 'err'); }
+  try {
+    if (docId) {
+      await db.collection('faqs').doc(docId).update({ question: q, answer: a });
+      toast('FAQ updated', 'ok');
+      await audit('Update FAQ', q);
+      $('faqDocId').value = '';
+      if ($('faqSaveBtn')) $('faqSaveBtn').innerHTML = '<i class="fas fa-plus"></i> Add';
+      if ($('faqCancelEditBtn')) $('faqCancelEditBtn').style.display = 'none';
+    } else {
+      await db.collection('faqs').add({ question: q, answer: a, askedBy: _name, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      toast('FAQ added', 'ok');
+      await audit('Add FAQ', q);
+    }
+    e.target.reset();
+  } catch (err) { toast(err.message, 'err'); }
 });
+const faqCancelEdit = $('faqCancelEditBtn');
+if (faqCancelEdit) {
+  faqCancelEdit.addEventListener('click', () => {
+    if ($('faqQuestion')) $('faqQuestion').value = '';
+    if ($('faqAnswer')) $('faqAnswer').value = '';
+    if ($('faqDocId')) $('faqDocId').value = '';
+    if ($('faqSaveBtn')) $('faqSaveBtn').innerHTML = '<i class="fas fa-plus"></i> Add';
+  });
+}
 
-/* CONTRIBUTIONS */
 function loadContributions() {
   db.collection('contributions').orderBy('createdAt', 'desc').onSnapshot(snap => {
     const tbody = $('contributionsTbody'); if (!tbody) return;
     if (snap.empty) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No contributions.</td></tr>'; return; }
     tbody.innerHTML = snap.docs.map(doc => {
       const c = doc.data(); return `<tr>
-      <td>${esc(c.title || 'N/A')}</td><td>${esc(c.details || 'N/A')}</td><td>${esc(c.name || 'N/A')}</td>
-      <td>${c.fileURL ? `<a href="${esc(c.fileURL)}" target="_blank" style="color:var(--blue);">View</a>` : 'No file'}</td>
-      <td style="white-space:nowrap; display:flex; gap:0.6rem; align-items:center;">
-        <button class="action-btn save approve-contrib-btn" data-id="${doc.id}" title="Approve Contribution"><i class="fas fa-check"></i></button>
-        <button class="action-btn delete del-contrib-btn" data-id="${doc.id}" title="Delete Contribution"><i class="fas fa-trash"></i></button>
+      <td>${esc(c.title || 'No title')}</td>
+      <td style="max-width:260px;">${esc(c.details || '')}</td>
+      <td>${esc(c.name || 'Anonymous')}</td>
+      <td>${c.fileURL ? `<a href="${esc(acWebUrl(c.fileURL) || "#")}" target="_blank" style="color:var(--blue);">View</a>` : 'No file'}</td>
+      <td style="white-space:nowrap; text-align:center;">
+        <div class="table-actions">
+        <button class="action-btn save approve-contrib-btn" data-id="${doc.id}" title="Approve Contribution"><i class="fas fa-check"></i> Approve</button>
+        <button class="action-btn delete del-contrib-btn" data-id="${doc.id}" title="Delete Contribution"><i class="fas fa-trash"></i> Delete</button>
+        </div>
       </td></tr>`;
     }).join('');
   });
@@ -1065,10 +1604,10 @@ function loadProjects() {
     tbody.innerHTML = snap.docs.map(doc => {
       const p = doc.data(); return `<tr>
       <td>${esc(p.title || '')}</td>
-      <td style="max-width:170px;">${esc((p.description || '').slice(0, 80))}</td>
+      <td style="max-width:170px;">${esc(p.description || '')}</td>
       <td>${esc(p.ownerName || '')}</td>
       <td>${(p.requiredSkills || []).map(s => `<span class="badge badge-blue">${esc(s)}</span>`).join(' ')}</td>
-      <td><button class="action-btn delete del-proj-btn" data-id="${doc.id}" title="Delete Project"><i class="fas fa-trash"></i></button></td>
+      <td style="white-space:nowrap; text-align:center;"><button class="action-btn delete del-proj-btn" data-id="${doc.id}" title="Delete Project"><i class="fas fa-trash"></i> Delete</button></td>
     </tr>`;
     }).join('');
   });
@@ -1113,23 +1652,42 @@ document.getElementById('mainContent').addEventListener('click', async e => {
 
   // ── Users ──
   if (btn.classList.contains('save-user-btn')) {
-    const data = { name: row.querySelector('.eu-name').value, phone: row.querySelector('.eu-phone').value, course: row.querySelector('.eu-course').value, college: row.querySelector('.eu-college').value, year: row.querySelector('.eu-year').value, role: row.querySelector('.eu-role').value };
-    try { await db.collection('users').doc(id).update(data); toast('User saved', 'ok'); await audit('Update User', `${data.name}→${data.role} `); } catch (err) { toast(err.message, 'err'); } return;
+    const data = { name: row.querySelector('.eu-name').value, phone: row.querySelector('.eu-phone').value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    try {
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      await db.collection('users').doc(id).update(data);
+      toast('User saved ✓', 'ok');
+      await audit('Update User', `${data.name}→${data.role}`);
+      const localU = allUsers.find(x => x.id === id);
+      if (localU) Object.assign(localU, { name: data.name, phone: data.phone });
+      renderUsers();
+      updateSecurityAlert();
+    } catch (err) { toast(err.message, 'err'); } finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i>'; } return;
   }
   if (btn.classList.contains('del-user-btn')) {
-    if (!isPlatformOwner()) { toast('Only the Owner can delete users', 'err'); return; }
+    if (_role !== 'admin' && !isPlatformOwner()) { toast('Only Admin or Owner can delete users', 'err'); return; }
     if (OWNERS.includes(id)) { toast('Cannot delete primary admin', 'err'); return; }
-    if (!confirm('Delete this user?')) return;
-    try { await db.collection('users').doc(id).delete(); toast('Deleted', 'ok'); await audit('Delete User', id); } catch (err) { toast(err.message, 'err'); } return;
+    const userName = row.querySelector('.eu-name')?.value || id;
+    if (!await customConfirm(`Permanently delete user "${userName}"? This cannot be undone.`)) return;
+    try {
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      await db.collection('users').doc(id).delete();
+      toast('User deleted', 'ok');
+      await audit('Delete User', `Deleted ${userName} (${id})`);
+      const idx = allUsers.findIndex(x => x.id === id);
+      if (idx !== -1) allUsers.splice(idx, 1);
+      renderUsers(); loadStats();
+    } catch (err) { toast(err.message, 'err'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-trash-alt"></i>'; } return;
   }
   if (btn.classList.contains('view-user-btn')) {
     const u = allUsers.find(x => x.id === id); if (!u) return;
     // User Profile Details - Refined
     const b = $('userDetailsBody'); if (!b) return;
     const isAdminView = _role === 'admin' || isPlatformOwner();
-    const joined = u.createdAt ? u.createdAt.toDate().toLocaleString() : '—';
-    const updated = u.updatedAt ? u.updatedAt.toDate().toLocaleString() : '—';
-    const lastLogin = u.lastLogin ? u.lastLogin.toDate().toLocaleString() : '—';
+    const fmtDate = (d) => { const t = parseDate(d); return t ? new Date(t).toLocaleString('en-IN') : '—'; };
+    const joined = fmtDate(u.createdAt);
+    const updated = fmtDate(u.updatedAt);
+    const lastLogin = fmtDate(u.lastLogin);
     
     // Build detail rows - Always show gender
     let detailHTML = `
@@ -1144,8 +1702,8 @@ document.getElementById('mainContent').addEventListener('click', async e => {
     
     // Role-based visibility for Email Verification & Auth Details
     if (isAdminView) {
-      const pId = u.providerId || (u.email && u.email.includes('gmail.com') ? 'google.com' : 'password');
-      const pLabel = pId === 'google.com' ? 'Google Account' : (pId === 'phone' ? 'Phone Number' : 'Email/Password');
+      const pId = u.providerId;
+      const pLabel = !pId ? 'Unknown' : pId === 'google.com' ? 'Google Account' : (pId === 'phone' ? 'Phone Number' : 'Email/Password');
       
       detailHTML += `
         <div><strong>Email Verified:</strong><br>${u.emailVerified ? '<span style="color:var(--green); font-weight:700;">Yes</span>' : '<span style="color:var(--red); font-weight:700;">No</span>'}</div>
@@ -1156,13 +1714,13 @@ document.getElementById('mainContent').addEventListener('click', async e => {
 
     b.innerHTML = `
           <div style="display:flex; gap:1.5rem; margin-bottom:1.5rem; align-items:center;">
-            <img src="${u.avatarURL || u.photoURL || 'assets/images/ascentcirclelogo.png'}" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid var(--gold);">
+            <img src="${esc(acWebUrl(u.avatarURL || u.avatarUrl || u.photoURL, true) || 'assets/images/ascentcirclelogo.png')}" loading="lazy" decoding="async" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid var(--gold);">
             <div>
               <h3 style="margin:0; font-size:1.2rem;">${esc(u.name || 'No Name')}</h3>
-              <p style="margin:4px 0; color:var(--muted); font-size:0.85rem;">UID: ${u.id}</p>
+              <p style="margin:4px 0; color:var(--muted); font-size:0.85rem;">UID: ${esc(u.id)}</p>
               <div style="display:flex; gap:0.5rem; align-items:center;">
-                <span class="badge ${u.role === 'admin' ? 'badge-danger' : u.role === 'team' ? 'badge-warning' : 'badge-primary'}">${u.role}</span>
-                ${isAdminView && !u.emailVerified ? `<button class="action-btn save" style="padding: 2px 8px; height: 22px; font-size: 0.65rem;" onclick="verifyUserEmail('${u.id}', '${esc(u.name)}')"><i class="fas fa-check-circle"></i> Verify Email</button>` : ''}
+                <span class="badge ${u.role === 'admin' ? 'badge-danger' : u.role === 'team' ? 'badge-warning' : 'badge-primary'}">${esc(u.role)}</span>
+                ${isAdminView && u.email && !u.emailVerified ? `<button class="action-btn save resend-verification"><i class="fas fa-envelope"></i> Resend verification</button>` : ''}
               </div>
             </div>
           </div>
@@ -1185,6 +1743,10 @@ document.getElementById('mainContent').addEventListener('click', async e => {
             <div><strong>Last Login:</strong> ${lastLogin}</div>
           </div>
         `;
+    const resend = b.querySelector('.resend-verification');
+    if (resend) resend.onclick = () => resendVerification(u, resend);
+    const avatar = b.querySelector('img');
+    if (avatar) avatar.onerror = () => { avatar.onerror = null; avatar.src = 'assets/images/ascentcirclelogo.png'; };
     $('userDetailsModal').classList.add('open');
     return;
   }
@@ -1192,30 +1754,30 @@ document.getElementById('mainContent').addEventListener('click', async e => {
   if (btn.classList.contains('save-query-btn')) { const ans = row.querySelector('.qans').value.trim(); try { await db.collection('communityQueries').doc(id).update({ answer: ans }); toast('Answer saved', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
   if (btn.classList.contains('approve-faq-btn')) {
     const qDoc = await db.collection('communityQueries').doc(id).get(); const q = qDoc.data();
-    const ans = q.answer || row.querySelector('.qans').value.trim();
+    const ans = row.querySelector('.qans').value.trim();
     if (!ans) { toast('Add an answer first', 'err'); return; }
     await db.collection('communityQueries').doc(id).update({ answer: ans });
     await db.collection('faqs').add({ question: q.query || q.question || '', answer: ans, askedBy: q.name || 'User', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
     toast('Approved as FAQ', 'ok'); await audit('Approve as FAQ', q.query || q.question || ''); return;
   }
-  if (btn.classList.contains('del-query-btn')) { if (!await customConfirm('Delete?')) return; await db.collection('communityQueries').doc(id).delete(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('del-query-btn')) { if (!await customConfirm('Delete?')) return; try { await db.collection('communityQueries').doc(id).delete(); toast('Deleted', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
   // ── Q&A ──
   if (btn.classList.contains('save-qa-btn')) { const ans = row.querySelector('.qaans').value.trim(); try { await db.collection('qna').doc(id).update({ answer: ans }); toast('Saved', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
-  if (btn.classList.contains('del-qa-btn')) { if (!await customConfirm('Delete?')) return; const replies = await db.collection('qna').doc(id).collection('replies').get(); const b = db.batch(); replies.forEach(d => b.delete(d.ref)); b.delete(db.collection('qna').doc(id)); await b.commit(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('del-qa-btn')) { if (!await customConfirm('Delete?')) return; try { const replies = await db.collection('qna').doc(id).collection('replies').get(); const b = db.batch(); replies.forEach(d => b.delete(d.ref)); b.delete(db.collection('qna').doc(id)); await b.commit(); toast('Deleted', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
   // ── Forum ──
-  if (btn.classList.contains('forum-approve')) { await db.collection('posts').doc(id).update({ flagged: false, moderationStatus: 'approved_manually' }); toast('Approved', 'ok'); return; }
-  if (btn.classList.contains('forum-flag')) { await db.collection('posts').doc(id).update({ flagged: true, moderationStatus: 'flagged_manually' }); toast('Flagged', 'ok'); return; }
-  if (btn.classList.contains('forum-del')) { if (!await customConfirm('Delete post?')) return; const ref = db.collection('posts').doc(id); const rs = await ref.collection('replies').get(); const b = db.batch(); rs.forEach(d => b.delete(d.ref)); b.delete(ref); await b.commit(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('forum-approve')) { try { await db.collection('posts').doc(id).update({ flagged: false, moderationStatus: 'approved_manually' }); toast('Approved', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
+  if (btn.classList.contains('forum-flag')) { try { await db.collection('posts').doc(id).update({ flagged: true, moderationStatus: 'flagged_manually' }); toast('Flagged', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
+  if (btn.classList.contains('forum-del')) { if (!await customConfirm('Delete post?')) return; try { const ref = db.collection('posts').doc(id); const rs = await ref.collection('replies').get(); const b = db.batch(); rs.forEach(d => b.delete(d.ref)); b.delete(ref); await b.commit(); toast('Deleted', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
   // ── Contact ──
-  if (btn.classList.contains('save-inq-btn')) { const reply = row.querySelector('.ireply').value.trim(); await db.collection('inquiries').doc(id).update({ reply }); toast('Reply saved', 'ok'); return; }
+  if (btn.classList.contains('save-inq-btn')) { const reply = row.querySelector('.ireply').value.trim(); try { await db.collection('inquiries').doc(id).update({ reply, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); toast('Reply saved', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
   if (btn.classList.contains('del-inq-btn')) {
     if (!isPlatformOwner()) { toast('Only the Owner can delete inquiries', 'err'); return; }
     if (!await customConfirm('Delete inquiry?')) return;
-    await db.collection('inquiries').doc(id).delete(); toast('Deleted', 'ok'); return;
+    try { await db.collection('inquiries').doc(id).delete(); toast('Deleted', 'ok'); } catch (err) { toast(err.message, 'err'); } return;
   }
   // ── Announcements ──
-  if (btn.classList.contains('toggle-ann-btn')) { const isActive = btn.dataset.active === 'true'; await db.collection('announcements').doc(id).update({ active: !isActive }); toast(isActive ? 'Deactivated' : 'Activated', 'ok'); return; }
-  if (btn.classList.contains('del-ann-btn')) { if (!await customConfirm('Delete announcement?')) return; await db.collection('announcements').doc(id).delete(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('toggle-ann-btn')) { const isActive = btn.dataset.active === 'true'; try { await db.collection('announcements').doc(id).update({ active: !isActive, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); toast(isActive ? 'Deactivated' : 'Activated', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
+  if (btn.classList.contains('del-ann-btn')) { if (!await customConfirm('Delete announcement?')) return; try { await db.collection('announcements').doc(id).delete(); toast('Deleted', 'ok'); await audit('Delete Announcement', id); } catch (err) { toast(err.message, 'err'); } return; }
   if (btn.classList.contains('dup-ann-btn')) {
     const doc = (window._annDocs || []).find(d => d.id === id); if (!doc) return;
     const copy = { ...doc }; delete copy.id; copy.title = 'Copy of ' + copy.title; copy.active = false; copy.readCount = 0; copy.createdAt = firebase.firestore.FieldValue.serverTimestamp(); copy.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
@@ -1245,7 +1807,7 @@ document.getElementById('mainContent').addEventListener('click', async e => {
   }
   // Scheduled posts
   if (btn.classList.contains('pub-sch-btn')) {
-    if (!confirm('Publish this scheduled post now?')) return;
+    if (!await customConfirm('Publish this scheduled post now?')) return;
     const snap = await db.collection('scheduledPosts').doc(id).get(); const s = snap.data();
     try {
       await db.collection('announcements').add({ title: s.title, message: s.message, type: s.type || 'info', audience: s.audience || 'all', btnText: s.btnText || null, btnLink: s.btnLink || null, active: true, pinned: false, readCount: 0, priority: 0, color: '', imageUrl: null, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
@@ -1253,13 +1815,56 @@ document.getElementById('mainContent').addEventListener('click', async e => {
       toast('Published!', 'ok');
     } catch (e) { toast(e.message, 'err'); } return;
   }
-  if (btn.classList.contains('del-sch-btn')) { if (!await customConfirm('Delete scheduled post?')) return; await db.collection('scheduledPosts').doc(id).delete(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('del-sch-btn')) { if (!await customConfirm('Delete scheduled post?')) return; try { await db.collection('scheduledPosts').doc(id).delete(); toast('Deleted', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
   // ── Pending Resources ──
   if (btn.classList.contains('approve-res-btn')) { if (!await customConfirm('Approve resource?')) return; btn.disabled = true; btn.textContent = '…'; try { await db.collection('resources').doc(id).update({ status: 'approved' }); toast('Approved', 'ok'); await audit('Approve Resource', id); } catch (err) { toast(err.message, 'err'); btn.disabled = false; } return; }
   if (btn.classList.contains('reject-res-btn')) { if (!await customConfirm('Reject resource?')) return; try { await db.collection('resources').doc(id).update({ status: 'rejected' }); toast('Rejected', 'ok'); await audit('Reject Resource', id); } catch (err) { toast(err.message, 'err'); } return; }
   // ── Approved Resources ──
-  if (btn.classList.contains('save-ar-btn')) { const title = row.querySelector('.ar-title').value.trim(), link = row.querySelector('.ar-link').value.trim(); await db.collection('resources').doc(id).update({ title, link }); toast('Updated', 'ok'); return; }
-  if (btn.classList.contains('del-ar-btn')) { if (!await customConfirm('Permanently delete?')) return; await db.collection('resources').doc(id).delete(); toast('Deleted', 'ok'); await audit('Delete Resource', id); return; }
+  if (btn.classList.contains('save-ar-btn')) {
+    const title = row.querySelector('.ar-title') ? row.querySelector('.ar-title').value.trim() : '';
+    const subject = row.querySelector('.ar-subject') ? row.querySelector('.ar-subject').value.trim() : '';
+    const yearVal = row.querySelector('.ar-year') ? row.querySelector('.ar-year').value : '1';
+    const typeVal = row.querySelector('.ar-type') ? row.querySelector('.ar-type').value : 'Notes';
+    const link = row.querySelector('.ar-link') ? row.querySelector('.ar-link').value.trim() : '';
+
+    if (!title || !link) {
+      toast('Title and link are required', 'err');
+      return;
+    }
+
+    try {
+      await db.collection('resources').doc(id).update({
+        title,
+        subject,
+        year: parseInt(yearVal) || yearVal,
+        type: typeVal,
+        link,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast('Resource updated successfully!', 'ok');
+      await audit('Update Approved Resource', title || id);
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+    return;
+  }
+  if (btn.classList.contains('del-ar-btn')) { if (!await customConfirm('Permanently delete?')) return; try { await db.collection('resources').doc(id).delete(); toast('Deleted', 'ok'); await audit('Delete Resource', id); } catch (err) { toast(err.message, 'err'); } return; }
+  if (btn.classList.contains('feature-ar-btn')) {
+    const resource = allApprovedResources.find(item => item.id === id);
+    if (!resource) { toast('Resource not found. Please refresh and try again.', 'err'); return; }
+    const featured = !resource.featured;
+    btn.disabled = true;
+    try {
+      await db.collection('resources').doc(id).update({ featured });
+      toast(featured ? 'Added to Featured Notes' : 'Removed from Featured Notes', 'ok');
+      await audit(featured ? 'Feature Resource' : 'Unfeature Resource', resource.title || id);
+    } catch (err) {
+      toast(err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
   // ── Events ──
   if (btn.classList.contains('edit-event-btn')) {
     const ev = allEventsCache.find(x => x.id === id); if (!ev) return;
@@ -1296,30 +1901,130 @@ document.getElementById('mainContent').addEventListener('click', async e => {
     else if (mode === 'custom') { if ($('evCustomDate')) $('evCustomDate').value = ev.customDateText || ev.dateText || ''; }
     syncDateMode(); $('eventModal').classList.add('open'); return;
   }
-  if (btn.classList.contains('del-event-btn')) { if (!await customConfirm('Delete event?')) return; await db.collection('events').doc(id).delete(); toast('Event deleted', 'ok'); await audit('Delete Event', id); return; }
+  if (btn.classList.contains('del-event-btn')) {
+    if (!await customConfirm('Delete event?')) return;
+    try {
+      await db.collection('events').doc(id).delete();
+      toast('Event deleted', 'ok');
+      await audit('Delete Event', id);
+      const idx = allEventsCache.findIndex(x => x.id === id);
+      if (idx !== -1) allEventsCache.splice(idx, 1);
+      renderEventsGrid(); loadStats();
+    } catch (err) { toast('Error: ' + err.message, 'err'); }
+    return;
+  }
   // ── Wall of Fame ──
+  if (btn.classList.contains('approve-wof-proposal-btn')) {
+    if (!await customConfirm('Approve and publish this Wall of Fame nomination?')) return;
+    try {
+      const snap = await db.collection('walloffame-proposals').doc(id).get();
+      if (!snap.exists) throw new Error('Nomination not found');
+      const p = snap.data();
+      await db.collection('walloffame').add({
+        name: p.name, title: p.title || p.awardName || p.name, category: p.category || 'academic', cgpa: p.cgpa || null, prize: p.prize || null,
+        awardName: p.awardName || null, team: p.team || null, points: p.points || 0,
+        course: p.course || null, organisation: p.organisation || p.course || null, year: p.year || null,
+        photos: getWofPhotos(p.photos || p.photo), photo: getWofPhotos(p.photos || p.photo)[0] || null, imageUrl: getWofPhotos(p.photos || p.photo)[0] || null, imgPathRef: getWofPhotos(p.photos || p.photo)[0] || null,
+        description: p.description || null, quote: p.quote || p.description || null,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approvedBy: auth.currentUser.uid, approvedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await db.collection('walloffame-proposals').doc(id).delete();
+      toast('Wall of Fame entry published!', 'ok'); await audit('Approve Wall of Fame Nomination', p.name || id);
+    } catch (err) { toast(err.message, 'err'); }
+    return;
+  }
+  if (btn.classList.contains('reject-wof-proposal-btn')) {
+    if (!await customConfirm('Reject this Wall of Fame nomination?')) return;
+    try {
+      const snap = await db.collection('walloffame-proposals').doc(id).get();
+      await db.collection('walloffame-proposals').doc(id).delete();
+      toast('Nomination rejected', 'ok'); await audit('Reject Wall of Fame Nomination', snap.exists ? snap.data().name || id : id);
+    } catch (err) { toast(err.message, 'err'); }
+    return;
+  }
   if (btn.classList.contains('edit-wof-btn')) {
     const doc = (window._wofDocs || []).find(d => d.id === id); if (!doc) return;
     if ($('wofDocId')) $('wofDocId').value = id; if ($('wofModalTitle')) $('wofModalTitle').innerHTML = '<i class="fas fa-trophy" style="margin-right:.5rem;opacity:.8;"></i> Edit Entry';
-    if ($('wofCategory')) $('wofCategory').value = doc.category || 'academic'; if ($('wofName')) $('wofName').value = doc.name || '';
-    if ($('wofCgpa')) $('wofCgpa').value = doc.cgpa || doc.prize || ''; if ($('wofCourse')) $('wofCourse').value = doc.course || doc.organisation || '';
-    if ($('wofDesc')) $('wofDesc').value = doc.description || doc.quote || ''; if ($('wofPhoto')) $('wofPhoto').value = doc.photo || '';
+    if ($('wofCategory')) $('wofCategory').value = doc.category || 'academic'; updateWofAdminFields(); if ($('wofName')) $('wofName').value = doc.name || '';
+    if ($('wofCgpa')) $('wofCgpa').value = doc.cgpa || ''; if ($('wofCourse')) $('wofCourse').value = doc.course || '';
+    if ($('wofAwardName')) $('wofAwardName').value = doc.awardName || ''; if ($('wofPrize')) $('wofPrize').value = doc.prize || '';
+    if ($('wofTeam')) $('wofTeam').value = doc.team || ''; if ($('wofAwardNameContributor')) $('wofAwardNameContributor').value = doc.awardName || '';
+    if ($('wofPoints')) $('wofPoints').value = doc.points || ''; if ($('wofAwardNameCommunity')) $('wofAwardNameCommunity').value = doc.awardName || '';
+    if ($('wofOrganisation')) $('wofOrganisation').value = doc.organisation || '';
+    if ($('wofDesc')) $('wofDesc').value = doc.description || doc.quote || ''; if ($('wofPhoto')) { const photos = getWofPhotos(doc.photos || doc.photo || doc.imageUrl || doc.imgPathRef); $('wofPhoto').value = photos.shift() || ''; if ($('wofPhotos')) $('wofPhotos').value = photos.join('\n'); $('wofPhoto').dispatchEvent(new Event('input')); }
     if ($('wofYear')) $('wofYear').value = doc.year || ''; $('wofModal').classList.add('open'); return;
   }
-  if (btn.classList.contains('del-wof-btn')) { if (!await customConfirm('Delete entry?')) return; await db.collection('walloffame').doc(id).delete(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('del-wof-btn')) {
+    if (!await customConfirm('Delete entry?')) return;
+    try {
+      await db.collection('walloffame').doc(id).delete();
+      toast('Deleted', 'ok');
+      await audit('Delete WoF', id);
+      const idx = (window._wofDocs || []).findIndex(x => x.id === id);
+      if (idx !== -1) window._wofDocs.splice(idx, 1);
+      renderWof();
+    } catch (err) { toast('Error: ' + err.message, 'err'); } return;
+  }
   // ── Contributions ──
-  if (btn.classList.contains('approve-contrib-btn')) { const snap = await db.collection('contributions').doc(id).get(); const c = snap.data(); await db.collection('resources').add({ title: c.title || 'Contribution', link: c.fileURL || '#', type: 'Contribution', uploaderName: c.name || 'N/A', status: 'approved', createdAt: firebase.firestore.FieldValue.serverTimestamp() }); await db.collection('contributions').doc(id).delete(); toast('Approved', 'ok'); return; }
-  if (btn.classList.contains('del-contrib-btn')) { if (!await customConfirm('Reject?')) return; await db.collection('contributions').doc(id).delete(); toast('Rejected', 'ok'); return; }
+  if (btn.classList.contains('approve-contrib-btn')) {
+    if (!await customConfirm('Approve this contribution?')) return;
+    try {
+      const snap = await db.collection('contributions').doc(id).get();
+      const c = snap.data();
+      await db.collection('resources').add({ title: c.title || 'Contribution', link: c.fileURL || '#', type: 'Contribution', uploaderName: c.name || 'N/A', status: 'approved', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await db.collection('contributions').doc(id).delete();
+      toast('Approved', 'ok');
+      await audit('Approve Contribution', c.title || id);
+    } catch (err) { toast(err.message, 'err'); } return;
+  }
+  if (btn.classList.contains('del-contrib-btn')) { if (!await customConfirm('Reject?')) return; try { await db.collection('contributions').doc(id).delete(); toast('Rejected', 'ok'); } catch (err) { toast(err.message, 'err'); } return; }
   // ── Projects ──
-  if (btn.classList.contains('del-proj-btn')) { if (!await customConfirm('Delete project?')) return; const ref = db.collection('projects').doc(id); const apps = await ref.collection('applications').get(); const b = db.batch(); apps.forEach(d => b.delete(d.ref)); b.delete(ref); await b.commit(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('del-proj-btn')) {
+    if (!await customConfirm('Delete project?')) return;
+    try {
+      const ref = db.collection('projects').doc(id);
+      const apps = await ref.collection('applications').get();
+      const b = db.batch();
+      apps.forEach(d => b.delete(d.ref));
+      b.delete(ref);
+      await b.commit();
+      toast('Deleted', 'ok');
+      await audit('Delete Project', id);
+    } catch (err) { toast(err.message, 'err'); } return;
+  }
   // ── Audit ──
   if (btn.classList.contains('del-audit-btn')) {
     if (!isPlatformOwner()) { toast('Only the Owner can delete logs', 'err'); return; }
     if (!await customConfirm('Delete this log entry?')) return;
-    await db.collection('auditLogs').doc(id).delete(); toast('Log deleted', 'ok'); return;
+    try {
+      await db.collection('auditLogs').doc(id).delete();
+      toast('Log deleted', 'ok');
+    } catch (err) { toast('Error: ' + err.message, 'err'); } return;
   }
   // ── FAQ ──
-  if (btn.classList.contains('del-faq-btn')) { if (!await customConfirm('Delete FAQ?')) return; await db.collection('faqs').doc(id).delete(); toast('Deleted', 'ok'); return; }
+  if (btn.classList.contains('edit-faq-btn')) {
+    const doc = await db.collection('faqs').doc(id).get();
+    if (!doc.exists) { toast('FAQ not found', 'err'); return; }
+    const data = doc.data();
+    if ($('faqQuestion')) $('faqQuestion').value = data.question || '';
+    if ($('faqAnswer')) $('faqAnswer').value = data.answer || '';
+    if ($('faqDocId')) $('faqDocId').value = id;
+    if ($('faqSaveBtn')) {
+      $('faqSaveBtn').innerHTML = '<i class="fas fa-save"></i> Save';
+    }
+    if ($('faqCancelEditBtn')) $('faqCancelEditBtn').style.display = 'inline-flex';
+    document.querySelector('button[data-pane="faq"]').click();
+    return;
+  }
+  if (btn.classList.contains('del-faq-btn')) {
+    if (!await customConfirm('Delete FAQ?')) return;
+    try {
+      await db.collection('faqs').doc(id).delete();
+      toast('Deleted', 'ok');
+      await audit('Delete FAQ', id);
+    } catch (err) { toast('Error: ' + err.message, 'err'); } return;
+  }
   // ── Event Proposals ──
   if (btn.classList.contains('approve-ev-proposal-btn')) {
     if (!await customConfirm('Approve and publish this event?')) return;
@@ -1327,23 +2032,37 @@ document.getElementById('mainContent').addEventListener('click', async e => {
       const snap = await db.collection('event-proposals').doc(id).get();
       if (!snap.exists) throw new Error('Proposal not found');
       const p = snap.data();
+      const dateMode = p.dateMode || 'exact';
+      const exactDate = p.date || null;
+      const month = p.evMonth ? Number(p.evMonth) : null;
+      const year = p.evYear ? Number(p.evYear) : null;
+      const dateText = p.dateText || (dateMode === 'exact' && exactDate
+        ? new Date(`${exactDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+        : dateMode === 'month' && month && year
+          ? `${MNAMES[month - 1]} ${year}`
+          : dateMode === 'year' && year
+            ? String(year)
+            : dateMode === 'custom'
+              ? p.customDt || 'TBD'
+              : 'TBD');
 
       // Build live event data
       const eventData = {
         title: p.title,
         category: p.category || 'General',
-        dateText: p.dateText || (p.dateMode === 'exact' ? new Date(p.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : (p.dateMode === 'month' ? `${MNAMES[p.evMonth - 1]} ${p.evYear} ` : p.customDt || 'TBD')),
-        startDate: p.date || null,
-        endDate: p.date || null,
-        dateMode: p.dateMode || 'exact',
-        dateMonth: p.evMonth ? parseInt(p.evMonth) : null,
-        dateYear: p.evYear ? parseInt(p.evYear) : null,
+        dateText,
+        startDate: dateMode === 'exact' ? exactDate : null,
+        endDate: dateMode === 'exact' ? exactDate : null,
+        dateMode,
+        dateMonth: dateMode === 'month' ? month : null,
+        dateYear: (dateMode === 'month' || dateMode === 'year') ? year : null,
+        customDateText: dateMode === 'custom' ? p.customDt || null : null,
         location: p.venue || '',
         description: p.desc || '',
         partner: p.partner || '',
         registrationLink: p.regLink || '',
         prize: p.prize || '',
-        maxParticipants: p.maxPart || '',
+        maxParticipants: Number.isInteger(Number(p.maxPart)) && Number(p.maxPart) > 0 ? Number(p.maxPart) : null,
         tags: (p.tags || '').split(',').map(t => t.trim()).filter(Boolean),
         featured: p.featured || false,
         imageUrl: p.image || null,
@@ -1354,8 +2073,6 @@ document.getElementById('mainContent').addEventListener('click', async e => {
       };
 
       await db.collection('events').add(eventData);
-      await db.collection('event-proposals').doc(id).delete();
-
       await db.collection('event-proposals').doc(id).delete();
 
       toast('Event published!', 'ok');
@@ -1431,31 +2148,73 @@ async function previewProposal(id) {
 if ($('closeDetailModal')) $('closeDetailModal').onclick = () => $('eventDetailModal').classList.remove('open');
 if ($('eventDetailModal')) $('eventDetailModal').onclick = e => { if (e.target === $('eventDetailModal')) $('eventDetailModal').classList.remove('open'); };
 
-// ── Mobile Sidebar Logic ──
 document.addEventListener('DOMContentLoaded', () => {
-  const menuToggle = $('menuToggle');
-  const sidebar = $('sidebar');
-  const overlay = $('sidebarOverlay');
-  
-  if (menuToggle && sidebar && overlay) {
-    menuToggle.onclick = () => {
-      sidebar.classList.add('open');
-      overlay.classList.add('open');
+  // ── Approved Resources Search, Filter & Add Handlers ──
+  let approvedSearchTimer;
+  if ($('approvedSearch')) $('approvedSearch').addEventListener('input', () => {
+    clearTimeout(approvedSearchTimer);
+    approvedSearchTimer = setTimeout(renderApprovedResources, 250);
+  });
+  if ($('approvedFilterYear')) $('approvedFilterYear').addEventListener('change', renderApprovedResources);
+  if ($('approvedFilterType')) $('approvedFilterType').addEventListener('change', renderApprovedResources);
+
+  const addResModal = $('addResourceModal');
+  if ($('openAddResourceModal') && addResModal) {
+    $('openAddResourceModal').onclick = () => addResModal.classList.add('open');
+  }
+  if ($('closeAddResourceModal') && addResModal) {
+    $('closeAddResourceModal').onclick = () => addResModal.classList.remove('open');
+  }
+  if ($('cancelAddResourceBtn') && addResModal) {
+    $('cancelAddResourceBtn').onclick = () => addResModal.classList.remove('open');
+  }
+  if (addResModal) {
+    addResModal.onclick = e => { if (e.target === addResModal) addResModal.classList.remove('open'); };
+  }
+
+  if ($('saveNewResourceBtn')) {
+    $('saveNewResourceBtn').onclick = async () => {
+      const title = ($('newResTitle') || {}).value?.trim();
+      const subject = ($('newResSubject') || {}).value?.trim();
+      const year = ($('newResYear') || {}).value;
+      const type = ($('newResType') || {}).value;
+      const link = ($('newResLink') || {}).value?.trim();
+      const uploaderName = ($('newResUploader') || {}).value?.trim() || 'Admin';
+
+      if (!title || !subject || !link) {
+        toast('Title, Subject, and Link are required', 'err');
+        return;
+      }
+
+      $('saveNewResourceBtn').disabled = true;
+      $('saveNewResourceBtn').innerHTML = '<i class="fas fa-spinner spin"></i> Saving…';
+
+      try {
+        await db.collection('resources').add({
+          title,
+          subject,
+          year: parseInt(year) || year,
+          type,
+          link,
+          uploaderName,
+          status: 'approved',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        toast('New resource added successfully!', 'ok');
+        await audit('Add Approved Resource', title);
+
+        // Reset form
+        if ($('newResTitle')) $('newResTitle').value = '';
+        if ($('newResSubject')) $('newResSubject').value = '';
+        if ($('newResLink')) $('newResLink').value = '';
+        if ($('newResUploader')) $('newResUploader').value = '';
+
+        if (addResModal) addResModal.classList.remove('open');
+      } catch (err) {
+        toast('Error: ' + err.message, 'err');
+      }
+      $('saveNewResourceBtn').disabled = false;
+      $('saveNewResourceBtn').innerHTML = '<i class="fas fa-plus"></i> Save Resource';
     };
-    
-    overlay.onclick = () => {
-      sidebar.classList.remove('open');
-      overlay.classList.remove('open');
-    };
-    
-    // Auto-close on nav item click (mobile)
-    sidebar.querySelectorAll('.nav-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (window.innerWidth <= 900) {
-          sidebar.classList.remove('open');
-          overlay.classList.remove('open');
-        }
-      });
-    });
   }
 });

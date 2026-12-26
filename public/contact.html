@@ -6,9 +6,17 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
      crossorigin="anonymous"></script>
   <title>Contact Us | The Ascent Circle</title>
+  <meta name="description" content="Get in touch with The Ascent Circle team for student support, event partnerships, feedback, or bug reports.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <link rel="stylesheet" href="css/contact.css"/>
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
 <body>
 
@@ -104,7 +112,7 @@
         <div class="info-card anim fl d2">
           <h3>Follow Us</h3>
           <div class="social-links">
-            <a href="https://chat.whatsapp.com/G7riibhO9XS4KzJTbm1m0O" target="_blank" class="soc-btn wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            <a href="https://chat.whatsapp.com/J418QS1U5nHAwemLw2TWXs" target="_blank" class="soc-btn wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>
             <a href="https://www.linkedin.com/company/the-ascent-circle" target="_blank" class="soc-btn li"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
             <a href="https://www.instagram.com/ascent_circle" target="_blank" class="soc-btn ig"><i class="fab fa-instagram"></i> Instagram</a>
           </div>
@@ -136,10 +144,10 @@
           <form id="form-question" novalidate>
             <div class="form-row">
               <div class="fg"><label>Full Name <span class="req">*</span></label><input type="text" name="q-name" placeholder="Rahul Sharma" required></div>
-              <div class="fg"><label>Phone <span class="req">*</span></label><input type="tel" name="q-phone" placeholder="9876543210" required pattern="^\+?\d{10,15}$"></div>
+              <div class="fg"><label>Phone <span class="req">*</span></label><input type="tel" name="q-phone" placeholder="10-digit mobile number" required pattern="^\+?\d{10,15}$"></div>
             </div>
             <div class="form-row">
-              <div class="fg"><label>Email</label><input type="email" name="q-email" placeholder="you@example.com"></div>
+              <div class="fg"><label>Email</label><input type="email" name="q-email" placeholder="Enter your email address"></div>
               <div class="fg"><label>Course</label><input type="text" name="q-course" placeholder="e.g. CSE, IT, ECE"></div>
             </div>
             <div class="fg"><label>Year / Semester</label><input type="text" name="q-class" placeholder="e.g. 2nd Year, Semester 4"></div>
@@ -165,9 +173,9 @@
           <form id="form-feedback" novalidate>
             <div class="form-row">
               <div class="fg"><label>Full Name <span class="req">*</span></label><input type="text" name="f-name" placeholder="Rahul Sharma" required></div>
-              <div class="fg"><label>Phone <span class="req">*</span></label><input type="tel" name="f-phone" placeholder="9876543210" required pattern="^\+?\d{10,15}$"></div>
+              <div class="fg"><label>Phone <span class="req">*</span></label><input type="tel" name="f-phone" placeholder="10-digit mobile number" required pattern="^\+?\d{10,15}$"></div>
             </div>
-            <div class="fg"><label>Email</label><input type="email" name="f-email" placeholder="you@example.com"></div>
+            <div class="fg"><label>Email</label><input type="email" name="f-email" placeholder="Enter your email address"></div>
             <div class="fg">
               <label>Overall Rating <span class="req">*</span></label>
               <div class="star-rating" id="starRating">
@@ -213,10 +221,10 @@
           <form id="form-proposal" novalidate>
             <div class="form-row">
               <div class="fg"><label>Contact Person <span class="req">*</span></label><input type="text" name="p-name" placeholder="Full Name" required></div>
-              <div class="fg"><label>Phone <span class="req">*</span></label><input type="tel" name="p-phone" placeholder="9876543210" required pattern="^\+?\d{10,15}$"></div>
+              <div class="fg"><label>Phone <span class="req">*</span></label><input type="tel" name="p-phone" placeholder="10-digit mobile number" required pattern="^\+?\d{10,15}$"></div>
             </div>
             <div class="form-row">
-              <div class="fg"><label>Email <span class="req">*</span></label><input type="email" name="p-email" placeholder="org@example.com" required></div>
+              <div class="fg"><label>Email <span class="req">*</span></label><input type="email" name="p-email" placeholder="Enter organization email" required></div>
               <div class="fg"><label>Organisation / College <span class="req">*</span></label><input type="text" name="p-org" placeholder="Company or College name" required></div>
             </div>
             <div class="fg"><label>Partnership Type <span class="req">*</span></label>
@@ -315,19 +323,15 @@
 </footer>
 
 <!-- Firebase SDKs -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-<script src="js/firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
 
 <script src="js/contact.js"></script>
 <!-- AURA CHATBOT WIDGET -->
 <link rel="stylesheet" href="css/aura.css">
 <div class="aura-fab-container">
   <div class="aura-fab-label">Chat with Aura ✨</div>
-  <button id="aura-fab">
+  <button type="button" id="aura-fab" aria-label="Open Aura AI chat">
     <i class="fas fa-robot"></i>
   </button>
 </div>

@@ -79,9 +79,11 @@
     [data-theme="dark"] .theme-toggle-float{color:var(--gold);}
 
     /* GOOGLE BTN */
-    .google-btn{width:100%;padding:.82rem 1rem;border:1.5px solid var(--border2);border-radius:10px;background:var(--card);color:var(--text);font-family:var(--f-body);font-size:.92rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.75rem;transition:background .2s,border-color .2s,box-shadow .2s;}
+    .google-btn{width:100%;padding:.82rem 1rem;border:1.5px solid var(--border2);border-radius:10px;background:var(--card);color:var(--text);font-family:var(--f-body);font-size:.92rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.75rem;transition:all .2s ease;}
     .google-btn:hover{background:var(--sky);border-color:var(--blue-light);box-shadow:var(--shadow-sm);}
-    .google-btn img{width:18px;height:18px;}
+    [data-theme="dark"] .google-btn{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.15);color:#ffffff;}
+    [data-theme="dark"] .google-btn:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);}
+    .google-btn img, .google-btn svg{width:18px;height:18px;flex-shrink:0;}
 
     /* DIVIDER */
     .divider{display:flex;align-items:center;gap:.75rem;margin:1.3rem 0;}
@@ -133,6 +135,7 @@
     /* ══ FORGOT PASSWORD MODAL ══ */
     .fp-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(11,34,64,.55);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;}
     .fp-overlay.open{display:flex;animation:fpFadeIn .25s ease;}
+    .fp-btn[hidden], [hidden].fp-btn{display:none!important;}
     @keyframes fpFadeIn{from{opacity:0}to{opacity:1}}
     .fp-box{background:var(--card);border-radius:20px;padding:2rem;max-width:420px;width:100%;box-shadow:var(--shadow-lg);position:relative;animation:fpSlideUp .35s cubic-bezier(.2,.8,.3,1);}
     @keyframes fpSlideUp{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
@@ -189,13 +192,145 @@
     @keyframes loadBar{from{width:0}to{width:100%}}
     @keyframes loaderPulse{0%,100%{opacity:1}50%{opacity:.6}}
 
+    /* MOBILE BRAND LOGO (DEFAULT HIDDEN ON DESKTOP) */
+    .mobile-brand-logo {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      margin-bottom: 1.2rem;
+    }
+    .mobile-brand-logo img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .mobile-brand-logo span {
+      font-family: var(--f-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .mobile-brand-logo span {
+      color: #ffffff;
+    }
+
     /* RESPONSIVE */
     @media(max-width:900px){
       .auth-left{display:none;}
-      .auth-right{margin-left:0;padding:1.5rem 1rem;}
-      .auth-card{padding:2rem 1.5rem;}
+      .auth-right{margin-left:0;padding:2.5rem 1.2rem;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+      .auth-card{padding:2rem 1.4rem;max-width:440px;margin:0 auto;}
+      .mobile-brand-logo{display:flex;}
+      .theme-toggle-float{top:1rem;right:1rem;width:40px;height:40px;}
+    }
+    @media(max-width:768px){
+      #login-password {
+        height:48px !important;
+        line-height:48px;
+        padding-right:52px !important;
+      }
+      #passToggle {
+        position:absolute !important;
+        right:0 !important;
+        top:0 !important;
+        bottom:0 !important;
+        left:auto !important;
+        width:44px !important;
+        max-width:44px !important;
+        min-width:44px !important;
+        height:100% !important;
+        min-height:48px !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0;
+        border-left:1px solid var(--border);
+        border-radius:0 10px 10px 0;
+        background:transparent;
+        z-index:3;
+      }
     }
     @media(max-width:480px){
-      .auth-card{padding:1.6rem 1.2rem;border-radius:16px;}
+      .fp-overlay{padding:.75rem;}
+      .fp-box{width:100%;max-width:360px;padding:1.25rem 1rem 1rem;border-radius:16px;max-height:calc(100dvh - 1.5rem);overflow-y:auto;text-align:left;}
+      .fp-icon{display:none !important;}
+      .fp-title{font-size:1.25rem;margin:0 2.5rem .45rem;text-align:center;}
+      .fp-sub{margin:0 0 1rem;font-size:.78rem;line-height:1.45;text-align:center;}
+      .fp-input-wrap{margin-bottom:.75rem;}
+      .fp-input-wrap input{height:48px;font-size:16px !important;padding:.75rem 1rem .75rem 3.1rem !important;}
+      .fp-input-wrap i.fp-field-icon{left:1.05rem !important;font-size:.9rem;}
+      .fp-btn{width:100% !important;height:48px !important;min-height:48px !important;margin-top:.75rem;font-size:.88rem !important;border-radius:10px !important;}
+      .fp-back{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:.25rem;padding:.5rem;font-size:.82rem;}
+      .fp-close{width:44px;height:44px;top:.35rem;right:.35rem;z-index:2;}
+      .auth-right{padding:1.5rem .85rem;}
+      .auth-card{padding:1.6rem 1.1rem;border-radius:16px;box-shadow:var(--shadow-sm);}
       .auth-card-header h2{font-size:1.4rem;}
+      .auth-card-header p{font-size:.8rem;}
+      /* Prevent iOS Safari auto-zoom on input focus */
+      .input-wrap input,
+      .input-wrap select {
+        font-size: 16px !important;
+        padding-top: .8rem;
+        padding-bottom: .8rem;
+      }
+      .google-btn{padding:.85rem .8rem;font-size:.9rem;min-height:48px;}
+      .google-btn:active,.submit-btn:active,.fp-btn:active{transform:scale(0.98);}
+      .submit-btn,.fp-btn{min-height:48px;font-size:.88rem;}
+      #login-password { padding-right: 3.25rem !important; }
+      #passToggle {
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 44px !important;
+        max-width: 44px !important;
+        min-width: 44px !important;
+        min-height: 48px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-left: 1px solid var(--border);
+        border-radius: 0 10px 10px 0;
+        background: transparent;
+        z-index: 2;
+      }
+      #fpVerifyBtn[hidden] { display: none !important; }
     }
+
+    #fpVerifyBtn[hidden],
+    #fpVerifyBtn.hidden { display: none !important; }
+
+    @media(max-width:768px){
+      body:has(.auth-card) #login-password {
+        box-sizing:border-box !important;
+        height:48px !important;
+        min-height:48px !important;
+        line-height:48px !important;
+        padding:12.8px 52px 12.8px 40px !important;
+      }
+      body:has(.auth-card) #passToggle {
+        position:absolute !important;
+        right:0 !important;
+        left:auto !important;
+        top:0 !important;
+        bottom:0 !important;
+        width:44px !important;
+        max-width:44px !important;
+        min-width:44px !important;
+        height:48px !important;
+        min-height:48px !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0;
+        border-left:1px solid var(--border);
+        border-radius:0 10px 10px 0;
+        background:transparent;
+        z-index:10;
+      }
+      body:has(.auth-card) .input-wrap i.field-icon {
+        left:.9rem !important;
+        z-index:11;
+      }
+    }
+

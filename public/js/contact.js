@@ -68,13 +68,49 @@ function formatEmailBody(type, d) {
   return lines.join('\n');
 }
 
+
 /* ═══════════════════════════════════════════
    PAGE LOADER
 ═══════════════════════════════════════════ */
+function sanitizeString(str) {
+  if (typeof str !== 'string') return str;
+  return str
+    .replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, '') // Strip script tags completely
+    .replace(/<\/?[^>]+(>|$)/g, '')                     // Strip all HTML tags
+    .trim();
+}
+
+function injectMathCaptchas() {
+  document.querySelectorAll('form').forEach(form => {
+    if (form.querySelector('.math-captcha-wrap') || !form.querySelector('.submit-btn')) return;
+
+    const val1 = Math.floor(Math.random() * 8) + 2;
+    const val2 = Math.floor(Math.random() * 8) + 2;
+    form._mathAnswer = val1 + val2;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'fg math-captcha-wrap';
+    wrap.style.margin = '1.2rem 0';
+    wrap.innerHTML = `
+      <label style="font-weight: 500; font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 0.5rem; text-align: left;">
+        Security Check: What is ${val1} + ${val2}? <span class="req">*</span>
+      </label>
+      <input type="number" class="math-captcha-input" placeholder="Your answer" required 
+             style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-size: 0.95rem;">
+    `;
+    const btn = form.querySelector('.submit-btn');
+    btn.parentNode.insertBefore(wrap, btn);
+  });
+}
+
 window.addEventListener('load', () => {
   setTimeout(() => document.getElementById('page-loader').classList.add('hide'), 900);
   document.body.classList.add('loaded');
+  // Initialize load time and math captchas
+  document.querySelectorAll('form').forEach(f => f._loadTime = Date.now());
+  injectMathCaptchas();
 });
+
 
 /* ═══════════════════════════════════════════
    NAVBAR SCROLL
@@ -204,11 +240,23 @@ function handleSubmit({ formId, btnId, msgId, collection, type, validate, buildD
       return;
     }
 
+    // Spam check: Math captcha
+    const mathInput = this.querySelector('.math-captcha-input');
+    if (mathInput) {
+      const userAns = parseInt(mathInput.value, 10);
+      if (isNaN(userAns) || userAns !== this._mathAnswer) {
+        showMsg(msgId, 'error', '<i class="fas fa-exclamation-circle"></i> Verification failed. Please solve the security question correctly.');
+        showToast('Verification failed. Correct the security question.', 'error');
+        btn.disabled = false; btn.innerHTML = originalHTML;
+        return;
+      }
+    }
+
     // Spam check: Timing (too fast < 2s)
     const timeTaken = Date.now() - (this._loadTime || 0);
     if (timeTaken < 2000) {
       console.warn('Submission too fast');
-      // Just ignore or show error
+      showMsg(msgId, 'error', 'Please wait a moment before submitting the form again.');
       btn.disabled = false; btn.innerHTML = originalHTML;
       return;
     }
@@ -229,6 +277,13 @@ function handleSubmit({ formId, btnId, msgId, collection, type, validate, buildD
       data.status = 'new';
       data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
       data.type = type;
+
+      // Anti-XSS and DB triggers bypass prevention: sanitize all input strings
+      for (const key in data) {
+        if (typeof data[key] === 'string') {
+          data[key] = sanitizeString(data[key]);
+        }
+      }
 
       // Add current user if logged in
       const user = auth.currentUser;

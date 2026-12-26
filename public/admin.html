@@ -6,16 +6,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416446439619300"
      crossorigin="anonymous"></script>
-  <title>Admin Panel — The Ascent Circle</title>
+  <title>Admin Panel | The Ascent Circle</title>
+  <meta name="description" content="Admin control center for managing members, moderating notes and proposals, publishing announcements, and organizing media on The Ascent Circle.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
   <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="css/admin.css?v=1.7">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/pwa.css">
+  <link rel="stylesheet" href="css/admin.css?v=3.6">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b2240">
-  <link rel="apple-touch-icon" href="assets/images/ascentcirclelogo.png">
+  <script>
+    if ('serviceWorker' in navigator) {
+      const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+      if (hadServiceWorkerController) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+      }
+
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        .then((registration) => registration.update())
+        .catch((error) => console.error('[PWA] Admin service worker update failed', error));
+    }
+  </script>
+  <link rel="stylesheet" href="css/mobile.css?v=3.9">
+  <link rel="stylesheet" href="css/ui-polish.css?v=1.0">
+  <script src="js/ui-polish.js?v=1.0"></script>
 </head>
 
 <body>
@@ -48,6 +68,7 @@
         Resources</button>
       <button class="nav-item" data-pane="events"><i class="fas fa-calendar-alt"></i> Events</button>
       <button class="nav-item" data-pane="walloffame"><i class="fas fa-trophy"></i> Wall of Fame</button>
+      <button class="nav-item" data-pane="team-gallery"><i class="fas fa-images"></i> Team Gallery</button>
       <button class="nav-item" data-pane="faq"><i class="fas fa-book"></i> FAQs</button>
       <button class="nav-item" data-pane="contributions"><i class="fas fa-inbox"></i> Contributions</button>
       <button class="nav-item" data-pane="projects"><i class="fas fa-project-diagram"></i> Projects</button>
@@ -67,12 +88,12 @@
   <!-- ══ MAIN ══ -->
   <div class="main" id="mainContent">
     <div class="topbar">
-      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><i class="fas fa-bars"></i></button>
       <div class="topbar-title" id="topbarTitle">Dashboard</div>
       <div class="topbar-right">
-        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Change theme"><i class="fas fa-moon" id="themeIcon"></i></button>
         <span class="admin-badge" id="adminBadge">Admin</span>
-        <button class="logout-btn" id="logoutBtn2"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        <button class="logout-btn" id="logoutBtn2" aria-label="Log out"><i class="fas fa-sign-out-alt"></i> Logout</button>
       </div>
     </div>
 
@@ -221,7 +242,7 @@
           </div>
           <div class="search-row">
             <div class="search-wrap"><i class="fas fa-search"></i><input id="userSearch"
-                placeholder="Search name, phone, course, college…"></div>
+                aria-label="Search by name, phone, course or college" placeholder="Search users…"></div>
             <select id="userSort" style="width:175px;">
               <option value="name">Sort: Name</option>
               <option value="createdAt">Joined Date</option>
@@ -229,27 +250,24 @@
               <option value="course">Course</option>
               <option value="role">Role</option>
             </select>
+            <label style="display:flex;align-items:center;gap:0.4rem;color:var(--muted);font-size:0.82rem;margin-left:1rem;">
+              <input type="checkbox" id="showIncompleteUsers" style="accent-color:var(--blue);"> Incomplete only
+            </label>
             <span id="userStats" style="font-size:.8rem;color:var(--muted);"></span>
           </div>
           <div class="table-wrap">
                 <table class="table" id="usersTable">
                   <thead>
                     <tr>
-                      <th style="width:40px;">Type</th>
-                      <th>Full Name</th>
-                      <th>Email & Status</th>
-                      <th>Joined</th>
-                  <th>Phone</th>
-                  <th>Course</th>
-                  <th>College</th>
-                  <th>Year</th>
-                  <th>Role</th>
-                  <th>Actions</th>
-                </tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Phone</th>
+                      <th>Actions</th>
+                    </tr>
               </thead>
               <tbody id="usersTbody">
                 <tr class="empty-row">
-                  <td colspan="10"><i class="fas fa-spinner spin"></i> Loading…</td>
+                  <td colspan="4"><i class="fas fa-spinner spin"></i> Loading…</td>
                 </tr>
               </tbody>
             </table>
@@ -423,9 +441,41 @@
       <!-- APPROVED RESOURCES -->
       <div class="pane" id="pane-resources-approved">
         <div class="card">
-          <div class="card-header">
-            <div class="card-title">Approved Resources</div>
+          <div class="card-header" style="flex-wrap:wrap; gap:0.8rem; align-items:center;">
+            <div>
+              <div class="card-title">Approved Resources</div>
+              <div class="card-sub">Search, filter, edit details, or add new approved study materials.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="openAddResourceModal" style="margin-left:auto;">
+              <i class="fas fa-plus"></i> Add Resource
+            </button>
           </div>
+
+          <!-- SEARCH & FILTER BAR -->
+          <div class="search-row" style="padding:1rem 1.5rem 0.5rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; border-bottom:1px solid var(--border1);">
+            <div class="search-wrap" style="flex:1; min-width:220px;">
+              <i class="fas fa-search"></i>
+              <input id="approvedSearch" placeholder="Search title, subject, uploader, link…">
+            </div>
+            <select id="approvedFilterYear" style="width:130px; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--border2); font-size:0.85rem; background:var(--surface);">
+              <option value="all">All Years</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+            <select id="approvedFilterType" style="width:140px; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--border2); font-size:0.85rem; background:var(--surface);">
+              <option value="all">All Types</option>
+              <option value="Notes">Notes</option>
+              <option value="Past Paper">Past Paper</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Lab Manual">Lab Manual</option>
+              <option value="Project Report">Project Report</option>
+              <option value="Other">Other</option>
+            </select>
+            <span id="approvedStats" style="font-size:0.8rem; color:var(--muted); margin-left:auto; font-weight:500;"></span>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
@@ -441,7 +491,7 @@
               </thead>
               <tbody id="approvedTbody">
                 <tr class="empty-row">
-                  <td colspan="7"><i class="fas fa-spinner spin"></i></td>
+                  <td colspan="7"><i class="fas fa-spinner spin"></i> Loading approved resources...</td>
                 </tr>
               </tbody>
             </table>
@@ -527,21 +577,46 @@
             </table>
           </div>
         </div>
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i class="fas fa-hourglass-half" style="color:var(--gold);margin-right:.4rem;"></i> Pending Wall of Fame Nominations</div>
+              <div class="card-sub">Review member nominations and approve them to publish on the Wall of Fame.</div>
+            </div>
+            <span class="badge badge-gold" id="pendingWofCount" style="font-size:.8rem;padding:.3rem .7rem;">0</span>
+          </div>
+          <div id="pendingWofList" style="padding:0 1rem 1rem;"><div style="text-align:center;padding:2rem;color:var(--muted);"><i class="fas fa-spinner spin"></i></div></div>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <!-- TEAM GALLERY -->
+      <div class="pane" id="pane-team-gallery">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title"><i class="fas fa-images"></i> Shared Team Gallery</div><div class="card-sub">Manage common team moments shown on the public Team page.</div></div>
+          </div>
+          <textarea id="adminTeamGalleryPhotos" rows="6" placeholder="One photo URL or library path per line"></textarea>
+          <button type="button" class="btn btn-ghost btn-sm" id="openAdminTeamGalleryLibrary" style="margin-top:.7rem;"><i class="fas fa-images"></i> Choose or upload photos</button>
+          <div id="adminTeamGalleryLibrary" class="photo-library" hidden></div>
+          <div id="adminTeamGalleryPreview" class="team-gallery-admin-preview"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:1rem;"><button type="button" class="btn btn-primary" id="saveAdminTeamGallery"><i class="fas fa-save"></i> Save Team Gallery</button></div>
+          <div id="adminTeamGalleryStatus" class="form-message" style="display:none;margin-top:1rem;padding:.7rem;border-radius:8px;"></div>
+        </div>
       </div>
 
       <!-- FAQs -->
       <div class="pane" id="pane-faq">
         <div class="card">
           <div class="card-title" style="margin-bottom:1.2rem;">FAQ Management</div>
-          <form id="addFaqForm"
-            style="display:grid;grid-template-columns:1fr 1fr auto;gap:.75rem;align-items:end;margin-bottom:1.5rem;">
-            <div><label
-                style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35rem;">Question</label><input
+          <form id="addFaqForm" class="admin-inline-form">
+            <div class="form-group"><label for="faqQuestion">Question</label><input
                 id="faqQuestion" type="text" placeholder="Question" required></div>
-            <div><label
-                style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35rem;">Answer</label><input
+            <div class="form-group"><label for="faqAnswer">Answer</label><input
                 id="faqAnswer" type="text" placeholder="Answer" required></div>
-            <button type="submit" class="btn btn-success"><i class="fas fa-plus"></i> Add</button>
+            <input type="hidden" id="faqDocId">
+            <button type="submit" class="btn btn-success" id="faqSaveBtn"><i class="fas fa-plus"></i> Add</button>
+            <button type="button" class="btn btn-ghost" id="faqCancelEditBtn" style="display:none;">Cancel</button>
           </form>
           <div class="table-wrap">
             <table>
@@ -768,7 +843,7 @@
         </div>
         <div class="date-mode-fields" id="dm-custom">
           <div class="form-group"><label>Custom Date Text <span class="req">*</span></label><input id="evCustomDate"
-              placeholder="e.g. Coming Soon, Q3 2025, TBD"></div>
+              placeholder="e.g. Oct 2026 or Schedule TBA"></div>
         </div>
 
         <div class="fg-row">
@@ -813,10 +888,12 @@
               <i class="fas fa-eye"></i> Preview
             </button>
           </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="openAdminEventPhotoLibrary" style="margin-top:.6rem;"><i class="fas fa-images"></i> Choose banner from library</button>
+          <div id="adminEventPhotoLibrary" class="photo-library" data-upload="true" hidden></div>
           <!-- Live preview strip -->
           <div id="evImgPreviewWrap"
             style="display:none;margin-top:.6rem;border-radius:12px;overflow:hidden;border:1.5px solid var(--border2);position:relative;">
-            <img id="evImgPreview" alt="Banner preview"
+            <img id="evImgPreview" alt="Banner preview" loading="lazy" decoding="async"
               style="width:100%;max-height:180px;object-fit:cover;display:block;">
             <button type="button" id="clearEvImg"
               style="position:absolute;top:.4rem;right:.4rem;background:rgba(11,34,64,.55);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;"><i
@@ -877,7 +954,7 @@
               style="font-size:.85rem;">
           </div>
           <div class="img-path-preview-wrap" id="annImgPathPreviewWrap">
-            <img id="annImgPathPreview" alt="Preview">
+            <img id="annImgPathPreview" alt="Preview" loading="lazy" decoding="async">
             <div class="img-path-error" id="annImgPathError" style="display:none;">Image not found — check the path.
             </div>
           </div>
@@ -981,18 +1058,31 @@
         </div>
         <div class="form-group"><label>Name / Title <span class="req">*</span></label><input id="wofName"
             placeholder="Person's name or award title" required></div>
-        <div class="fg-row">
-          <div class="form-group"><label>CGPA / Prize</label><input id="wofCgpa" placeholder="e.g. 9.48 or First Prize">
-          </div>
-          <div class="form-group"><label>Course / Organisation</label><input id="wofCourse"
-              placeholder="e.g. BE CSE or IIT Delhi"></div>
+        <div class="fg-row wof-field" data-categories="academic">
+          <div class="form-group"><label>CGPA</label><input id="wofCgpa" type="number" min="0" max="10" step="0.01" placeholder="e.g. 9.48"></div>
+          <div class="form-group"><label>Course</label><input id="wofCourse" placeholder="e.g. BE CSE"></div>
+        </div>
+        <div class="fg-row wof-field" data-categories="event">
+          <div class="form-group"><label>Event / Competition</label><input id="wofAwardName" placeholder="e.g. Ascent Hackathon 2026"></div>
+          <div class="form-group"><label>Prize / Position</label><input id="wofPrize" placeholder="e.g. First Prize"></div>
+        </div>
+        <div class="form-group wof-field" data-categories="event"><label>Team Members</label><input id="wofTeam" placeholder="Names separated by commas"></div>
+        <div class="fg-row wof-field" data-categories="contributor">
+          <div class="form-group"><label>Contribution / Role</label><input id="wofAwardNameContributor" placeholder="e.g. Mentoring or Event Volunteer"></div>
+          <div class="form-group"><label>Points / Impact</label><input id="wofPoints" type="number" min="0" placeholder="e.g. 1250"></div>
+        </div>
+        <div class="fg-row wof-field" data-categories="community">
+          <div class="form-group"><label>Honour / Recognition</label><input id="wofAwardNameCommunity" placeholder="e.g. Community Excellence Award"></div>
+          <div class="form-group"><label>Awarding Organisation</label><input id="wofOrganisation" placeholder="e.g. GDG Jalandhar"></div>
         </div>
         <div class="form-group"><label>Description / Quote</label><textarea id="wofDesc"
             placeholder="Short description or inspiring quote…"></textarea></div>
         <div class="fg-row">
-          <div class="form-group"><label>Photo URL</label><input id="wofPhoto" type="url" placeholder="https://…"></div>
+          <div class="form-group"><label>Photo URL or Local Image Path</label><input id="wofPhoto" type="text" placeholder="assets/images/WALLOFFAME/photo.jpg or https://…"></div>
           <div class="form-group"><label>Year</label><input id="wofYear" placeholder="e.g. 2025"></div>
         </div>
+        <div class="form-group wof-field" data-categories="academic,event,contributor,community"><label>Additional Photos <span style="font-weight:400;color:var(--muted);">(select as many as needed)</span></label><textarea id="wofPhotos" rows="3" placeholder="Selected photos appear here, one per line"></textarea><button type="button" class="btn btn-ghost btn-sm" id="openWofPhotoLibrary"><i class="fas fa-images"></i> Choose multiple photos from library</button><div id="wofPhotoLibrary" class="photo-library" data-upload="true" hidden></div></div>
+        <div id="wofPhotoPreviewWrap" style="display:none;margin-bottom:1rem;border-radius:10px;overflow:hidden;border:1px solid var(--border2);"><img id="wofPhotoPreview" alt="Photo preview" loading="lazy" decoding="async" style="width:100%;max-height:180px;object-fit:cover;display:block;"></div>
         <div class="modal-footer">
           <button class="btn btn-ghost" id="closeWofModal2"><i class="fas fa-times"></i> Cancel</button>
           <button class="btn btn-primary" id="saveWofBtn"><i class="fas fa-save"></i> Save Entry</button>
@@ -1007,7 +1097,7 @@
   <div class="preview-modal-overlay" id="annPreviewModal">
     <div class="preview-popup">
       <button class="close-preview" id="closeAnnPreview"><i class="fas fa-times"></i></button>
-      <img class="ann-banner-img" id="previewBannerImg" alt="Banner">
+      <img class="ann-banner-img" id="previewBannerImg" alt="Banner" loading="lazy" decoding="async">
       <div class="ann-icon-preview" id="previewIcon">📢</div>
       <div class="ann-title-preview" id="previewTitle">Announcement Title</div>
       <div class="ann-msg-preview" id="previewMsg">Your message here.</div>
@@ -1019,45 +1109,12 @@
     </div>
   </div>
 
-  <!-- NOTIFICATIONS -->
-  <div class="pane" id="pane-notifications">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Push Notifications</div>
-          <div class="card-sub">Send a broadcast notification to all installed app users.</div>
-        </div>
-      </div>
-      <div class="card-body" style="padding:1.5rem;">
-        <div class="form-group">
-          <label>Notification Title</label>
-          <input id="push-title" placeholder="e.g. New Event Live!">
-        </div>
-        <div class="form-group">
-          <label>Message Body</label>
-          <textarea id="push-body" placeholder="e.g. Join our upcoming hackathon this weekend!"></textarea>
-        </div>
-        <div class="form-group">
-          <label>Target URL (Optional)</label>
-          <input id="push-url" placeholder="e.g. https://ascentcircle.web.app/events.html">
-        </div>
-        <button class="btn btn-primary" id="sendPushBtn" style="margin-top:1rem;">
-          <i class="fas fa-paper-plane"></i> Send Broadcast
-        </button>
-        <div class="info-note" style="margin-top:1.5rem;">
-          <i class="fas fa-info-circle"></i>
-          <p>Notifications will be delivered to all users who have granted permission and have the app installed as a PWA.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- EVENT DETAIL MODAL (PREVIEW) -->
   <div class="detail-overlay" id="eventDetailModal">
     <div class="detail-box">
       <button class="detail-close" id="closeDetailModal"><i class="fas fa-times"></i></button>
       <div class="detail-img-wrap" id="dt-img-wrap">
-        <img id="dt-img" src="" alt="Event Banner">
+        <img id="dt-img" src="" alt="Event Banner" loading="lazy" decoding="async">
         <div id="dt-fallback" style="display:none; padding: 4rem; text-align: center;">
           <i class="fas fa-calendar-alt" style="font-size: 4rem; color: var(--muted); opacity: 0.3;"></i>
         </div>
@@ -1103,12 +1160,66 @@
           <div style="color:var(--muted); font-size:0.85rem;">
             <i class="fas fa-users"></i> <span id="dt-capacity">Previewing details</span>
           </div>
-          <a href="#" class="detail-reg-btn">Registration View Only</a>
+          <span class="detail-reg-btn" aria-disabled="true">Registration View Only</span>
         </div>
       </div>
     </div>
   </div>
   <!-- FIREBASE v9 compat & global config -->
+  <!-- ══ ADD APPROVED RESOURCE MODAL ══ -->
+  <div class="modal" id="addResourceModal">
+    <div class="modal-box" style="max-width: 540px;">
+      <div class="modal-header">
+        <div class="modal-title"><i class="fas fa-plus-circle" style="margin-right:.5rem;color:var(--navy-mid);"></i> Add Approved Resource</div>
+        <button class="modal-close" id="closeAddResourceModal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newResTitle">Title <span class="req">*</span></label>
+          <input id="newResTitle" placeholder="e.g. Operating Systems Unit 3 Notes" required>
+        </div>
+        <div class="form-group">
+          <label for="newResSubject">Subject <span class="req">*</span></label>
+          <input id="newResSubject" placeholder="e.g. Operating Systems" required>
+        </div>
+        <div class="resource-form-grid">
+          <div class="form-group">
+            <label for="newResYear">Year <span class="req">*</span></label>
+            <select id="newResYear">
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newResType">Type <span class="req">*</span></label>
+            <select id="newResType">
+              <option value="Notes">Notes</option>
+              <option value="Past Paper">Past Paper</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Lab Manual">Lab Manual</option>
+              <option value="Project Report">Project Report</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newResLink">Drive / Resource Link <span class="req">*</span></label>
+          <input id="newResLink" type="url" placeholder="https://drive.google.com/..." required>
+        </div>
+        <div class="form-group">
+          <label for="newResUploader">Uploader Name</label>
+          <input id="newResUploader" placeholder="Admin (default)">
+        </div>
+        <div class="modal-footer" style="padding-top:1rem; border-top:1px solid var(--border1); display:flex; justify-content:flex-end; gap:0.6rem;">
+          <button class="btn btn-ghost" id="cancelAddResourceBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="saveNewResourceBtn" type="button"><i class="fas fa-plus"></i> Save Resource</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- USER DETAILS MODAL -->
   <div class="modal" id="userDetailsModal">
     <div class="modal-box" style="max-width: 600px;">
@@ -1125,13 +1236,10 @@
     </div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js?v=1.10"></script>
   <script src="js/auth-guard.js"></script>
-  <script src="js/admin.js?v=1.7"></script>
+  <script src="js/admin.js?v=2.4"></script>
   
 </body>
 

@@ -1653,3 +1653,188 @@ footer a:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ─── HOMEPAGE SAAS MOBILE POLISH ─── */
+@media (max-width: 768px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .nav-inner { height: 64px; padding-inline: 0.75rem; }
+  .nav-brand { min-width: 0; }
+  .nav-brand span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-theme-toggle, .nav-toggle { width: 44px; height: 44px; }
+  .hero { min-height: 480px; padding: 64px 1rem 48px; }
+  .hero-dots { opacity: 0.7; }
+  .hero-badge { max-width: 100%; font-size: 0.66rem; text-align: center; }
+  .hero-title { font-size: clamp(2.25rem, 12vw, 3.1rem); line-height: 1.02; }
+  .hero-desc { max-width: 590px; font-size: 0.92rem; line-height: 1.65; }
+  .hero-social-btns { width: 100%; max-width: 420px; display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+  .social-btn { width: 100%; min-height: 48px; justify-content: center; }
+  .stats-bar { margin: 0; border-radius: 0; }
+  .stats-inner { padding: 0.75rem; gap: 0.5rem; }
+  .stat-item { min-width: 0; min-height: 82px; justify-content: center; padding: 0.75rem 0.5rem; }
+  .stat-num { font-size: 1.35rem; }
+  .stat-label { font-size: 0.62rem; line-height: 1.25; }
+  .notes-highlight-banner { margin: 1rem 0.75rem; }
+  .notes-banner-inner { padding: 1.25rem 1rem; }
+  .notes-banner-inner h2 { font-size: 1.35rem; }
+  .notes-highlight-banner p { font-size: 0.82rem; }
+  .notes-highlights-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .notes-pill { justify-content: center; font-size: 0.68rem; }
+  .notes-banner-btn { width: 100%; justify-content: center; }
+  .section { padding: 3.25rem 0.75rem; }
+  .section-inner { width: 100%; max-width: 100%; }
+  .section-header { margin-bottom: 1.5rem; }
+  .section-heading { font-size: clamp(1.55rem, 7vw, 2rem); }
+  .section-sub { font-size: 0.86rem; }
+  .query-layout { gap: 1rem; }
+  .query-form-wrap, .faq-wrap { width: 100%; padding: 1.1rem; border-radius: 12px; }
+  .query-form-wrap h3, .faq-wrap h3 { font-size: 1.18rem; }
+  .form-row { grid-template-columns: 1fr; gap: 0.75rem; }
+  .query-form-wrap input, .query-form-wrap textarea, .query-form-wrap .submit-btn { width: 100%; font-size: 16px; }
+  .query-form-wrap input { min-height: 48px; }
+  .query-form-wrap textarea { min-height: 112px; }
+  .submit-btn { min-height: 48px; }
+  .quick-grid { gap: 0.65rem; }
+  .quick-card { min-height: 190px; padding: 1.1rem; }
+  .quick-card h3 { font-size: 1.05rem; }
+  .quick-card p { font-size: 0.82rem; }
+  .tabs-nav { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+  .tab-btn { min-height: 44px; padding: 0.55rem 0.25rem; font-size: 0.72rem; }
+  .year-title { text-align: center; }
+  .roadmap-grid { gap: 0.65rem; }
+  .roadmap-card { min-height: 160px; }
+  .features-grid { gap: 0.65rem; }
+  .feature-card { min-height: 220px; }
+  footer { padding: 1.5rem 0.75rem calc(104px + env(safe-area-inset-bottom)); }
+  .footer-contact { display: grid; grid-template-columns: 1fr; width: 100%; margin: 0 0 1rem; gap: 0.5rem; }
+  .footer-contact span { display: block; width: 100%; margin: 0; min-height: 44px; padding: 0.65rem 0.75rem; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; }
+  .footer-contact span a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  .footer-links { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; margin: 0 0 1rem; }
+  .footer-links a { text-align: center; }
+  .mobile-bottom-nav { left: 0.5rem !important; right: 0.5rem !important; bottom: max(0.45rem, env(safe-area-inset-bottom)) !important; }
+}
+
+@media (max-width: 480px) {
+  .faq-wrap {
+    max-height: 520px;
+    overflow-y: auto;
+  }
+  .faq-wrap h3 { font-size: 1.12rem; }
+  .faq-wrap > p { font-size: 0.78rem; line-height: 1.5; }
+  .faq-item { padding: 0.75rem 0; }
+  .faq-q { font-size: 0.82rem; line-height: 1.4; gap: 0.4rem; }
+  .faq-a { font-size: 0.78rem; line-height: 1.5; padding-left: 1.05rem; }
+  .see-all-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    margin-top: 0.75rem;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+  }
+
+  .query-form-wrap,
+  .query-form-wrap * {
+    transform: none !important;
+  }
+  .query-form-wrap input,
+  .query-form-wrap textarea {
+    position: relative;
+    z-index: 3;
+    caret-color: var(--blue-light);
+    user-select: text;
+    -webkit-user-select: text;
+    pointer-events: auto;
+  }
+  .query-form-wrap input:focus,
+  .query-form-wrap textarea:focus {
+    position: relative;
+    z-index: 4;
+    transform: none !important;
+  }
+  .query-section { padding-top: 2.25rem; padding-bottom: calc(2.25rem + 78px); }
+  .query-layout { gap: 0.75rem; }
+  .query-form-wrap,
+  .faq-wrap { padding: 1rem 0.85rem; border-radius: 10px; }
+  .query-form-wrap h3,
+  .faq-wrap h3 { margin-bottom: 0.25rem; }
+  .query-form-wrap > p,
+  .faq-wrap > p { margin-bottom: 1rem; line-height: 1.55; }
+  .query-form-wrap .form-row,
+  .query-form-wrap form,
+  .query-form-wrap .form-group { display: block; }
+  .query-form-wrap .form-group { width: 100%; margin: 0 0 0.75rem; }
+  .query-form-wrap .form-group label { margin-bottom: 0.35rem; font-size: 0.68rem; }
+  .query-form-wrap .form-group input,
+  .query-form-wrap .form-group textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 48px;
+    height: 48px;
+    padding: 0.75rem 0.85rem;
+    border-radius: 8px;
+  }
+  .query-form-wrap .form-group textarea { height: 112px; min-height: 112px; max-height: 160px; }
+  .query-form-wrap .submit-btn {
+    width: 100%;
+    min-height: 48px;
+    height: 48px;
+    margin-top: 0.25rem;
+    border-radius: 8px;
+  }
+  #askQuerySuccess { margin-top: 0.75rem; line-height: 1.45; }
+
+  .nav-brand span { max-width: 150px; font-size: 0.86rem; }
+  .hero { min-height: 450px; padding: 56px 0.85rem 40px; }
+  .hero-badge { border-radius: 8px; padding: 0.38rem 0.65rem; }
+  .hero-title { font-size: 2.1rem; }
+  .hero-desc { font-size: 0.84rem; }
+  .hero-social-btns { grid-template-columns: 1fr 1fr; }
+  .social-btn:nth-child(3) { grid-column: 1 / -1; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .stat-item:nth-child(2) { border-right: none; }
+  .stat-item { min-height: 76px; }
+  .notes-highlights-row { grid-template-columns: 1fr 1fr; }
+  .notes-pill { min-height: 40px; }
+  .quick-grid, .roadmap-grid, .features-grid { grid-template-columns: 1fr; }
+  .quick-card { min-height: 170px; }
+  .roadmap-card { min-height: 150px; }
+  .feature-card { min-height: 200px; }
+  .tabs-nav { overflow-x: hidden; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .query-form-wrap, .faq-wrap { padding: 1rem; }
+  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+  .footer-links a { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0.55rem 0.35rem; border-radius: 8px; background: rgba(255,255,255,.04); }
+  footer > p { max-width: 280px; margin: 0 auto; line-height: 1.5; }
+
+  .hero-dots span { opacity: .06; }
+  .hero-social-btns { gap: 0.5rem; }
+  .social-btn { min-height: 48px; padding: 0.7rem 0.75rem; font-size: 0.82rem; }
+
+  .stats-bar { border-radius: 0; }
+  .stats-inner { max-width: 100%; }
+  .stat-item { border-radius: 8px; border: 1px solid var(--border); background: var(--card-bg); }
+
+  .notes-highlight-banner { border-radius: 12px; }
+  .notes-banner-inner { padding: 1.1rem 0.85rem; }
+  .notes-highlight-banner h2 { font-size: 1.22rem; }
+  .notes-pill { width: 100%; min-height: 38px; }
+  .notes-banner-btn { min-height: 48px; border-radius: 8px; }
+
+  .section-header { margin-bottom: 1.25rem; }
+  .section-eyebrow { margin-bottom: 0.35rem; }
+  .quick-section, .roadmap-section, .features-section { padding-top: 2.5rem; }
+
+  .quick-card { min-height: 156px; border-radius: 10px; }
+  .quick-card .qc-icon { width: 44px; height: 44px; margin-bottom: 0.65rem; }
+  .quick-card p { margin-bottom: 0.75rem; }
+
+  .tabs-nav { margin-bottom: 1.25rem; }
+  .tab-btn { border-radius: 8px; }
+  .roadmap-card { min-height: 146px; padding: 1.1rem 0.85rem; border-radius: 10px; }
+  .roadmap-card .icon { width: 40px; height: 40px; margin-bottom: 0.65rem; }
+
+  .feature-card { min-height: 190px; border-radius: 10px; }
+  .feature-card-top { padding: 1.1rem 0.85rem 1rem; }
+  .feature-card-bot { padding: 0.85rem; }
+  .fc-icon { width: 44px; height: 44px; margin-bottom: 0.75rem; }
+  .feature-link { min-height: 44px; }
+}

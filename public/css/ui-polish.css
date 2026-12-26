@@ -1,0 +1,1038 @@
+/* ==========================================================================
+   The Ascent Circle — Shared UI Polish
+   Uses shared design tokens from tokens.css
+   Skeleton Loaders • Optimistic UI • CLS Prevention • Empty & Error States •
+   Input Validation • Responsive Safeguards • Smooth Page Transitions
+   ========================================================================== */
+@import url('tokens.css');
+
+/* ── 1. SMOOTH PAGE TRANSITIONS ────────────────────────────────────────── */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: acPageOut var(--ac-dur-base) var(--ac-ease-std) both;
+}
+
+::view-transition-new(root) {
+  animation: acPageIn var(--ac-dur-slow) var(--ac-ease-out) both;
+}
+
+@keyframes acPageOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes acPageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+body {
+  transition: opacity var(--ac-dur-base) var(--ac-ease-out),
+              transform var(--ac-dur-base) var(--ac-ease-out);
+}
+
+body.ac-page-entering {
+  animation: acPageIn var(--ac-dur-slow) var(--ac-ease-out) both;
+}
+
+body.ac-page-leaving {
+  opacity: 0 !important;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+/* ── 2. SKELETON LOADERS ───────────────────────────────────────────────── */
+
+@keyframes acShimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.ac-skel-box {
+  position: relative;
+  overflow: hidden;
+  background: var(--ac-skel-base);
+  border-radius: 8px;
+}
+
+.ac-skel-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--ac-skel-shine) 50%,
+    transparent 100%
+  );
+  animation: acShimmer 1.45s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ac-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 1.35rem;
+  width: 100%;
+}
+
+.ac-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ac-skel-card {
+  background: var(--ac-skel-card-bg);
+  border: 1px solid var(--ac-skel-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ac-skel-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+.ac-skel-body {
+  padding: 1.15rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ac-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ac-skel-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ac-skel-avatar-lg {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  margin: 0 auto 0.5rem;
+}
+
+.ac-skel-pill {
+  height: 22px;
+  width: 84px;
+  border-radius: 999px;
+}
+
+.ac-skel-line {
+  height: 13px;
+  border-radius: 6px;
+}
+
+.ac-skel-line.h-lg { height: 18px; }
+.ac-skel-line.h-sm { height: 10px; }
+.ac-skel-line.w-95 { width: 95%; }
+.ac-skel-line.w-80 { width: 80%; }
+.ac-skel-line.w-65 { width: 65%; }
+.ac-skel-line.w-50 { width: 50%; }
+.ac-skel-line.w-35 { width: 35%; }
+
+.ac-skel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ac-skel-border);
+}
+
+.ac-skel-btn {
+  height: 32px;
+  width: 92px;
+  border-radius: 10px;
+}
+
+/* ── 3. PROPER EMPTY STATES ────────────────────────────────────────────── */
+.ac-empty-state {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 520px;
+  margin: 1.75rem auto;
+  padding: 2.4rem 1.75rem;
+  text-align: center;
+  border-radius: 20px;
+  background: var(--card-bg, #152035);
+  border: 1px dashed var(--border2, rgba(125, 191, 255, 0.22));
+  box-shadow: var(--shadow-soft, 0 4px 20px rgba(0, 0, 0, 0.14));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  animation: acPageIn 0.26s ease both;
+}
+
+.ac-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 1.55rem;
+  color: var(--blue-light, #5ba8f5);
+  background: linear-gradient(135deg, rgba(45, 141, 217, 0.16), rgba(245, 166, 35, 0.12));
+  border: 1px solid rgba(91, 168, 245, 0.28);
+  margin-bottom: 0.25rem;
+}
+
+.ac-empty-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text, #dce8f8);
+  line-height: 1.3;
+}
+
+.ac-empty-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted, #7a9bbb);
+  max-width: 38ch;
+}
+
+.ac-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+}
+
+.ac-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.15rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid rgba(91, 168, 245, 0.4);
+  background: linear-gradient(135deg, var(--blue, #1a5fa8), var(--blue-light, #2d8dd9));
+  color: #ffffff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.ac-empty-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(45, 141, 217, 0.32);
+}
+
+.ac-empty-btn.secondary {
+  background: transparent;
+  color: var(--text, #dce8f8);
+  border-color: var(--border2, rgba(125, 191, 255, 0.25));
+}
+
+.ac-empty-state.compact {
+  margin: 0.6rem auto;
+  padding: 1.35rem 1.1rem;
+  gap: 0.45rem;
+}
+
+.ac-empty-state.compact .ac-empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+}
+
+.ac-empty-state.compact .ac-empty-title {
+  font-size: 0.95rem;
+}
+
+.ac-empty-state.compact .ac-empty-desc {
+  font-size: 0.82rem;
+}
+
+/* ── 4. OPTIMISTIC UI STATES ───────────────────────────────────────────── */
+@keyframes acPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.ac-pop {
+  animation: acPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ac-optimistic-pending {
+  opacity: 0.72;
+  position: relative;
+}
+
+.ac-optimistic-pending::after {
+  content: 'Sending…';
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted, #7a9bbb);
+  margin-left: 0.5rem;
+}
+
+.ac-optimistic-removing {
+  opacity: 0.25 !important;
+  transform: scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* ── 5. PREVENT LAYOUT SHIFT (CLS GUARDS) ──────────────────────────────── */
+.nav-brand img,
+.sidebar-brand img,
+.loader-logo img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.partner-item img {
+  height: 44px;
+  width: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.team-photo,
+.mini-photo,
+.ac-photo,
+.contributor-photo {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.event-img-wrap,
+.ev-img-wrap,
+.award-img-wrap,
+.contributor-img-wrap,
+.org-card-img-wrap,
+.detail-img-wrap,
+.prev-img-wrap {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.event-img-wrap img,
+.ev-img-wrap img,
+.award-img-wrap img,
+.contributor-img-wrap img,
+.org-card-img-wrap img,
+.detail-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.team-moment {
+  aspect-ratio: 4 / 3;
+}
+
+.team-moment img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Reserve initial height for async feeds so page footers don't jump */
+#eventsWrap,
+#resourcesWrap,
+#postsList,
+#projectsGrid {
+  min-height: 280px;
+}
+
+#faqList {
+  min-height: 220px;
+}
+
+#academic-content,
+#event-content,
+#contributor-content {
+  min-height: 220px;
+}
+
+/* ── 6. RESPONSIVE LAYOUT & ZERO HORIZONTAL SCROLLING ─────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip !important;
+}
+
+main,
+section,
+header,
+footer,
+nav,
+.main,
+.container,
+.page-wrap,
+.content-inner {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.events-grid,
+.notes-grid,
+.projects-grid,
+.achiever-grid,
+.award-grid,
+.contributor-grid,
+.org-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+
+/* Wrap tab bars, filter chips & thumbnail strips instead of scrolling horizontally */
+.tabs-nav,
+.tabs-inner,
+.subjects-tabs,
+.filter-chips,
+.cat-chips,
+.tab-bar,
+.wof-photo-gallery {
+  flex-wrap: wrap !important;
+  overflow-x: hidden !important;
+  max-width: 100%;
+}
+
+/* Fit all tables cleanly within viewport width with zero horizontal scrollbars */
+.table-wrap,
+.pane,
+.gpa-table-wrap,
+.admin-table-wrap,
+.leaderboard-wrap,
+.wof-table-wrap,
+.overflow-x,
+.table-scroll {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+.table-wrap table,
+.admin-table-wrap table,
+.gpa-table,
+#inquiriesTable,
+#pane-queries .table-wrap > table,
+#pane-qa .table-wrap > table,
+#pane-forum .table-wrap > table,
+#pane-contact .table-wrap > table,
+#pane-resources-approved .table-wrap > table,
+#pane-walloffame .table-wrap > table,
+#pane-faq .table-wrap > table,
+#pane-audit .table-wrap > table {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed;
+}
+
+.table-wrap th,
+.table-wrap td,
+.admin-table-wrap th,
+.admin-table-wrap td,
+.gpa-table th,
+.gpa-table td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.table-wrap input,
+.table-wrap select,
+.table-wrap textarea,
+.gpa-table input,
+.gpa-table select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.partners-marquee-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  overflow: hidden !important;
+}
+
+@media (max-width: 1024px) {
+  .ac-skeleton-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ac-empty-state {
+    padding: 1.75rem 1.2rem;
+    margin: 1.1rem auto;
+  }
+
+  .ac-empty-btn,
+  .fb,
+  .chip,
+  .sub-tab,
+  .icon-btn {
+    min-height: 38px;
+  }
+
+  .modal-box,
+  .detail-box,
+  .ann-box {
+    width: min(94vw, 560px) !important;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  .fg-row,
+  .proposal-form > div[style*="grid-template-columns"],
+  .tab-view > div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .table-wrap th,
+  .table-wrap td,
+  .gpa-table th,
+  .gpa-table td {
+    padding: 0.5rem 0.4rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  .table-actions,
+  .btn-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── 7. ACCESSIBLE SLIDE-OUT MOBILE MENU DRAWER ────────────────────────── */
+.ac-mobile-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border2, rgba(125, 191, 255, 0.25));
+  background: var(--card-bg, rgba(21, 32, 53, 0.85));
+  color: var(--text, #dce8f8);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.ac-mobile-menu-btn:hover {
+  border-color: var(--blue-light, #5ba8f5);
+  transform: translateY(-1px);
+}
+
+.ac-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  background: rgba(4, 11, 22, 0.62);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.ac-mobile-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ac-mobile-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10050;
+  width: min(300px, 86vw);
+  background: var(--card-bg, #111f33);
+  border-left: 1px solid var(--border2, rgba(125, 191, 255, 0.18));
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+  transform: translateX(100%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.ac-mobile-drawer.open {
+  transform: translateX(0);
+}
+
+.ac-mobile-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+}
+
+.ac-mobile-drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text, #dce8f8);
+  text-decoration: none;
+}
+
+.ac-mobile-drawer-brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.ac-mobile-drawer-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border2, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: var(--text, #dce8f8);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ac-mobile-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  gap: 0.25rem;
+}
+
+.ac-mobile-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 10px;
+  color: var(--text, #dce8f8);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ac-mobile-drawer-link i {
+  width: 18px;
+  text-align: center;
+  color: var(--blue-light, #5ba8f5);
+}
+
+.ac-mobile-drawer-link:hover,
+.ac-mobile-drawer-link.active {
+  background: rgba(45, 141, 217, 0.16);
+  color: var(--blue-light, #7dbfff);
+  font-weight: 600;
+}
+
+/* ── 8. GLOBAL SUCCESS / ERROR TOAST & FOOTER CONTACT POLISH ───────────── */
+.ac-toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.25rem;
+  z-index: 10090;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: min(360px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.ac-toast {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+  background: #123460;
+  border: 1px solid rgba(125, 191, 255, 0.3);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  animation: acPageIn 0.22s ease both;
+}
+
+.ac-toast-undo-btn {
+  margin-left: auto;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.ac-toast-undo-btn:hover,
+.ac-toast-undo-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.ac-toast-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.55);
+  transform-origin: left center;
+  animation: acToastCountdown var(--ac-toast-duration, 5000ms) linear forwards;
+}
+
+@keyframes acToastCountdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.ac-toast.success {
+  background: linear-gradient(135deg, #0f764b, #16a96b);
+  border-color: rgba(47, 217, 138, 0.45);
+}
+
+.ac-toast.error {
+  background: linear-gradient(135deg, #b91c1c, #e84040);
+  border-color: rgba(255, 107, 107, 0.45);
+}
+
+.ac-toast-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0.8;
+  cursor: pointer;
+  padding: 0.15rem 0.3rem;
+}
+
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.4rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.86rem;
+}
+
+.footer-contact a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+
+.footer-contact a:hover {
+  color: var(--blue-light, #5ba8f5);
+}
+
+/* Mobile-first input & touch-target ergonomics (prevents iOS auto-zoom) */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .ac-toast-stack {
+    left: 1rem;
+    right: 1rem;
+    bottom: 4.75rem;
+    max-width: none;
+  }
+}
+
+/* ── 9. VIRTUAL SCROLLING SPACER STYLES ────────────────────────────────── */
+.ac-vspacer {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  list-style: none !important;
+}
+
+tr.ac-vspacer {
+  display: table-row;
+}
+
+tr.ac-vspacer > td {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* ── 10. ERROR STATES WITH RETRY & INLINE INPUT VALIDATION ─────────────── */
+.ac-error-state {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 520px;
+  margin: var(--ac-space-6) auto;
+  padding: var(--ac-space-8) var(--ac-space-6);
+  text-align: center;
+  border-radius: var(--ac-radius-xl);
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-danger-border);
+  box-shadow: var(--ac-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ac-space-3);
+  list-style: none;
+  animation: acPageIn var(--ac-dur-base) var(--ac-ease-out) both;
+}
+
+.ac-error-state.compact {
+  margin: var(--ac-space-2) auto;
+  padding: var(--ac-space-5) var(--ac-space-4);
+  gap: var(--ac-space-2);
+}
+
+.ac-error-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--ac-radius-lg);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  color: var(--ac-red);
+  background: var(--ac-danger-bg);
+  border: 1px solid var(--ac-danger-border);
+}
+
+.ac-error-state.compact .ac-error-icon {
+  width: 44px;
+  height: 44px;
+  font-size: 1.15rem;
+}
+
+.ac-error-title {
+  margin: 0;
+  font-size: var(--ac-text-lg);
+  font-weight: 700;
+  color: var(--ac-text);
+}
+
+.ac-error-desc {
+  margin: 0;
+  font-size: var(--ac-text-sm);
+  line-height: 1.55;
+  color: var(--ac-muted);
+  max-width: 40ch;
+}
+
+.ac-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-space-2);
+  padding: 0.62rem 1.25rem;
+  border-radius: var(--ac-radius-md);
+  font-size: var(--ac-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--ac-danger-border);
+  background: linear-gradient(135deg, var(--ac-blue), var(--ac-blue-light));
+  color: #ffffff;
+  transition: transform var(--ac-dur-fast) var(--ac-ease-std), box-shadow var(--ac-dur-fast) var(--ac-ease-std);
+}
+
+.ac-retry-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ac-shadow-md);
+}
+
+.ac-input-invalid,
+[aria-invalid="true"] {
+  border-color: var(--ac-red) !important;
+  box-shadow: 0 0 0 3px var(--ac-danger-bg) !important;
+}
+
+.ac-field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: var(--ac-space-1);
+  font-size: var(--ac-text-xs);
+  font-weight: 600;
+  color: var(--ac-red);
+  line-height: 1.35;
+}
+
+.ac-field-error::before {
+  content: "!";
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ac-red);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ac-form-error-summary {
+  margin: 0 0 var(--ac-space-4);
+  padding: var(--ac-space-3) var(--ac-space-4);
+  border-radius: var(--ac-radius-md);
+  background: var(--ac-danger-bg);
+  border: 1px solid var(--ac-danger-border);
+  border-left: 4px solid var(--ac-red);
+  color: var(--ac-text);
+  font-size: var(--ac-text-sm);
+  line-height: 1.45;
+  animation: acPageIn var(--ac-dur-fast) var(--ac-ease-out) both;
+}
+
+.ac-form-error-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ac-space-2);
+  font-weight: 700;
+  color: var(--ac-red);
+  margin-bottom: var(--ac-space-2);
+}
+
+.ac-form-error-summary-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ac-form-error-summary-list button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ac-form-error-summary-close {
+  background: none;
+  border: none;
+  color: var(--ac-red);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.15rem 0.3rem;
+}
+
+/* ── 11. COMPREHENSIVE REDUCED MOTION RESPECT ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .partners-marquee,
+  .ac-skel-box::after,
+  .loader-bar-fill,
+  .spin,
+  .ac-toast-progress {
+    animation: none !important;
+  }
+
+  .ac-skel-box::after {
+    display: none !important;
+  }
+
+  .anim,
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ac-skeleton-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .ac-empty-actions {
+    width: 100%;
+  }
+
+  .ac-empty-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
