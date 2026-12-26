@@ -101,10 +101,10 @@ function getFriendlyErrorMessage(err) {
 
     if (msg.includes('teamgallery') || msg.includes('team gallery')) {
         if (msg.includes('schema cache') || msg.includes('relation') || msg.includes('does not exist')) {
-            return 'Team gallery is not set up in Supabase yet. Run the teamGallery section in fix_admin_rls.sql, then refresh.';
+            return 'Team gallery is not set up in Supabase yet. Run schema.sql in Supabase SQL Editor, then refresh.';
         }
         if (msg.includes('array') || msg.includes('validation') || msg.includes('constraint')) {
-            return 'Team gallery data does not match the Supabase schema. Ensure teamGallery.photos is TEXT[] by running the updated fix_admin_rls.sql.';
+            return 'Team gallery data does not match the Supabase schema. Ensure teamGallery.photos is TEXT[] by running schema.sql.';
         }
     }
 
@@ -240,7 +240,7 @@ const TABLE_COLUMNS = {
     ],
     'posts': ['id', 'title', 'content', 'tags', 'authorId', 'authorName', 'authorAvatar', 'likes', 'flagged', 'moderationScore', 'moderationStatus', 'createdAt', 'updatedAt'],
     'post_replies': ['id', 'postId', 'authorId', 'authorName', 'authorAvatar', 'content', 'text', 'createdAt'],
-    'qna': ['id', 'question', 'user', 'userId', 'replyCount', 'likes', 'answer', 'createdAt'],
+    'qna': ['id', 'question', 'user', 'userId', 'replyCount', 'likes', 'answer', 'createdAt', 'updatedAt'],
     'qna_replies': ['id', 'qnaId', 'authorId', 'authorName', 'user', 'userName', 'content', 'text', 'createdAt'],
     'resources': [
         'id', 'title', 'description', 'subject', 'type', 'year', 'link', 'downloadURL', 'filePath', 
@@ -272,7 +272,6 @@ const TABLE_COLUMNS = {
     'communityQueries': ['id', 'name', 'email', 'phone', 'course', 'query', 'question', 'answer', 'helpful', 'createdAt', 'updatedAt'],
     'inquiries': ['id', 'type', 'name', 'email', 'phone', 'message', 'details', 'organization', 'pocName', 'pocEmail', 'pocPhone', 'reply', 'createdAt', 'updatedAt', 'status'],
     'contributions': ['id', 'name', 'phone', 'title', 'details', 'fileURL', 'userId', 'status', 'createdAt', 'updatedAt'],
-    'qna': ['id', 'question', 'user', 'userId', 'replyCount', 'likes', 'answer', 'createdAt', 'updatedAt'],
     'analytics': ['id', 'type', 'page', 'userId', 'platform', 'userAgent', 'metadata', 'createdAt', 'timestamp']
 };
 
@@ -324,10 +323,22 @@ async function toggleMemberLike(table, id, uid) {
         likes = liked ? [...previous, uid] : previous.filter(item => item !== uid);
         await ref.update({ likes });
     } else {
-        likes = Math.max(0, likeCount(previous) + (liked ? 1 : -1));
-        const { data, error } = await supabaseClient.from(table).update({ likes })
-            .eq('id', id).eq('likes', previous).select('id');
-        if (error || !data?.length) throw new Error('Could not save your like. Refresh and try again.');
+        const delta = liked ? 1 : -1;
+        let rpcLikes = null;
+        if (supabaseClient?.rpc) {
+            const rpcRes = await supabaseClient.rpc('toggle_like', { p_table: table, p_id: id, p_delta: delta });
+            if (!rpcRes.error && typeof rpcRes.data === 'number') {
+                rpcLikes = rpcRes.data;
+            }
+        }
+        if (rpcLikes !== null) {
+            likes = rpcLikes;
+        } else {
+            likes = Math.max(0, likeCount(previous) + delta);
+            const { data, error } = await supabaseClient.from(table).update({ likes })
+                .eq('id', id).eq('likes', previous).select('id');
+            if (error || !data?.length) throw new Error('Could not save your like. Refresh and try again.');
+        }
         const key = ['ac_like', table, id, uid].join(':');
         if (liked) localStorage.setItem(key, '1');
         else localStorage.removeItem(key);

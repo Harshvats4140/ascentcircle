@@ -221,7 +221,12 @@
             btn.innerHTML = `<i class="fas fa-thumbs-up"></i> ${faq.helpful}`;
             updateStats();
             try {
-              await db.collection('faqs').doc(id).update({ helpful: firebase.firestore.FieldValue.increment(1) });
+              const rpcRes = typeof supabaseClient !== 'undefined' && supabaseClient?.rpc
+                ? await supabaseClient.rpc('increment_faq_helpful', { p_id: id })
+                : { error: true };
+              if (rpcRes.error) {
+                await db.collection('faqs').doc(id).update({ helpful: firebase.firestore.FieldValue.increment(1) });
+              }
             } catch {
               delete voted[id];
               localStorage.setItem('faq_votes', JSON.stringify(voted));

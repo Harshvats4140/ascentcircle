@@ -119,8 +119,10 @@ CREATE TABLE IF NOT EXISTS public.qna (
     "replyCount" INTEGER DEFAULT 0,
     likes INTEGER DEFAULT 0,
     answer TEXT,
-    "createdAt" TIMESTAMPTZ DEFAULT NOW()
+    "createdAt" TIMESTAMPTZ DEFAULT NOW(),
+    "updatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE public.qna ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMPTZ DEFAULT NOW();
 
 -- ── 7. QNA REPLIES TABLE ──
 CREATE TABLE IF NOT EXISTS public.qna_replies (
@@ -196,6 +198,7 @@ CREATE TABLE IF NOT EXISTS public.events (
     "createdAt" TIMESTAMPTZ DEFAULT NOW(),
     "updatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS featured BOOLEAN DEFAULT false;
 
 -- ── 10. EVENT PROPOSALS TABLE ──
 CREATE TABLE IF NOT EXISTS public."event-proposals" (
@@ -299,8 +302,10 @@ CREATE TABLE IF NOT EXISTS public.faqs (
     "answeredBy" TEXT,
     "answeredAt" TIMESTAMPTZ,
     helpful INTEGER DEFAULT 0,
-    "createdAt" TIMESTAMPTZ DEFAULT NOW()
+    "createdAt" TIMESTAMPTZ DEFAULT NOW(),
+    "updatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE public.faqs ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMPTZ DEFAULT NOW();
 
 -- ── 13. ANNOUNCEMENTS TABLE ──
 CREATE TABLE IF NOT EXISTS public.announcements (
@@ -322,6 +327,8 @@ CREATE TABLE IF NOT EXISTS public.announcements (
     "createdAt" TIMESTAMPTZ DEFAULT NOW(),
     "updatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE public.announcements ADD COLUMN IF NOT EXISTS active BOOLEAN DEFAULT true;
+ALTER TABLE public.announcements ADD COLUMN IF NOT EXISTS priority INTEGER DEFAULT 0;
 
 -- ── 14. AUDIT LOGS TABLE ──
 CREATE TABLE IF NOT EXISTS public."auditLogs" (
@@ -347,8 +354,10 @@ CREATE TABLE IF NOT EXISTS public."communityQueries" (
     question TEXT,
     answer TEXT,
     helpful INTEGER DEFAULT 0,
-    "createdAt" TIMESTAMPTZ DEFAULT NOW()
+    "createdAt" TIMESTAMPTZ DEFAULT NOW(),
+    "updatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE public."communityQueries" ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMPTZ DEFAULT NOW();
 
 -- ── 16. INQUIRIES TABLE ──
 CREATE TABLE IF NOT EXISTS public.inquiries (
@@ -364,9 +373,11 @@ CREATE TABLE IF NOT EXISTS public.inquiries (
     "pocEmail" TEXT,
     "pocPhone" TEXT,
     reply TEXT,
+    status TEXT DEFAULT 'pending',
     "createdAt" TIMESTAMPTZ DEFAULT NOW(),
     "updatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE public.inquiries ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'pending';
 
 -- ── 17. CONTRIBUTIONS TABLE ──
 CREATE TABLE IF NOT EXISTS public.contributions (
@@ -378,8 +389,10 @@ CREATE TABLE IF NOT EXISTS public.contributions (
     "fileURL" TEXT,
     "userId" TEXT,
     status TEXT DEFAULT 'pending',
-    "createdAt" TIMESTAMPTZ DEFAULT NOW()
+    "createdAt" TIMESTAMPTZ DEFAULT NOW(),
+    "updatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE public.contributions ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMPTZ DEFAULT NOW();
 
 -- ── 18. NOTIFICATIONS TABLE ──
 CREATE TABLE IF NOT EXISTS public.notifications (
@@ -457,85 +470,12 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- ══════════════════════════════════════════════════
--- ROW LEVEL SECURITY (RLS) POLICIES
+-- ROW LEVEL SECURITY (RLS) POLICIES & SAFE RPC HELPERS
 -- All auth.uid() comparisons use ::text cast because
 -- ids are TEXT (migrated from Firebase string UIDs)
 -- ══════════════════════════════════════════════════
 
--- ── USERS ──
-ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Public profiles are viewable by everyone." ON public.users;
-DROP POLICY IF EXISTS "Users can update their own profile." ON public.users;
-DROP POLICY IF EXISTS "Users can insert their own profile." ON public.users;
-DROP POLICY IF EXISTS "Admins can delete users." ON public.users;
-
-CREATE POLICY "Public profiles are viewable by everyone."
-  ON public.users FOR SELECT USING (true);
-
-CREATE POLICY "Users can update their own profile."
-  ON public.users FOR UPDATE
-  USING (
-    auth.uid()::text = id
-    OR EXISTS (
-      SELECT 1 FROM public.users AS u
-      WHERE u.id = auth.uid()::text AND u.role IN ('admin', 'team')
-    )
-  );
-
-CREATE POLICY "Users can insert their own profile."
-  ON public.users FOR INSERT
-  WITH CHECK (
-    auth.uid()::text = id
-    OR EXISTS (
-      SELECT 1 FROM public.users AS u
-      WHERE u.id = auth.uid()::text AND u.role IN ('admin', 'team')
-    )
-  );
-
-CREATE POLICY "Admins can delete users."
-  ON public.users FOR DELETE
-  USING (
-    auth.uid()::text = id
-    OR EXISTS (
-      SELECT 1 FROM public.users AS u
-      WHERE u.id = auth.uid()::text AND u.role IN ('admin', 'team')
-    )
-  );
-
--- ── PROJECTS ──
-ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Projects are viewable by everyone." ON public.projects;
-DROP POLICY IF EXISTS "Authenticated users can create projects." ON public.projects;
-DROP POLICY IF EXISTS "Project owners can update their projects." ON public.projects;
-
-CREATE POLICY "Projects are viewable by everyone."
-  ON public.projects FOR SELECT USING (true);
-
-CREATE POLICY "Authenticated users can create projects."
-  ON public.projects FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-
-CREATE POLICY "Project owners can update their projects."
-  ON public.projects FOR UPDATE
-  USING (
-    auth.uid()::text = "ownerId"
-    OR EXISTS (
-      SELECT 1 FROM public.users AS u
-      WHERE u.id = auth.uid()::text AND u.role IN ('admin', 'team')
-    )
-  );
-
-DROP POLICY IF EXISTS "Project owners or admins can delete projects." ON public.projects;
-CREATE POLICY "Project owners or admins can delete projects."
-  ON public.projects FOR DELETE
-  USING (
-    auth.uid()::text = "ownerId"
-    OR EXISTS (
-      SELECT 1 FROM public.users AS u
-      WHERE u.id = auth.uid()::text AND u.role IN ('admin', 'team')
-    )
-  );
-
--- Reusable security-definer helper for role checks across all RLS policies
+-- Reusable security-definer helpers (avoid RLS recursion & prevent role self-escalation)
 CREATE OR REPLACE FUNCTION public.is_staff()
 RETURNS BOOLEAN
 LANGUAGE sql
@@ -561,6 +501,124 @@ AS $$
     WHERE u.id = auth.uid()::text AND u.role = 'admin'
   );
 $$;
+
+CREATE OR REPLACE FUNCTION public.current_user_role()
+RETURNS TEXT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT u.role FROM public.users u WHERE u.id = auth.uid()::text LIMIT 1;
+$$;
+
+-- Safe atomic Like RPC (lets authenticated members toggle likes without widening table UPDATE RLS)
+CREATE OR REPLACE FUNCTION public.toggle_like(p_table TEXT, p_id TEXT, p_delta INTEGER)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_likes INTEGER;
+BEGIN
+  IF auth.role() <> 'authenticated' THEN
+    RAISE EXCEPTION 'Authentication required to like items.' USING ERRCODE = '42501';
+  END IF;
+  IF p_delta NOT IN (-1, 1) THEN
+    RAISE EXCEPTION 'Invalid like delta.' USING ERRCODE = '22023';
+  END IF;
+
+  IF p_table = 'posts' THEN
+    UPDATE public.posts
+      SET likes = GREATEST(0, COALESCE(likes, 0) + p_delta)
+      WHERE id = p_id
+      RETURNING likes INTO v_likes;
+  ELSIF p_table = 'resources' THEN
+    UPDATE public.resources
+      SET likes = GREATEST(0, COALESCE(likes, 0) + p_delta)
+      WHERE id = p_id
+      RETURNING likes INTO v_likes;
+  ELSE
+    RAISE EXCEPTION 'Unsupported table for like toggle.' USING ERRCODE = '22023';
+  END IF;
+
+  RETURN COALESCE(v_likes, 0);
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.toggle_like(TEXT, TEXT, INTEGER) TO authenticated;
+
+-- Safe atomic FAQ helpful counter RPC (prevents public writes to FAQ question/answer text)
+CREATE OR REPLACE FUNCTION public.increment_faq_helpful(p_id TEXT)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_helpful INTEGER;
+BEGIN
+  UPDATE public.faqs
+    SET helpful = COALESCE(helpful, 0) + 1
+    WHERE id = p_id
+    RETURNING helpful INTO v_helpful;
+  RETURN COALESCE(v_helpful, 0);
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.increment_faq_helpful(TEXT) TO anon, authenticated;
+
+-- ── USERS ──
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public profiles are viewable by everyone." ON public.users;
+DROP POLICY IF EXISTS "Users can update their own profile." ON public.users;
+DROP POLICY IF EXISTS "Users can insert their own profile." ON public.users;
+DROP POLICY IF EXISTS "Admins can delete users." ON public.users;
+
+CREATE POLICY "Public profiles are viewable by everyone."
+  ON public.users FOR SELECT USING (true);
+
+CREATE POLICY "Users can update their own profile."
+  ON public.users FOR UPDATE
+  USING (auth.uid()::text = id OR public.is_staff())
+  WITH CHECK (
+    public.is_staff()
+    OR (
+      auth.uid()::text = id
+      AND COALESCE(role, 'user') = COALESCE(public.current_user_role(), 'user')
+    )
+  );
+
+CREATE POLICY "Users can insert their own profile."
+  ON public.users FOR INSERT
+  WITH CHECK (
+    public.is_staff()
+    OR (auth.uid()::text = id AND COALESCE(role, 'user') = 'user')
+  );
+
+CREATE POLICY "Admins can delete users."
+  ON public.users FOR DELETE
+  USING (auth.uid()::text = id OR public.is_staff());
+
+-- ── PROJECTS ──
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Projects are viewable by everyone." ON public.projects;
+DROP POLICY IF EXISTS "Authenticated users can create projects." ON public.projects;
+DROP POLICY IF EXISTS "Project owners can update their projects." ON public.projects;
+DROP POLICY IF EXISTS "Project owners or admins can delete projects." ON public.projects;
+
+CREATE POLICY "Projects are viewable by everyone."
+  ON public.projects FOR SELECT USING (true);
+
+CREATE POLICY "Authenticated users can create projects."
+  ON public.projects FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "Project owners can update their projects."
+  ON public.projects FOR UPDATE
+  USING (auth.uid()::text = "ownerId" OR public.is_staff());
+
+CREATE POLICY "Project owners or admins can delete projects."
+  ON public.projects FOR DELETE
+  USING (auth.uid()::text = "ownerId" OR public.is_staff());
 
 -- ── PROJECT APPLICATIONS ──
 ALTER TABLE public.project_applications ENABLE ROW LEVEL SECURITY;
@@ -745,7 +803,8 @@ ALTER TABLE public.analytics ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Admins view analytics." ON public.analytics;
 CREATE POLICY "Admins view analytics." ON public.analytics FOR SELECT USING (public.is_admin());
 DROP POLICY IF EXISTS "Authenticated users log analytics." ON public.analytics;
-CREATE POLICY "Authenticated users log analytics." ON public.analytics FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+DROP POLICY IF EXISTS "Anyone can log analytics." ON public.analytics;
+CREATE POLICY "Anyone can log analytics." ON public.analytics FOR INSERT WITH CHECK (true);
 
 -- ══════════════════════════════════════════════════
 -- PERFORMANCE INDEXES (B-Tree & GIN)
@@ -784,6 +843,7 @@ CREATE INDEX IF NOT EXISTS idx_wof_category_created_desc ON public.walloffame (c
 CREATE INDEX IF NOT EXISTS idx_notifications_to_created_desc ON public.notifications ("to", "createdAt" DESC);
 CREATE INDEX IF NOT EXISTS idx_community_queries_email_created ON public."communityQueries" (email, "createdAt" DESC);
 CREATE INDEX IF NOT EXISTS idx_inquiries_status_created_desc ON public.inquiries (status, "createdAt" DESC);
+CREATE INDEX IF NOT EXISTS idx_inquiries_type_created_desc ON public.inquiries (type, "createdAt" DESC);
 CREATE INDEX IF NOT EXISTS idx_announcements_active_priority ON public.announcements (active, priority DESC, "createdAt" DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp_desc ON public."auditLogs" (timestamp DESC);
 CREATE INDEX IF NOT EXISTS idx_faqs_created_desc ON public.faqs ("createdAt" DESC);

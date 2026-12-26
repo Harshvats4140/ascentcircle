@@ -688,6 +688,33 @@ test('database schema defines indexes and complete 22-table Row Level Security',
   assert.match(schema, /USING GIN\s*\("requiredSkills"\)/i);
   assert.match(schema, /CREATE OR REPLACE FUNCTION public\.is_staff/i);
   assert.match(schema, /CREATE OR REPLACE FUNCTION public\.is_admin/i);
+
+  // Verify every indexed column exists on its CREATE TABLE definition
+  const tables = {};
+  for (const m of schema.matchAll(/CREATE TABLE IF NOT EXISTS public\.("?[a-zA-Z0-9_-]+"?)\s*\(([\s\S]*?)\);/g)) {
+    const tname = m[1].replace(/"/g, '');
+    const cols = new Set();
+    for (const line of m[2].split(/\r?\n/)) {
+      const cm = line.trim().match(/^("?[a-zA-Z0-9_-]+"?)\s+[A-Z]/);
+      if (cm) cols.add(cm[1].replace(/"/g, ''));
+    }
+    tables[tname] = cols;
+  }
+  const mismatches = [];
+  for (const m of schema.matchAll(/CREATE INDEX IF NOT EXISTS\s+(\S+)\s+ON\s+public\.("?[a-zA-Z0-9_-]+"?)(?:\s+USING\s+\w+)?\s*\(([^)]+)\)(?:\s+WHERE\s+([^;]+))?;/gi)) {
+    const [, idx, rawT, colList, whereClause] = m;
+    const t = rawT.replace(/"/g, '');
+    if (!tables[t]) { mismatches.push(`Missing table ${t} in ${idx}`); continue; }
+    for (const part of colList.split(',')) {
+      const col = part.trim().split(/\s+/)[0].replace(/"/g, '');
+      if (!tables[t].has(col)) mismatches.push(`Missing column ${t}.${col} in ${idx}`);
+    }
+    if (whereClause) {
+      const wm = whereClause.trim().match(/^("?[a-zA-Z0-9_-]+"?)/);
+      if (wm && !tables[t].has(wm[1].replace(/"/g, ''))) mismatches.push(`Missing WHERE column ${t}.${wm[1]} in ${idx}`);
+    }
+  }
+  assert.deepEqual(mismatches, []);
 });
 
 test('PostgreSQL connection pooling module and /readyz telemetry work properly', async () => {
